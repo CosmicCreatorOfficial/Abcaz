@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debate Spark: debate topics for any crowd</title>
+<meta name="description" content="Tell Debate Spark who's debating and get relatable, argue-worthy topics with talking points for both sides. Then spin the wheel to pick one.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>">
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --surface: #ffffff;
+    --ink: #1c1917;
+    --ink-soft: #57534e;
+    --line: #e7e2da;
+    --accent: #e11d48;
+    --accent-dark: #be123c;
+    --for: #047857;
+    --for-bg: #ecfdf5;
+    --against: #b91c1c;
+    --against-bg: #fef2f2;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(28,25,23,.06), 0 8px 24px rgba(28,25,23,.08);
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; cursor: pointer; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 40px 20px 28px;
+    text-align: center;
+    background:
+      radial-gradient(1200px 400px at 50% -120px, rgba(225,29,72,.12), transparent 70%),
+      var(--bg);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 800; letter-spacing: -.01em; font-size: 15px;
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 6px 14px; border-radius: 999px; box-shadow: var(--shadow);
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 52px);
+    line-height: 1.08; letter-spacing: -.03em;
+    margin: 18px auto 10px; max-width: 760px; font-weight: 850;
+  }
+  h1 .hl { color: var(--accent); }
+  .sub { color: var(--ink-soft); font-size: clamp(16px, 2vw, 19px); max-width: 600px; margin: 0 auto 24px; }
+
+  .audience-form {
+    display: flex; gap: 8px; max-width: 620px; margin: 0 auto;
+    background: var(--surface); padding: 6px; border-radius: 14px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .audience-form input {
+    flex: 1; min-width: 0; border: 0; outline: none; background: transparent;
+    font: inherit; font-size: 17px; padding: 10px 12px; color: var(--ink);
+  }
+  .audience-form:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(225,29,72,.12), var(--shadow); }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+    padding: 12px 20px; font-weight: 700; font-size: 16px; white-space: nowrap;
+    transition: background .15s, transform .1s;
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-primary:disabled { opacity: .6; cursor: default; }
+
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px auto 0; max-width: 760px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    padding: 7px 13px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    transition: border-color .15s, background .15s;
+  }
+  .chip:hover { border-color: var(--ink-soft); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* ---------- Layout ---------- */
+  main {
+    max-width: 1180px; margin: 0 auto; padding: 8px 20px 48px;
+    display: grid; grid-template-columns: minmax(320px, 460px) 1fr; gap: 28px; align-items: start;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px;
+  }
+  .wheel-panel { position: sticky; top: 16px; text-align: center; }
+  @media (max-width: 900px) { .wheel-panel { position: static; } }
+
+  .for-line { font-size: 14px; color: var(--ink-soft); margin-bottom: 12px; }
+  .for-line strong { color: var(--ink); }
+
+  /* ---------- Wheel ---------- */
+  .wheel-wrap { position: relative; width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 1; }
+  #wheel { width: 100%; height: 100%; display: block; }
+  .pointer {
+    position: absolute; top: -6px; left: 50%; z-index: 2;
+    width: 34px; height: 40px; transform: translateX(-50%); transform-origin: 50% 20%;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.25));
+  }
+  .pointer svg { display: block; width: 100%; height: 100%; }
+  .pointer.tick { animation: tick .12s ease-out; }
+  @keyframes tick { 0% { transform: translateX(-50%) rotate(0); } 40% { transform: translateX(-50%) rotate(-14deg); } 100% { transform: translateX(-50%) rotate(0); } }
+  .hub {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 22%; aspect-ratio: 1; border-radius: 50%;
+    background: var(--surface); color: var(--ink); border: 4px solid var(--ink);
+    font-weight: 900; font-size: clamp(12px, 3.2vw, 16px); letter-spacing: .04em;
+    box-shadow: 0 2px 10px rgba(0,0,0,.2); z-index: 2;
+  }
+  .hub:hover:not(:disabled) { background: #fff7ed; }
+  .hub:disabled { cursor: default; }
+
+  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--line); color: var(--ink);
+    border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 15px;
+  }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .btn-ghost:disabled { opacity: .5; cursor: default; }
+
+  /* ---------- Result ---------- */
+  .result {
+    margin-top: 20px; text-align: left; border-radius: 14px;
+    border: 2px solid var(--c, var(--accent)); padding: 18px;
+    background: color-mix(in srgb, var(--c, var(--accent)) 6%, white);
+    animation: pop .35s ease-out;
+  }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .result-label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--c, var(--accent)); }
+  .result h3 { font-size: 21px; line-height: 1.25; margin: 6px 0 10px; letter-spacing: -.01em; }
+  .teams { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 2px; font-size: 14px; }
+  .team { padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+  .team.for { background: var(--for-bg); color: var(--for); }
+  .team.against { background: var(--against-bg); color: var(--against); }
+
+  /* ---------- Topic list ---------- */
+  .topics-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .topics-head h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+  .match-note { color: var(--ink-soft); font-size: 14px; margin: 6px 0 16px; }
+  .topic-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .topic {
+    position: relative; border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 16px 14px 20px; background: var(--surface); overflow: hidden;
+    transition: box-shadow .2s, border-color .2s, transform .2s;
+  }
+  .topic::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--c); }
+  .topic.active { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
+  .topic-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .num {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--c); color: #fff; font-size: 12px; font-weight: 800;
+  }
+  .tag { text-transform: uppercase; letter-spacing: .06em; }
+  .topic h3 { margin: 8px 0 6px; font-size: 18px; line-height: 1.3; letter-spacing: -.01em; }
+  .twist { margin: 0; color: var(--ink-soft); font-size: 15px; }
+  .twist b { color: var(--ink); }
+
+  details { margin-top: 10px; }
+  summary {
+    cursor: pointer; font-weight: 700; font-size: 14px; color: var(--ink);
+    list-style: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; transition: transform .15s; display: inline-block; }
+  details[open] summary::before { transform: rotate(90deg); }
+
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  @media (max-width: 560px) { .sides { grid-template-columns: 1fr; } }
+  .side { border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .side h4 { margin: 0 0 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .side ul { margin: 0; padding-left: 18px; }
+  .side li + li { margin-top: 4px; }
+  .side.for { background: var(--for-bg); } .side.for h4 { color: var(--for); }
+  .side.against { background: var(--against-bg); } .side.against h4 { color: var(--against); }
+
+  .copy {
+    position: absolute; top: 12px; right: 12px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+    border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+  }
+  .copy:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+  footer { text-align: center; color: var(--ink-soft); font-size: 13px; padding: 0 20px 32px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .result, .pointer.tick { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="brand">🎤 Debate Spark</div>
+  <h1>The perfect debate topics for <span class="hl">any crowd</span>.</h1>
+  <p class="sub">Tell us who's debating and we'll pick topics they actually care about. Then spin the wheel to choose one.</p>
+
+  <form id="audience-form" class="audience-form" autocomplete="off">
+    <label for="audience" class="sr-only">Who's debating?</label>
+    <input id="audience" name="audience" type="text" maxlength="60"
+           placeholder="Who's debating? e.g. high school students, nurses">
+    <button type="submit" class="btn-primary">Get topics</button>
+  </form>
+  <div class="chips" id="chips" aria-label="Quick picks"></div>
+</header>
+
+<main>
+  <section class="panel wheel-panel" aria-labelledby="wheel-title">
+    <h2 id="wheel-title" class="sr-only">Topic wheel</h2>
+    <div class="for-line">Wheel loaded for <strong id="audience-label">Everyone</strong></div>
+    <div class="wheel-wrap">
+      <div class="pointer" id="pointer" aria-hidden="true">
+        <svg viewBox="0 0 34 40"><path d="M17 40 L2 8 A16 16 0 0 1 32 8 Z" fill="#1c1917"/><circle cx="17" cy="12" r="5" fill="#fff"/></svg>
+      </div>
+      <canvas id="wheel" role="img" aria-label="Spinning wheel of debate topics"></canvas>
+      <button class="hub" id="hub" type="button" aria-label="Spin the wheel">SPIN</button>
+    </div>
+    <div class="actions">
+      <button id="spin" class="btn-primary" type="button">🎡 Spin the wheel</button>
+      <button id="shuffle" class="btn-ghost" type="button">🔀 New topics</button>
+    </div>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="topics-title">
+    <div class="topics-head">
+      <h2 id="topics-title">Your debate topics</h2>
+    </div>
+    <p class="match-note" id="match-note"></p>
+    <ol class="topic-list" id="topic-list"></ol>
+  </section>
+</main>
+
+<footer>Each topic comes with a twist and talking points for both sides. Hit “New topics” for a fresh set.</footer>
+
+<script>
+/* =========================================================
+   TOPIC BANK
+   Each audience: label, short tag, keywords (matched at the start of a word),
+   and topics { short (wheel label), q (motion), twist, pro[], con[] }.
+   ========================================================= */
+const AUDIENCES = {
+  hs: {
+    label: "High school students", short: "High school",
+    keywords: ["high school", "highschool", "high schooler", "hs student", "teen", "9th grade", "10th grade", "11th grade", "12th grade", "grade 9", "grade 10", "grade 11", "grade 12"],
+    topics: [
+      { short: "AP for all?", q: "Should every high school student have to take at least one AP class?",
+        twist: "Should there be a limit on how many AP classes one student can take in a year?",
+        pro: ["Gives every student a shot at college-level work and college credit", "Students often rise to higher expectations when given the chance"],
+        con: ["Pushes some students into stress and burnout before they're ready", "Not every path runs through college; trade and elective classes matter too"] },
+      { short: "Phone ban", q: "Should phones be banned for the entire school day?",
+        twist: "Should lunch be a phone-allowed exception?",
+        pro: ["Fewer distractions means better focus and grades", "Less cyberbullying and drama during school hours"],
+        con: ["Phones are an emergency lifeline between students and parents", "Students need to practice self-control, not just follow a ban"] },
+      { short: "Later start", q: "Should high school start at 9:30 AM or later?",
+        twist: "Would you still want it if school ended an hour later too?",
+        pro: ["Teen sleep cycles run late, so more sleep means better grades and mood", "Fewer drowsy teen drivers on the road in the morning"],
+        con: ["Pushes sports, jobs and clubs later into the evening", "Harder for parents who drop kids off on the way to work"] },
+      { short: "No homework", q: "Should homework be eliminated in high school?",
+        twist: "Should weekends and school breaks at least be homework-free?",
+        pro: ["Students already spend 7+ hours a day in school", "Frees up time for jobs, family, sleep and passions"],
+        con: ["Practice outside class is how skills actually stick", "Builds the time management college and jobs demand"] },
+      { short: "Pass / fail", q: "Should letter grades be replaced with pass/fail?",
+        twist: "Should it apply only to electives?",
+        pro: ["Less cutthroat competition and test anxiety", "Students could take hard classes without fearing a GPA hit"],
+        con: ["Removes the motivation to go beyond just passing", "Colleges and scholarships rely on grades to compare students"] },
+      { short: "AI homework", q: "Should students be allowed to use AI chatbots for schoolwork?",
+        twist: "Should teachers have to say when they use AI to make assignments or grade?",
+        pro: ["AI is a tool students will use in almost every future job", "Works like a free 24/7 tutor for students who can't afford one"],
+        con: ["Makes it too easy to skip the actual learning", "Hard for teachers to grade fairly when they can't tell who did the work"] },
+      { short: "Money class", q: "Should a personal finance class be required to graduate?",
+        twist: "Should it replace a year of a core subject like math?",
+        pro: ["Taxes, credit cards and loans affect everyone", "Could prevent costly debt mistakes right after graduation"],
+        con: ["Schedules are already packed with requirements", "Families and real-life experience can teach this"] },
+      { short: "Uniforms", q: "Should public high schools require uniforms?",
+        twist: "Should students get to vote on the uniform design?",
+        pro: ["Less pressure to wear expensive brands", "Ends daily dress-code arguments"],
+        con: ["Limits self-expression at an age when identity matters", "Uniforms still cost families money"] },
+      { short: "Grades to play", q: "Should students need a B average to play school sports?",
+        twist: "Should the same rule apply to band, theater and clubs?",
+        pro: ["Keeps the 'student' in student-athlete", "Motivates students who love their sport to keep up in class"],
+        con: ["Sports are what keep some students in school at all", "Punishes students who struggle academically, not just ones who slack"] },
+      { short: "4-day week", q: "Should high schools switch to a 4-day week with longer school days?",
+        twist: "What should the fifth day be for: rest, jobs or optional classes?",
+        pro: ["A full day for rest, jobs, appointments and catching up", "Schools save money on buses and energy"],
+        con: ["Longer days are exhausting and harder to focus through", "Working parents may need childcare on the day off"] }
+    ]
+  },
+
+  ms: {
+    label: "Middle school students", short: "Middle school",
+    keywords: ["middle school", "middle schooler", "junior high", "6th grade", "7th grade", "8th grade", "grade 6", "grade 7", "grade 8", "tween", "kid", "child"],
+    topics: [
+      { short: "Phones at 12?", q: "Should kids under 14 be allowed to have smartphones?",
+        twist: "Is a basic flip phone a fair compromise?",
+        pro: ["Keeps kids connected with parents and safe", "Being the only one without a phone means missing out socially"],
+        con: ["Linked to anxiety and sleep problems in young teens", "Exposes kids to content they aren't ready for"] },
+      { short: "Recess", q: "Should middle schools have recess every day?",
+        twist: "Should losing recess ever be used as a punishment?",
+        pro: ["Movement breaks help students focus afterward", "Unstructured social time matters at this age"],
+        con: ["Takes time away from class", "Lunch already works as a break"] },
+      { short: "Esports team", q: "Should esports count as an official school sport?",
+        twist: "Should esports players earn PE credit?",
+        pro: ["Teamwork, strategy and practice are all real", "Includes kids who don't play traditional sports"],
+        con: ["No physical exercise involved", "Adds even more screen time to kids' days"] },
+      { short: "Longer lunch", q: "Should lunch be at least 45 minutes long?",
+        twist: "Should students be allowed to eat in classrooms?",
+        pro: ["Rushed eating is unhealthy", "More time to relax and hang out with friends"],
+        con: ["The school day would have to get longer", "Less time for classes"] },
+      { short: "Social at 16", q: "Should the minimum age for social media be raised to 16?",
+        twist: "Who should enforce it: the apps, parents or the government?",
+        pro: ["Protects young teens during a sensitive time for self-esteem", "Gives kids more time for offline friendships and hobbies"],
+        con: ["Kids will lie about their age anyway", "Social media is how many kids stay connected to friends and family"] },
+      { short: "Pick classes", q: "Should middle schoolers get to pick most of their own classes?",
+        twist: "Which one class should never be optional?",
+        pro: ["Students work harder on subjects that interest them", "Builds independence early"],
+        con: ["12-year-olds might skip important basics", "Hard for schools to schedule and staff"] },
+      { short: "Class pets", q: "Should every classroom have a class pet?",
+        twist: "Who takes it home over the weekend?",
+        pro: ["Teaches responsibility and empathy", "Animals have a calming effect on students"],
+        con: ["Allergies and hygiene problems", "Hard to care for animals properly over breaks"] },
+      { short: "Year-round", q: "Should school be year-round with shorter breaks instead of a long summer?",
+        twist: "Would you trade summer for more week-long breaks spread through the year?",
+        pro: ["Less 'summer slide' forgetting", "Spread-out breaks help prevent burnout"],
+        con: ["Ruins summer camps, jobs and family trips", "Kids need long stretches of free time"] }
+    ]
+  },
+
+  college: {
+    label: "College students", short: "College",
+    keywords: ["college", "universit", "undergrad", "campus", "grad student", "graduate student", "uni student"],
+    topics: [
+      { short: "Free tuition", q: "Should public college tuition be free?",
+        twist: "Should it only be free for students who keep a certain GPA?",
+        pro: ["Removes money as a barrier to education", "Graduates start careers without crushing debt"],
+        con: ["Taxpayers foot the bill, including people who never attend", "Students may take college less seriously if it's free"] },
+      { short: "Skip lectures", q: "Should attendance be optional in college classes?",
+        twist: "Should every lecture be recorded and posted online?",
+        pro: ["Students are adults paying for their education", "Lets working students balance jobs and school"],
+        con: ["Students who attend consistently tend to do better", "Discussion-based classes fall apart without people there"] },
+      { short: "Degree worth it?", q: "Is a four-year degree still worth the cost?",
+        twist: "Should employers stop requiring degrees for most jobs?",
+        pro: ["Graduates earn more on average over a lifetime", "College builds networks, skills and maturity"],
+        con: ["Tuition has grown much faster than wages", "Trades, bootcamps and certifications can pay off faster"] },
+      { short: "Pay athletes", q: "Should colleges pay student athletes a salary?",
+        twist: "Should every sport be paid the same, or just the ones that make money?",
+        pro: ["Athletes bring in millions for their schools", "Training is basically a full-time job"],
+        con: ["Scholarships already cover tuition, housing and food", "Could turn college sports into a minor league"] },
+      { short: "Gap year", q: "Should students take a gap year before starting college?",
+        twist: "Should colleges automatically hold your spot for a year?",
+        pro: ["Students show up more mature and focused", "Time to work, travel or figure out what they want"],
+        con: ["Momentum is hard to get back once you stop", "Not everyone can afford a year without school or a full-time job"] },
+      { short: "AI essays", q: "Should professors allow AI-assisted essays?",
+        twist: "If yes, should students have to submit their AI prompts?",
+        pro: ["Learning to use AI well is a real career skill", "Lets students focus on ideas instead of wording"],
+        con: ["Writing is how people learn to think clearly", "Grades lose meaning if no one knows who did the work"] },
+      { short: "Greek life", q: "Do fraternities and sororities do more good than harm?",
+        twist: "Should all Greek houses be alcohol-free?",
+        pro: ["Instant community, leadership roles and lifelong networks", "Raise lots of money for charity"],
+        con: ["Hazing and party culture can be dangerous", "Can be exclusive and expensive"] },
+      { short: "Dorm rule", q: "Should first-year students be required to live on campus?",
+        twist: "Should roommates be randomly assigned?",
+        pro: ["Easier to make friends and adjust to college", "Close to classes, dining and support services"],
+        con: ["Dorms are often more expensive than off-campus housing", "Students should get to choose where they live"] }
+    ]
+  },
+
+  office: {
+    label: "Office workers", short: "Office",
+    keywords: ["office", "corporate", "coworker", "co worker", "colleague", "employee", "worker", "workplace", "remote", "staff", "business", "professional", "manager", "boss", "intern", "9 to 5", "white collar", "company", "hr "],
+    topics: [
+      { short: "Remote work", q: "Should employees be allowed to work fully remote if their job can be done from home?",
+        twist: "Should remote workers be paid less if they live somewhere cheaper?",
+        pro: ["No commute means more time and less money spent", "Many people get more focused work done at home"],
+        con: ["Collaboration and mentoring suffer without face time", "Harder to build team culture and friendships"] },
+      { short: "4-day week", q: "Should companies switch to a 4-day workweek at the same pay?",
+        twist: "Would you take four 10-hour days instead?",
+        pro: ["Rested employees are more productive and stay longer", "More time for family, health and life admin"],
+        con: ["Customers and clients still expect five-day coverage", "Same work in fewer days can mean more stress"] },
+      { short: "Open office", q: "Are open-plan offices better than private offices and cubicles?",
+        twist: "Should the boss have to sit in the open too?",
+        pro: ["Easier to ask quick questions and collaborate", "Feels less hierarchical"],
+        con: ["Noise and interruptions kill deep focus", "No privacy for calls or bad days"] },
+      { short: "Public salaries", q: "Should everyone's salary at a company be visible to coworkers?",
+        twist: "Should every job post be required to list a salary range?",
+        pro: ["Exposes unfair pay gaps", "Makes raises and promotions more honest"],
+        con: ["Can create resentment between coworkers", "Pay reflects things that aren't visible, like negotiation and history"] },
+      { short: "Fewer meetings", q: "Should most meetings be replaced with emails or messages?",
+        twist: "Should every company have a meeting-free day each week?",
+        pro: ["Meetings eat time people need for real work", "Written updates can be read whenever it suits you"],
+        con: ["Tricky topics need real-time conversation", "Messages get misread without tone of voice"] },
+      { short: "After-hours", q: "Should it be illegal for bosses to contact employees after work hours?",
+        twist: "Who decides what counts as an emergency?",
+        pro: ["Protects personal time and prevents burnout", "Some countries already have a 'right to disconnect' law"],
+        con: ["Some jobs and emergencies don't run on a schedule", "Teams across time zones need flexibility"] },
+      { short: "AI replacing jobs", q: "Should companies be allowed to replace workers with AI?",
+        twist: "Should companies that do it have to pay to retrain the people affected?",
+        pro: ["Automation has always created new kinds of jobs", "Lower costs can mean cheaper products for everyone"],
+        con: ["Workers lose their livelihoods with little warning", "Profits go to shareholders, not the people replaced"] },
+      { short: "Unlimited PTO", q: "Is unlimited vacation better than a fixed number of days off?",
+        twist: "Should companies require a minimum amount of vacation?",
+        pro: ["Treats employees like adults", "Flexibility when life happens"],
+        con: ["People often take less time off when there's no set number", "Unused days aren't paid out when you leave"] },
+      { short: "Dress code", q: "Should offices get rid of dress codes entirely?",
+        twist: "Is 'business casual' a meaningless term?",
+        pro: ["Comfortable people work better", "Judge people by their work, not their clothes"],
+        con: ["Some roles still need to look professional for clients", "Without guidelines, people argue about what's appropriate"] },
+      { short: "Team building", q: "Should team-building events be optional?",
+        twist: "Should they have to happen during work hours?",
+        pro: ["Forced fun isn't fun", "Respects people's time and different personalities"],
+        con: ["The people who skip are often the ones who'd benefit most", "Teams that know each other work better together"] },
+      { short: "Fridge purge", q: "Should the office fridge be emptied every Friday, no exceptions?",
+        twist: "Is eating a coworker's labeled leftovers ever okay?",
+        pro: ["No more mystery containers and smells", "Simple rule, no arguments"],
+        con: ["Condiments and drinks shouldn't get tossed weekly", "Someone has to do the cleaning"] }
+    ]
+  },
+
+  teachers: {
+    label: "Teachers", short: "Teachers",
+    keywords: ["teacher", "educator", "faculty", "professor", "principal", "school staff", "tutor", "instructor"],
+    topics: [
+      { short: "Pay by scores", q: "Should teacher pay be tied to student test scores?",
+        twist: "How would it work for subjects that don't have a standardized test?",
+        pro: ["Rewards teachers who get great results", "Brings accountability to how schools spend money"],
+        con: ["Test scores depend heavily on factors outside a teacher's control", "Encourages teaching to the test"] },
+      { short: "End testing", q: "Should standardized testing be eliminated?",
+        twist: "What should replace it for measuring school quality?",
+        pro: ["Weeks of test prep crowd out real learning", "One test day is a poor measure of a student"],
+        con: ["The only consistent way to compare schools", "Without data, struggling students can be overlooked"] },
+      { short: "AI grading", q: "Should teachers use AI to help grade essays?",
+        twist: "Should students be told when AI graded their work?",
+        pro: ["Gives teachers back hours every week", "Faster feedback helps students improve sooner"],
+        con: ["AI misses nuance, voice and creativity", "Students deserve a human reading their work"] },
+      { short: "No zeros", q: "Should schools adopt 'no zeros' grading, with 50% as the minimum score?",
+        twist: "Should late work ever lose points?",
+        pro: ["One zero can make passing mathematically impossible", "Keeps students motivated to keep trying"],
+        con: ["Students get credit for doing nothing", "Doesn't prepare students for real deadlines"] },
+      { short: "Retakes", q: "Should students get unlimited test retakes?",
+        twist: "Should the retake replace the original score or be averaged with it?",
+        pro: ["The goal is learning the material, even if it takes longer", "Reduces test anxiety"],
+        con: ["Students stop preparing for the first attempt", "Creates a huge extra workload for teachers"] },
+      { short: "Class size cap", q: "Should class sizes be legally capped at 20 students?",
+        twist: "Would you take a smaller class over a raise?",
+        pro: ["More one-on-one attention for every student", "Easier classroom management"],
+        con: ["Requires hiring many more teachers during a shortage", "Costs money that could go elsewhere"] },
+      { short: "Phone lockers", q: "Should teachers collect all student phones at the start of class?",
+        twist: "Should teachers follow the same rule during class?",
+        pro: ["Removes the biggest distraction in the room", "Takes the burden off students' self-control"],
+        con: ["Teachers become responsible for lost or broken phones", "Phones can be useful learning tools"] },
+      { short: "Homework grades", q: "Should homework count toward a student's grade?",
+        twist: "Should it be graded for completion only?",
+        pro: ["Rewards consistent effort and practice", "Without points, many students won't do it"],
+        con: ["Grades should reflect mastery, not compliance", "Punishes students with jobs or rough home situations"] }
+    ]
+  },
+
+  parents: {
+    label: "Parents", short: "Parents",
+    keywords: ["parent", "mom", "mum", "dad", "mother", "father", "famil", "pta", "guardian"],
+    topics: [
+      { short: "Screen limits", q: "Should kids under 10 have strict daily screen time limits?",
+        twist: "Should parents follow the same limits?",
+        pro: ["More time for play, sleep and reading", "Early habits shape later ones"],
+        con: ["Not all screen time is equal; some is creative or educational", "Strict bans can make screens more tempting"] },
+      { short: "Paid chores", q: "Should kids be paid an allowance for doing chores?",
+        twist: "Should some chores be unpaid, just part of being in a family?",
+        pro: ["Teaches that work earns money", "Gives kids real money to practice managing"],
+        con: ["Kids may refuse chores when they don't need cash", "Helping your family shouldn't be a transaction"] },
+      { short: "Location tracking", q: "Should parents track their teenager's phone location?",
+        twist: "Until what age?",
+        pro: ["Peace of mind and safety in emergencies", "Quick way to check that plans are what they said"],
+        con: ["Damages trust between parent and teen", "Teens need privacy to grow up"] },
+      { short: "Trophies for all", q: "Should every kid get a participation trophy?",
+        twist: "At what age should only winners get trophies?",
+        pro: ["Rewards showing up and effort", "Keeps young kids excited to play"],
+        con: ["Kids know who actually won", "Losing teaches resilience"] },
+      { short: "First phone age", q: "Is 13 the right age for a child's first smartphone?",
+        twist: "Should kids have to pay for part of it?",
+        pro: ["Matches when kids start getting more independence", "Most social plans happen by text at that age"],
+        con: ["Waiting until 16 protects mental health", "Some kids need one earlier for safety and logistics"] },
+      { short: "Cash for grades", q: "Should kids be paid for good grades?",
+        twist: "Should bad grades cost them money?",
+        pro: ["Adults get paid for their work; school is a kid's job", "A concrete motivator for kids who don't care about grades"],
+        con: ["Kills the love of learning for its own sake", "Unfair to kids who try hard but struggle"] },
+      { short: "Teen bedtimes", q: "Should teenagers have a set bedtime?",
+        twist: "Should phones charge outside the bedroom overnight?",
+        pro: ["Teens are chronically short on sleep", "Structure helps with school performance"],
+        con: ["Teens need to learn to manage their own time", "Teen body clocks shift later, so early bedtimes backfire"] },
+      { short: "Posting kids", q: "Should parents post photos of their kids on social media?",
+        twist: "Should kids get a veto once they're old enough?",
+        pro: ["An easy way to share milestones with family", "Most posts are harmless and loving"],
+        con: ["Kids never consented to a public digital footprint", "Photos can be misused or embarrass them later"] }
+    ]
+  },
+
+  gamers: {
+    label: "Gamers", short: "Gamers",
+    keywords: ["gamer", "gaming", "video game", "videogame", "esport", "streamer", "twitch", "console"],
+    topics: [
+      { short: "Loot boxes", q: "Should loot boxes be legally treated as gambling?",
+        twist: "Should players under 18 be banned from buying them?",
+        pro: ["Random paid rewards work the same way slot machines do", "Kids are especially vulnerable to them"],
+        con: ["Players always get something; nothing is lost like in gambling", "Should be up to players and parents, not the law"] },
+      { short: "Esports Olympics", q: "Should esports be in the Olympics?",
+        twist: "Which game deserves to go first?",
+        pro: ["Millions of viewers and real elite competition", "Would bring a younger audience to the Olympics"],
+        con: ["Games are owned by companies and change constantly", "Lacks the physical side of traditional sport"] },
+      { short: "PC vs console", q: "Is PC gaming better than console gaming?",
+        twist: "Are handhelds about to beat both?",
+        pro: ["Better graphics, mods and upgradability", "Games often cost less on PC"],
+        con: ["Consoles are cheaper up front and just work", "Couch co-op and exclusives are console strengths"] },
+      { short: "Paid extras", q: "Should full-price games be allowed to have microtransactions?",
+        twist: "Are cosmetic-only purchases acceptable?",
+        pro: ["Funds ongoing updates and new content", "Purely optional for players who don't want them"],
+        con: ["You already paid full price for the game", "Games get designed around pushing purchases"] },
+      { short: "Story vs online", q: "Are single-player story games better than online multiplayer?",
+        twist: "Can a multiplayer game ever have a great story?",
+        pro: ["Crafted stories stick with you for years", "No toxic lobbies or server shutdowns"],
+        con: ["Playing with friends creates the best memories", "Multiplayer games stay fresh for years"] },
+      { short: "Crossplay", q: "Should crossplay between PC and console be required?",
+        twist: "Should aim assist be allowed in mixed lobbies?",
+        pro: ["Play with friends no matter what they own", "Bigger player pools mean faster matchmaking"],
+        con: ["PC players with mouse and keyboard have an edge", "Cheaters are more common on PC"] },
+      { short: "Physical copies", q: "Should games still be sold as physical copies?",
+        twist: "Do you really own a digital game?",
+        pro: ["You can lend, resell and keep them forever", "Preserves games after stores shut down"],
+        con: ["Digital is instant and convenient", "Less plastic and shipping waste"] },
+      { short: "Remakes", q: "Are game remakes and remasters a good thing?",
+        twist: "Which game should never be remade?",
+        pro: ["Brings classics to new players", "Modern controls and graphics improve great games"],
+        con: ["Takes resources away from original games", "Often charge full price for old content"] }
+    ]
+  },
+
+  sports: {
+    label: "Athletes & sports fans", short: "Sports",
+    keywords: ["athlet", "sport", "coach", "football", "basketball", "soccer", "baseball", "hockey", "tennis", "swimmer", "runner", "jock"],
+    topics: [
+      { short: "Instant replay", q: "Is instant replay ruining the flow of sports?",
+        twist: "Should coaches get unlimited challenges?",
+        pro: ["Constant stoppages kill the excitement", "Human error is part of the game"],
+        con: ["Getting the call right matters more than speed", "Fans at home can see the mistake anyway"] },
+      { short: "Specialize early", q: "Should young athletes focus on one sport before high school?",
+        twist: "At what age should a kid pick one sport?",
+        pro: ["More practice in one sport builds elite skill", "Competition for college spots starts early"],
+        con: ["Higher risk of overuse injuries and burnout", "Playing many sports builds better all-around athletes"] },
+      { short: "The GOAT", q: "Can you fairly compare athletes from different eras?",
+        twist: "Who's the greatest of all time in your favorite sport?",
+        pro: ["Stats and championships give a common measure", "Great is great in any era"],
+        con: ["Rules, training and competition change too much", "Today's athletes have huge advantages in science and nutrition"] },
+      { short: "Salary cap", q: "Should every pro league have a hard salary cap?",
+        twist: "Should there also be a salary floor?",
+        pro: ["Keeps small-market teams competitive", "Stops rich owners from buying titles"],
+        con: ["Limits what players can earn", "Rewards teams for spending less, not winning more"] },
+      { short: "Youth tackle", q: "Should tackle football be banned for kids under 14?",
+        twist: "Is flag football a good enough substitute?",
+        pro: ["Young brains are vulnerable to repeated hits", "Kids can learn skills without the contact"],
+        con: ["Learning proper tackling technique early can make the sport safer", "Parents should get to decide"] },
+      { short: "Esports = sport?", q: "Should esports count as a real sport?",
+        twist: "Is chess a sport?",
+        pro: ["Elite reflexes, strategy and teamwork", "Pro players train for hours every day"],
+        con: ["Sport means physical exertion", "Calling everything a sport waters down the word"] },
+      { short: "Trash talk", q: "Is trash talk part of the game or just bad sportsmanship?",
+        twist: "Where's the line between trash talk and harassment?",
+        pro: ["Mental games are part of competition", "Adds rivalry and fun for fans"],
+        con: ["Sets a bad example for young players", "Easily crosses into personal attacks"] },
+      { short: "Mercy rule", q: "Should youth sports have a mercy rule?",
+        twist: "Should scores even be kept for kids under 10?",
+        pro: ["Spares kids from humiliating blowouts", "Saves time and reduces injuries"],
+        con: ["Players should learn to finish the game", "Takes away chances for the losing team to improve"] }
+    ]
+  }
+};
+
+/* Crowd-pleasers almost anyone can argue about */
+const UNIVERSAL = [
+  { short: "Pineapple pizza", q: "Does pineapple belong on pizza?",
+    twist: "What's the most overrated pizza topping?",
+    pro: ["Sweet and salty is a classic flavor combo", "Food rules are meant to be broken"],
+    con: ["Fruit makes the crust soggy", "It overpowers everything else on the slice"] },
+  { short: "Tipping", q: "Should tipping be replaced by higher wages built into prices?",
+    twist: "Should self-checkout screens be allowed to ask for tips?",
+    pro: ["Workers get a reliable income", "Prices on the menu would be the real price"],
+    con: ["Tips reward great service", "Many servers earn more with tips than they would with a flat wage"] },
+  { short: "Social media", q: "Does social media do more harm than good?",
+    twist: "Would the world be better if like counts were hidden?",
+    pro: ["Linked to anxiety, comparison and misinformation", "Designed to be addictive"],
+    con: ["Connects people, communities and small businesses", "Gives everyone a voice"] },
+  { short: "AI and jobs", q: "Will AI create more jobs than it destroys?",
+    twist: "Which job should never be done by AI?",
+    pro: ["New technology has always created new kinds of work", "Takes over boring tasks so people can do more creative ones"],
+    con: ["AI can replace thinking jobs, not just physical ones", "New jobs may not appear fast enough for people who lose theirs"] },
+  { short: "Daylight saving", q: "Should we stop changing the clocks for daylight saving time?",
+    twist: "Permanent summer time or permanent standard time?",
+    pro: ["The switch disrupts sleep and causes accidents", "Its original energy-saving purpose barely applies today"],
+    con: ["Longer summer evenings are great for people and businesses", "Permanent time means very dark winter mornings somewhere"] },
+  { short: "Cashless", q: "Should we move to a fully cashless society?",
+    twist: "Should stores be required to accept cash?",
+    pro: ["Faster, more convenient and easier to track spending", "Harder to rob and harder to use for crime"],
+    con: ["Leaves out people without bank accounts", "Every purchase becomes trackable"] },
+  { short: "Book vs movie", q: "Is the book always better than the movie?",
+    twist: "Name one movie that beat the book.",
+    pro: ["Books have room for inner thoughts and detail", "Your imagination is the best special effect"],
+    con: ["Great movies can tighten a slow story", "Music and acting add something books can't"] },
+  { short: "Dogs vs cats", q: "Are dogs better pets than cats?",
+    twist: "Is a cat person or a dog person a better roommate?",
+    pro: ["Loyal, trainable and always happy to see you", "Get you outside and exercising"],
+    con: ["Cats are independent and low-maintenance", "Better for small apartments and busy schedules"] },
+  { short: "Voting at 16", q: "Should the voting age be lowered to 16?",
+    twist: "Should there be a maximum voting age?",
+    pro: ["16-year-olds work, pay taxes and are affected by laws", "Builds a lifelong voting habit earlier"],
+    con: ["Most 16-year-olds aren't ready for that decision", "Teens may just copy their parents' votes"] },
+  { short: "Space spending", q: "Is space exploration worth the money while there are problems on Earth?",
+    twist: "Should private companies lead it instead of governments?",
+    pro: ["Space research leads to inventions we use every day", "Long-term survival might depend on it"],
+    con: ["That money could fight hunger, disease and climate change now", "The benefits are too far off and uncertain"] }
+];
+
+/* Used when we don't recognize the group: these fit almost any group of people */
+const TEMPLATES = [
+  { short: "AI impact", q: "Will AI make life better or worse for {aud}?",
+    twist: "Which part of the day for {aud} should AI never touch?",
+    pro: ["AI can handle repetitive tasks and free up time for what matters", "Faster answers and better tools for everyday problems"],
+    con: ["Skills fade when a machine does the work", "Risk of losing jobs, privacy or the human touch"] },
+  { short: "Phone-free day", q: "Would one phone-free day every week be good for {aud}?",
+    twist: "Would one phone-free hour every day work better?",
+    pro: ["More focus, rest and real-life connection", "Breaks the habit of checking constantly"],
+    con: ["Phones are how people stay organized, reachable and safe", "Rules like this rarely stick"] },
+  { short: "Talent vs effort", q: "For {aud}, does hard work matter more than natural talent?",
+    twist: "Is 'talent' just early practice in disguise?",
+    pro: ["Effort is something everyone can control", "Hard workers often pass talented people who coast"],
+    con: ["Natural ability sets the ceiling at the top level", "Some people learn some things far faster than others"] },
+  { short: "Veterans vs rookies", q: "Should experience count more than fresh ideas among {aud}?",
+    twist: "Who should lead: the veteran or the newcomer?",
+    pro: ["Experience prevents repeating old mistakes", "Veterans know what actually works in practice"],
+    con: ["Newcomers spot problems veterans have stopped seeing", "'We've always done it this way' blocks progress"] },
+  { short: "Social media", q: "Is social media helping or hurting {aud}?",
+    twist: "Should there be a social media detox month?",
+    pro: ["Hurting: comparison, distraction and misinformation", "Hurting: it eats time people say they don't have"],
+    con: ["Helping: community, advice and opportunities", "Helping: it's how people share their work and stay connected"] },
+  { short: "Rules vs freedom", q: "Are more rules or more freedom better for {aud}?",
+    twist: "Name one rule {aud} should get rid of tomorrow.",
+    pro: ["Rules: clear expectations make things fair and safe", "Rules: protect people from the worst behavior"],
+    con: ["Freedom: people do their best work when trusted", "Freedom: too many rules kill creativity and morale"] },
+  { short: "4-day week", q: "Would a 4-day week make {aud} happier and more productive?",
+    twist: "What would the extra day be used for?",
+    pro: ["More rest usually means better focus", "Time for family, health and side passions"],
+    con: ["The same work squeezed into fewer days means longer, harder days", "Not every role can pause for a day"] }
+];
+
+const QUICK_PICKS = [
+  "High school students", "Middle school students", "College students", "Office workers",
+  "Teachers", "Parents", "Gamers", "Athletes", "Everyone"
+];
+
+/* =========================================================
+   APP
+   ========================================================= */
+(() => {
+  const WHEEL_COUNT = 8;
+  const COLORS = ["#e11d48", "#d97706", "#059669", "#2563eb", "#7c3aed", "#db2777", "#0d9488", "#ea580c"];
+  const GENERIC = ["", "everyone", "anyone", "anybody", "everybody", "general", "all", "people", "friends", "adults", "general audience"];
+
+  const $ = (id) => document.getElementById(id);
+  const form = $("audience-form"), input = $("audience"), chipsEl = $("chips");
+  const listEl = $("topic-list"), noteEl = $("match-note"), labelEl = $("audience-label");
+  const canvas = $("wheel"), ctx = canvas.getContext("2d");
+  const spinBtn = $("spin"), hubBtn = $("hub"), shuffleBtn = $("shuffle");
+  const resultEl = $("result"), pointerEl = $("pointer");
+
+  let currentInput = "";
+  let topics = [];
+  let rotation = 0;
+  let spinning = false;
+  let cssSize = 0;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+  const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+
+  /* ---------- Matching ---------- */
+  function matchAudiences(text) {
+    const norm = " " + normalize(text) + " ";
+    const hit = (k) => norm.includes(" " + normalize(k));
+    const found = Object.values(AUDIENCES).filter((a) => a.keywords.some(hit));
+    if (!found.length && /\bstudent/.test(norm)) found.push(AUDIENCES.hs);
+    return found;
+  }
+
+  function buildTopics(text) {
+    const clean = text.trim().replace(/\s+/g, " ");
+    const norm = normalize(clean);
+    const matches = matchAudiences(clean);
+    const crowd = shuffle(UNIVERSAL).map((t) => ({ ...t, tag: "Crowd-pleaser" }));
+
+    if (GENERIC.includes(norm)) {
+      return {
+        label: "Everyone",
+        note: "Crowd-pleasers that almost anyone has an opinion on.",
+        list: crowd.slice(0, WHEEL_COUNT)
+      };
+    }
+
+    if (matches.length) {
+      const pool = shuffle(matches.flatMap((a) => a.topics.map((t) => ({ ...t, tag: a.short }))));
+      const specific = pool.slice(0, WHEEL_COUNT - 2);
+      const list = specific.concat(crowd.slice(0, WHEEL_COUNT - specific.length));
+      const names = matches.map((a) => a.label.toLowerCase());
+      return {
+        label: titleCase(clean),
+        note: `Picked for ${names.join(" + ")}, plus a couple of crowd-pleasers anyone can argue about.`,
+        list
+      };
+    }
+
+    // Unknown group: personalize templates with their own words
+    const aud = clean.toLowerCase();
+    const fill = (s) => s.replaceAll("{aud}", aud);
+    const custom = shuffle(TEMPLATES).slice(0, 5).map((t) => ({
+      ...t, q: fill(t.q), twist: fill(t.twist), tag: titleCase(clean)
+    }));
+    return {
+      label: titleCase(clean),
+      note: `Made for ${aud}, plus crowd-pleasers almost anyone can argue about.`,
+      list: custom.concat(crowd.slice(0, WHEEL_COUNT - custom.length))
+    };
+  }
+
+  /* ---------- Rendering ---------- */
+  function renderChips() {
+    chipsEl.innerHTML = QUICK_PICKS.map((p) =>
+      `<button type="button" class="chip" data-pick="${esc(p)}" aria-pressed="false">${esc(p)}</button>`).join("");
+  }
+  function syncChips() {
+    chipsEl.querySelectorAll(".chip").forEach((c) =>
+      c.setAttribute("aria-pressed", String(normalize(c.dataset.pick) === normalize(currentInput || "everyone"))));
+  }
+
+  function sidesHTML(t) {
+    return `<div class="sides">
+      <div class="side for"><h4>For</h4><ul>${t.pro.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
+      <div class="side against"><h4>Against</h4><ul>${t.con.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
+    </div>`;
+  }
+
+  function renderList() {
+    listEl.innerHTML = topics.map((t, i) => `
+      <li class="topic" id="topic-${i}" style="--c:${COLORS[i % COLORS.length]}">
+        <div class="topic-meta"><span class="num">${i + 1}</span><span class="tag">${esc(t.tag)}</span></div>
+        <h3>${esc(t.q)}</h3>
+        <p class="twist"><b>Twist:</b> ${esc(t.twist)}</p>
+        <details><summary>Talking points</summary>${sidesHTML(t)}</details>
+        <button type="button" class="copy" data-copy="${i}">Copy</button>
+      </li>`).join("");
+  }
+
+  function generate(text) {
+    currentInput = text;
+    const built = buildTopics(text);
+    topics = built.list;
+    labelEl.textContent = built.label;
+    noteEl.textContent = built.note;
+    resultEl.innerHTML = "";
+    renderList();
+    drawWheel();
+    syncChips();
+    const url = new URL(location.href);
+    if (normalize(text) && !GENERIC.includes(normalize(text))) url.searchParams.set("for", text.trim());
+    else url.searchParams.delete("for");
+    history.replaceState(null, "", url);
+  }
+
+  /* ---------- Wheel ---------- */
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    cssSize = rect.width;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(cssSize * dpr);
+    canvas.height = Math.round(cssSize * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawWheel();
+  }
+
+  function fitLabel(text, maxWidth) {
+    let size = Math.max(11, Math.min(17, cssSize / 25));
+    ctx.font = `800 ${size}px ${getComputedStyle(document.body).fontFamily}`;
+    while (ctx.measureText(text).width > maxWidth && size > 10) {
+      size -= 0.5;
+      ctx.font = `800 ${size}px ${getComputedStyle(document.body).fontFamily}`;
+    }
+    let out = text;
+    while (ctx.measureText(out).width > maxWidth && out.length > 3) out = out.slice(0, -2) + "…";
+    return out;
+  }
+
+  function drawWheel() {
+    if (!cssSize) return;
+    const n = topics.length || 1;
+    const c = cssSize / 2;
+    const r = c - 6;
+    const arc = (Math.PI * 2) / n;
+    ctx.clearRect(0, 0, cssSize, cssSize);
+
+    // outer ring
+    ctx.beginPath(); ctx.arc(c, c, r + 4, 0, Math.PI * 2); ctx.fillStyle = "#1c1917"; ctx.fill();
+
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.rotate(rotation);
+    for (let i = 0; i < n; i++) {
+      const start = i * arc;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, r, start, start + arc);
+      ctx.closePath();
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.9)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (topics[i]) {
+        ctx.save();
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff";
+        const label = fitLabel(topics[i].short, r * 0.62);
+        ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 3;
+        ctx.fillText(label, r - 16, 0);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+
+    // pegs
+    for (let i = 0; i < n; i++) {
+      const a = rotation + i * arc;
+      ctx.beginPath();
+      ctx.arc(c + Math.cos(a) * (r - 1), c + Math.sin(a) * (r - 1), 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff"; ctx.fill();
+    }
+  }
+
+  // Index of the segment under the pointer (top of wheel, canvas angle -90deg)
+  function indexAtPointer(rot) {
+    const n = topics.length;
+    const arc = (Math.PI * 2) / n;
+    const a = (((-Math.PI / 2 - rot) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    return Math.floor(a / arc) % n;
+  }
+
+  function setSpinning(on) {
+    spinning = on;
+    [spinBtn, hubBtn, shuffleBtn].forEach((b) => (b.disabled = on));
+    form.querySelector("button").disabled = on;
+  }
+
+  function spin() {
+    if (spinning || !topics.length) return;
+    setSpinning(true);
+    resultEl.innerHTML = "";
+    listEl.querySelectorAll(".topic.active").forEach((el) => el.classList.remove("active"));
+
+    const n = topics.length;
+    const arc = (Math.PI * 2) / n;
+    const target = Math.floor(Math.random() * n);
+    const jitter = (Math.random() - 0.5) * arc * 0.7;
+    const TAU = Math.PI * 2;
+    // rotation so that the middle of `target` (plus jitter) sits under the pointer
+    let desired = -Math.PI / 2 - (target * arc + arc / 2 + jitter);
+    desired = ((desired % TAU) + TAU) % TAU;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const turns = reduce ? 1 : 5 + Math.floor(Math.random() * 3);
+    const base = rotation - (rotation % TAU) + turns * TAU;
+    const end = base + desired + (base + desired - rotation < turns * TAU ? TAU : 0);
+    const startRot = rotation;
+    const duration = reduce ? 900 : 4800 + Math.random() * 800;
+    const t0 = performance.now();
+    let lastIdx = indexAtPointer(rotation);
+
+    const ease = (t) => 1 - Math.pow(1 - t, 4);
+    function frame(now) {
+      const t = Math.min(1, (now - t0) / duration);
+      rotation = startRot + (end - startRot) * ease(t);
+      drawWheel();
+      const idx = indexAtPointer(rotation);
+      if (idx !== lastIdx) {
+        lastIdx = idx;
+        pointerEl.classList.remove("tick"); void pointerEl.offsetWidth; pointerEl.classList.add("tick");
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else { rotation = rotation % TAU; setSpinning(false); showResult(indexAtPointer(rotation)); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function showResult(i) {
+    const t = topics[i];
+    const color = COLORS[i % COLORS.length];
+    const aFor = Math.random() < 0.5;
+    resultEl.innerHTML = `
+      <div class="result" style="--c:${color}">
+        <div class="result-label">🎯 Topic #${i + 1}: ${esc(t.tag)}</div>
+        <h3>${esc(t.q)}</h3>
+        <p class="twist"><b>Twist:</b> ${esc(t.twist)}</p>
+        ${sidesHTML(t)}
+        <div class="teams">
+          <span class="team for">${aFor ? "Team A" : "Team B"} argues FOR</span>
+          <span class="team against">${aFor ? "Team B" : "Team A"} argues AGAINST</span>
+        </div>
+      </div>`;
+    const card = $("topic-" + i);
+    if (card) card.classList.add("active");
+  }
+
+  /* ---------- Events ---------- */
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (spinning) return;
+    generate(input.value);
+  });
+  chipsEl.addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip || spinning) return;
+    input.value = chip.dataset.pick === "Everyone" ? "" : chip.dataset.pick;
+    generate(input.value);
+  });
+  spinBtn.addEventListener("click", spin);
+  hubBtn.addEventListener("click", spin);
+  shuffleBtn.addEventListener("click", () => { if (!spinning) generate(currentInput); });
+
+  listEl.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".copy");
+    if (!btn) return;
+    const t = topics[+btn.dataset.copy];
+    const text = `Debate topic: ${t.q}\nTwist: ${t.twist}\n\nFOR:\n- ${t.pro.join("\n- ")}\n\nAGAINST:\n- ${t.con.join("\n- ")}`;
+    try { await navigator.clipboard.writeText(text); btn.textContent = "Copied!"; }
+    catch { btn.textContent = "Couldn't copy"; }
+    setTimeout(() => (btn.textContent = "Copy"), 1500);
+  });
+
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resizeCanvas, 100); });
+
+  /* ---------- Start ---------- */
+  renderChips();
+  const initial = new URLSearchParams(location.search).get("for") || "";
+  input.value = initial;
+  generate(initial);
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>
