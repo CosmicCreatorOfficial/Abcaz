@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SVGuardian raffle tickets</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+.sheet{width:8.5in;height:11in;background:#fff;padding:.4in .25in;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);break-after:page}
+.tk{border:1px dashed #b9b9b9;margin:-.5px;display:grid;grid-template-columns:1fr 1.05in;background:var(--paper)}
+.ent{padding:12px 14px 10px;display:flex;flex-direction:column;position:relative}
+.ent .lockup .mark{height:24px}.ent .wm .name{font-size:13px}.ent .wm .sub{font-size:5.5px;margin-top:3px}
+.ent .hd{display:flex;justify-content:space-between;align-items:flex-start}
+.ent .no{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--gold)}
+.ent h2{white-space:nowrap;font-family:'Libre Caslon Text',serif;font-weight:700;font-size:15.5px;color:var(--navy);margin-top:7px;line-height:1}
+.ent h2 em{font-weight:400;color:var(--gold)}
+.ent .plus{font-size:9px;color:var(--ink);margin-top:3px}
+.ent .plus b{color:var(--navy)}
+.f{display:flex;align-items:flex-end;gap:6px;font-size:8.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+.f span{flex:1;border-bottom:1px solid #9aa0aa;height:12px}
+.opt{font-size:8.5px;margin-top:6px;display:flex;align-items:center;gap:5px;color:var(--ink)}
+.opt i{width:9px;height:9px;border:1.2px solid var(--navy);border-radius:2px;display:inline-block}
+.stub{background:var(--navy);color:#EFE9DC;border-left:1.5px dashed rgba(247,243,234,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 6px;gap:4px}
+.stub .mark{height:22px}.stub .mark path{fill:var(--gold-lt)}
+.stub .k{font-size:7px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;opacity:.8}
+.stub .num{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:21px;color:#fff;letter-spacing:.04em}
+.stub .keep{font-family:'Libre Caslon Text',serif;font-style:italic;font-size:10.5px;color:var(--gold-lt);line-height:1.15}
+</style></head><body>
+<template id="tpl"><div class="tk">
+  <div class="ent">
+    <div class="hd">{{LOCKUP}}<div class="no">No. <b class="n"></b></div></div>
+    <h2>Free prize draw. <em>Enter to win.</em></h2>
+    <div class="plus"><b>Plus</b> a free 5-minute financial checkup.</div>
+    <div class="f">Name<span></span></div>
+    <div class="f">Phone<span></span></div>
+    <div class="opt"><i></i>Yes, call me about my free financial checkup.</div>
+  </div>
+  <div class="stub">{{MARK}}<div class="k">Ticket</div><div class="num n"></div><div class="keep">Keep this half.<br>Good luck!</div></div>
+</div></template>
+<script>
+const START=+(new URLSearchParams(location.search).get('start')||1), COUNT=+(new URLSearchParams(location.search).get('count')||100);
+const tpl=document.getElementById('tpl');let sheet;
+for(let i=0;i<COUNT;i++){ if(i%10===0){sheet=document.createElement('div');sheet.className='sheet';document.body.appendChild(sheet);}
+  const t=tpl.content.cloneNode(true);const n=String(START+i).padStart(4,'0');t.querySelectorAll('.n').forEach(e=>e.textContent=n);sheet.appendChild(t);}
+</script></body></html>

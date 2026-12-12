@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SVGuardian business card</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+@page{size:3.5in 2in;margin:0}
+.c{width:3.5in;height:2in;overflow:hidden;position:relative;break-after:page}
+.front{background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.front .mark{height:52px}.front .mark path{fill:#F7F3EA}
+.front .name{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:22px;color:#F7F3EA;letter-spacing:.005em;line-height:1}
+.front .name b{color:var(--gold-lt)}
+.front .sub{font-size:6.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:#F7F3EA;opacity:.75;margin-top:5px;text-align:center}
+.front .motto{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-family:'Libre Caslon Text',serif;font-style:italic;font-size:8.5px;color:var(--gold-lt)}
+.back{background:var(--paper);padding:.2in .22in;display:grid;grid-template-columns:1fr auto;gap:0 14px}
+.back .nm{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:16px;color:var(--navy);line-height:1.1}
+.back .ttl{font-size:7px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--gold);margin-top:3px}
+.back .ct{margin-top:10px;font-size:8.5px;line-height:1.55;color:var(--ink)}
+.back .ct b{font-family:'Libre Caslon Text',serif;font-size:12px;color:var(--navy)}
+.back .qr{width:58px;height:58px;padding:4px;border:1px solid var(--rule)}
+.back .svcs{grid-column:1/-1;border-top:1px solid var(--rule);margin-top:9px;padding-top:7px;font-size:6.6px;color:var(--muted);line-height:1.55;columns:2;column-gap:12px}
+.back .svcs div::before{content:"";display:inline-block;width:3px;height:3px;background:var(--gold);border-radius:50%;margin-right:5px;vertical-align:middle}
+</style></head><body>
+<div class="c front">{{MARK}}<div><div class="name"><b>SV</b>Guardian</div><div class="sub">&amp; Fintech Solutions</div></div><div class="motto">Plan · Protect · Prosper</div></div>
+<div class="c back">
+  <div><div class="nm">Vennila Saravanan</div><div class="ttl">Founder</div>
+  <div class="ct"><b>732-838-9939</b><br>svguardian007@gmail.com</div></div>
+  <div class="qr">{{QR}}</div>
+  <div class="svcs"><div>Personal financial assessment</div><div>Life insurance &amp; annuities</div><div>Retirement &amp; legacy planning</div><div>401(k) &amp; IRA rollovers</div><div>Tax strategies</div><div>College savings plans</div><div>IRAs: Traditional, Roth, SEP</div><div>Estate planning · will &amp; trust</div></div>
+</div>
+</body></html>

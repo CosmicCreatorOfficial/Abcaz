@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SVGuardian logo</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+body{background:transparent}
+.lk{display:inline-flex;padding:24px}
+.lk .lockup .mark{height:96px}.lk .wm .name{font-size:52px}.lk .wm .sub{font-size:16px;margin-top:12px}.lk .lockup{gap:22px}
+.st{display:inline-flex;flex-direction:column;align-items:center;gap:18px;padding:24px}
+.st .mark{height:120px}.st .mark path{fill:var(--navy)}
+.st .name{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:50px;color:var(--navy);line-height:1}.st .name b{color:var(--gold)}
+.st .sub{font-size:14px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;opacity:.72;text-align:center;margin-top:10px}
+.rev{background:var(--navy)}
+.rev .st .mark path{fill:#F7F3EA}.rev .st .name{color:#F7F3EA}.rev .st .name b{color:var(--gold-lt)}.rev .st .sub{color:#F7F3EA}
+.ic{width:512px;height:512px;background:var(--navy);display:flex;align-items:center;justify-content:center}
+.ic .mark{height:300px}.ic .mark path{fill:#F7F3EA}
+</style></head><body>
+<div class="lk" id="horizontal">{{LOCKUP}}</div>
+<div class="lk dark rev" id="horizontal-reversed" style="background:var(--navy)">{{LOCKUP}}</div>
+<div class="st" id="stacked">{{MARK}}<div><div class="name"><b>SV</b>Guardian</div><div class="sub">&amp; Fintech Solutions</div></div></div>
+<div class="rev" style="display:inline-block" id="stacked-reversed"><div class="st">{{MARK}}<div><div class="name"><b>SV</b>Guardian</div><div class="sub">&amp; Fintech Solutions</div></div></div></div>
+<div class="ic" id="avatar">{{MARK}}</div>
+</body></html>

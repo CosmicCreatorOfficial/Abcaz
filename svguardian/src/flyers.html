@@ -1,0 +1,293 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SVGuardian flyers</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+/* page-specific pieces */
+.grid6{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:.3in;border-top:1px solid var(--rule)}
+.step{display:grid;grid-template-columns:22px 52px 1fr;gap:12px;padding:16px 14px 16px 0;border-bottom:1px solid var(--rule);align-items:start}
+.step:nth-child(odd){border-right:1px solid var(--rule)}
+.step:nth-child(even){padding-left:18px}
+.box{width:18px;height:18px;border:1.6px solid var(--navy);border-radius:3px;margin-top:6px}
+.step .big{font-family:'Libre Caslon Display',serif;font-size:50px;line-height:.9;color:var(--gold)}
+.step h3{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:16.5px;color:var(--navy)}
+.step p{font-size:12.5px;margin-top:3px;color:#2c3445}
+.helps{margin-top:16px;font-size:12.5px;color:var(--muted)}
+.helps b{color:var(--navy);font-weight:600}
+
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:.34in}
+.bucket{border-top:4px solid var(--navy);background:#fff;padding:16px 16px 18px;border-radius:0 0 6px 6px;box-shadow:0 1px 0 var(--rule)}
+.bucket:nth-child(2){border-color:var(--gold)}
+.bucket:nth-child(3){border-color:var(--green)}
+.bucket .when{font-family:'Libre Caslon Text',serif;font-size:27px;line-height:1.05;color:var(--navy)}
+.bucket .when i{color:var(--gold)}
+.bucket .kind{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-top:8px}
+.bucket ul{list-style:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.bucket li{font-size:13px;font-weight:500;padding:2px 0}
+.bucket p{font-size:12px;color:var(--muted);margin-top:10px}
+
+.timeline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin-top:.36in;padding-top:26px}
+.timeline::before{content:"";position:absolute;left:6px;right:6px;top:7px;height:2px;background:linear-gradient(90deg,var(--navy),var(--gold))}
+.tick{position:relative;padding-right:14px}
+.tick::before{content:"";position:absolute;top:-25px;left:0;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2.5px solid var(--navy)}
+.tick:last-child::before{background:var(--gold);border-color:var(--gold)}
+.tick .age{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--gold);letter-spacing:.06em}
+.tick h3{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:16px;color:var(--navy);margin-top:4px;line-height:1.2}
+.tick p{font-size:12px;color:var(--muted);margin-top:3px}
+.services{display:grid;grid-template-columns:repeat(5,1fr);margin-top:.34in;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.svc{padding:14px 12px 14px 0}
+.svc + .svc{padding-left:12px;border-left:1px solid var(--rule)}
+.svc h4{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:14.5px;color:var(--navy)}
+.svc p{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:.28in;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.gift{padding:14px 14px 14px 0}
+.gift + .gift{padding-left:14px;border-left:1px solid var(--rule)}
+.gift h4{font-family:'Libre Caslon Text',serif;font-style:italic;font-size:17px;color:var(--navy)}
+.gift p{font-size:12px;color:var(--muted);margin-top:3px}
+.bigtime{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin-top:.3in}
+.bigtime .word{font-family:'Libre Caslon Display',serif;font-size:120px;line-height:.8;color:var(--navy);letter-spacing:-.02em}
+.bigtime .word span{color:var(--gold)}
+.bigtime p{font-size:15px;line-height:1.5}
+.bigtime p b{color:var(--navy)}
+.panel{background:var(--paper-2);border-radius:6px;padding:18px 20px;margin-top:.28in}
+.benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:12px}
+.benefit .k{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);font-weight:600}
+.benefit h4{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:14.5px;color:var(--navy);margin-top:2px;line-height:1.25}
+.benefit p{font-size:11px;color:var(--muted);margin-top:3px}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:.3in}
+.opt{border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:15px 16px}
+.opt .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold-lt)}
+.opt h3{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:17px;color:#fff;margin-top:4px}
+.opt p{font-size:12.5px;color:rgba(239,233,220,.78);margin-top:4px}
+.opt.warn{border-style:dashed}
+.checks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 18px;margin-top:12px}
+.checks div{font-size:13.5px;display:flex;gap:8px;align-items:baseline}
+.checks div::before{content:"✓";color:var(--gold-lt);font-weight:700}
+
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:.28in}
+.cmp{border-radius:6px;padding:14px 16px;background:#fff;border:1px solid var(--rule)}
+.cmp.ours{background:var(--navy);color:#EFE9DC;border-color:var(--navy)}
+.cmp .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.cmp.ours .k{color:var(--gold-lt)}
+.cmp h3{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:17px;color:var(--navy);margin-top:4px;line-height:1.2}
+.cmp.ours h3{color:#fff}
+.cmp p{font-size:12px;margin-top:6px}
+.cmp .verdict{font-size:12px;font-weight:600;margin-top:8px;padding-top:8px;border-top:1px solid var(--rule)}
+.cmp.ours .verdict{border-color:rgba(255,255,255,.2);color:var(--gold-lt)}
+table.t{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.t caption{text-align:left;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--navy);padding-bottom:8px}
+.t th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted);text-align:right;padding:6px 10px;border-bottom:1.5px solid var(--navy)}
+.t th:first-child,.t td:first-child{text-align:left}
+.t td{font-family:'IBM Plex Mono',monospace;text-align:right;padding:9px 10px;border-bottom:1px solid var(--rule)}
+.t .grp{color:var(--navy);border-bottom:1px solid var(--rule)}
+.t .hi{background:rgba(47,107,79,.09);color:var(--green);font-weight:600}
+.t .zero{color:#9a9fa9}
+.price{display:flex;gap:14px;align-items:center;margin-top:14px}
+.price .amt{font-family:'Libre Caslon Display',serif;font-size:46px;color:var(--navy);line-height:1}
+.price .amt sup{font-size:.4em}
+.price p{font-size:13px;max-width:3in}
+.pill{border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:600;white-space:nowrap}
+
+.oldnew{display:grid;grid-template-columns:1fr 1fr;margin-top:.3in;border-radius:6px;overflow:hidden;border:1px solid var(--rule)}
+.oldnew > div{padding:18px 20px}
+.oldnew .old{background:var(--paper-2)}
+.oldnew .new{background:var(--navy);color:#EFE9DC}
+.oldnew .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.oldnew .new .k{color:var(--gold-lt)}
+.oldnew p{font-family:'Libre Caslon Text',serif;font-size:20px;line-height:1.25;margin-top:6px;color:var(--navy)}
+.oldnew .new p{color:#fff}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ill{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:16px}
+.ill .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);font-weight:600}
+.ill h3{font-family:'Libre Caslon Text',serif;font-weight:700;font-size:21px;color:var(--navy);margin-top:4px}
+.ill p{font-size:12.5px;color:#2c3445;margin-top:4px}
+.quote{font-family:'Libre Caslon Text',serif;font-style:italic;font-size:22px;line-height:1.35;color:#FBF8F1;margin-top:.32in;padding-left:18px;border-left:2px solid var(--gold-lt);max-width:6in}
+</style></head><body>
+
+<!-- 1 · LIFE INSURANCE AWARENESS -->
+<section class="page dark" id="p1">
+  <div class="top">{{LOCKUP}}<div class="tag">Free consultation<br>at our table today</div></div>
+  <div class="hero">
+    <div class="eyebrow">September is Life Insurance Awareness Month</div>
+    <h1>Protect today.<br><em>Secure tomorrow.</em></h1>
+    <p class="lede">Life insurance is more than a policy. It's a promise that the people you love will be okay, whatever happens.</p>
+  </div>
+  <div class="rows">
+    <div class="row"><span class="n">01</span><h3>Life insurance</h3><p>Replace your income and keep your family's plans on track.</p></div>
+    <div class="row"><span class="n">02</span><h3>Living benefits</h3><p>Use part of your benefit while you're alive if you face a critical, chronic or terminal illness.*</p></div>
+    <div class="row"><span class="n">03</span><h3>Retirement income</h3><p>Build income you can count on after the paychecks stop.</p></div>
+    <div class="row"><span class="n">04</span><h3>Health &amp; long-term care</h3><p>Plan ahead for medical bills and the cost of care.</p></div>
+    <div class="row"><span class="n">05</span><h3>Estate &amp; legacy</h3><p>Pass on what you've built, the way you intend.</p></div>
+  </div>
+  <p class="quote">A small decision today can make a big difference for your family tomorrow.</p>
+  <div class="spacer"></div>
+  <div class="cta"><div><h2>Let's secure your future. <em>The first talk is free.</em></h2><p>Stop by the table, call, or scan to save our number.</p></div>{{CONTACT}}</div>
+  <div class="foot"><span class="fine">*Subject to policy and rider terms. SVGuardian &amp; Fintech Solutions LLC.</span><span class="motto">No family left behind.</span></div>
+</section>
+
+<!-- 2 · SIX SMART STEPS -->
+<section class="page" id="p2">
+  <div class="top">{{LOCKUP}}<div class="tag">Bring this sheet<br>to our table</div></div>
+  <div class="hero">
+    <div class="eyebrow">A quick self-check</div>
+    <h1 style="font-size:76px">Six steps to <em>financial security.</em></h1>
+    <p class="lede">Tick the steps you've already taken. Bring this to our table and we'll help you with the next one, free of charge.</p>
+  </div>
+  <div class="grid6">
+    <div class="step"><div class="box"></div><div class="big">1</div><div><h3>Improve cash flow</h3><p>Look for ways to earn more. Know where every dollar goes.</p></div></div>
+    <div class="step"><div class="box"></div><div class="big">2</div><div><h3>Manage debt wisely</h3><p>Pay down high-interest debt first. Build habits that last.</p></div></div>
+    <div class="step"><div class="box"></div><div class="big">3</div><div><h3>Build an emergency fund</h3><p>Set aside 3–6 months of essential expenses.</p></div></div>
+    <div class="step"><div class="box"></div><div class="big">4</div><div><h3>Protect what matters</h3><p>Insure your income, your family and your home.</p></div></div>
+    <div class="step"><div class="box"></div><div class="big">5</div><div><h3>Grow your wealth</h3><p>Invest with a purpose and a timeline.</p></div></div>
+    <div class="step"><div class="box"></div><div class="big">6</div><div><h3>Preserve your legacy</h3><p>Plan for retirement, taxes and your estate.</p></div></div>
+  </div>
+  <p class="helps"><b>We help with:</b> college planning · life insurance &amp; protection · tax strategies · retirement planning · wills &amp; trusts</p>
+  <div class="spacer"></div>
+  <div class="cta"><div><h2>How many did you tick? <em>Let's find your next step.</em></h2><p>A free, no-pressure conversation at the table or by phone.</p></div>{{CONTACT}}</div>
+  <div class="foot"><span class="fine">For educational purposes only. SVGuardian &amp; Fintech Solutions LLC.</span><span class="motto">People · Plans · Possibilities</span></div>
+</section>
+
+<!-- 3 · TAX DIVERSIFICATION -->
+<section class="page" id="p3">
+  <div class="top">{{LOCKUP}}<div class="tag">Free consultation<br>at our table today</div></div>
+  <div class="hero">
+    <div class="eyebrow">Have you heard about tax diversification?</div>
+    <h1>Not every dollar is <em>taxed the same way.</em></h1>
+    <p class="lede">Most people keep their savings in one tax bucket. Spreading money across all three can give you more control over what you owe in retirement, and keep more of what you earn.</p>
+  </div>
+  <div class="buckets">
+    <div class="bucket"><div class="when">Taxed <i>now</i></div><div class="kind">Taxable</div><ul><li>Savings &amp; CDs</li><li>Brokerage accounts</li></ul><p>Interest and gains can be taxed every year.</p></div>
+    <div class="bucket"><div class="when">Taxed <i>later</i></div><div class="kind">Tax-deferred</div><ul><li>401(k) &amp; 403(b)</li><li>Traditional IRA</li></ul><p>Taxed as income when you take money out.</p></div>
+    <div class="bucket"><div class="when">Taxed <i>never</i>*</div><div class="kind">Tax-advantaged</div><ul><li>Roth IRA &amp; Roth 401(k)</li><li>Cash value life insurance</li></ul><p>Qualified withdrawals can be tax-free.</p></div>
+  </div>
+  <div class="panel"><span class="label">Which bucket holds most of your money?</span><p style="margin-top:6px;font-size:14px">If the answer is "taxed later," your retirement tax bill depends on whatever tax rates are in a decade or two. We'll show you your current mix and options to balance it, in plain English.</p></div>
+  <div class="spacer"></div>
+  <div class="cta"><div><h2>See how much you could save. <em>Book a free consultation.</em></h2><p>Let's explore how you can save on taxes and build a stronger financial future.</p></div>{{CONTACT}}</div>
+  <div class="foot"><span class="fine">*Subject to IRS rules, holding periods, income limits and policy terms. We do not give tax or legal advice; please consult a tax professional about your situation. SVGuardian &amp; Fintech Solutions LLC.</span><span class="motto">Smart planning, brighter tomorrows.</span></div>
+</section>
+
+<!-- 4 · CHILD BIG DREAMS -->
+<section class="page" id="p4">
+  <div class="top">{{LOCKUP}}<div class="tag">For parents<br>&amp; grandparents</div></div>
+  <div class="hero">
+    <div class="eyebrow">Today's planning, brighter tomorrows</div>
+    <h1 style="font-size:86px">Your child has <em>big dreams.</em></h1>
+    <p class="lede">Let's make sure they have a strong financial foundation to build on. We help families plan, protect and grow their wealth with strategies that fit real life.</p>
+  </div>
+  <div class="timeline">
+    <div class="tick"><div class="age">TODAY</div><h3>Start a plan</h3><p>Even a small monthly amount counts.</p></div>
+    <div class="tick"><div class="age">AGE 5</div><h3>Let time work</h3><p>Every year of growth matters.</p></div>
+    <div class="tick"><div class="age">AGE 13</div><h3>Review &amp; adjust</h3><p>Update the plan as goals change.</p></div>
+    <div class="tick"><div class="age">AGE 18</div><h3>Dreams, funded</h3><p>College, a first car, a first home.</p></div>
+  </div>
+  <div class="services">
+    <div class="svc"><h4>College planning</h4><p>Turn their goals into achievements.</p></div>
+    <div class="svc"><h4>Protection</h4><p>Keep what matters most safe.</p></div>
+    <div class="svc"><h4>Tax savings</h4><p>Make your money work smarter.</p></div>
+    <div class="svc"><h4>Retirement</h4><p>Build the future you've pictured.</p></div>
+    <div class="svc"><h4>Will &amp; trust</h4><p>Leave security and peace of mind.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="cta"><div><h2>Free family <em>financial checkup.</em></h2><p>Let's talk about your child's future, your family's protection and your long-term goals.</p></div>{{CONTACT}}</div>
+  <div class="foot"><span class="fine">SVGuardian &amp; Fintech Solutions LLC · Plan · Protect · Prosper</span><span class="motto">Families today. Brighter tomorrows.</span></div>
+</section>
+
+<!-- 5 · A FINANCIAL GIFT -->
+<section class="page" id="p5">
+  <div class="top">{{LOCKUP}}<div class="tag">A gift that could<br>last a lifetime</div></div>
+  <div class="hero">
+    <div class="eyebrow">For your child or grandchild</div>
+    <h1>The best gifts <em>grow up with them.</em></h1>
+  </div>
+  <div class="gifts">
+    <div class="gift"><h4>A college fund?</h4><p>Help them chase their dreams without the weight of debt.</p></div>
+    <div class="gift"><h4>A car at 18?</h4><p>A head start on independence.</p></div>
+    <div class="gift"><h4>A first-home down payment?</h4><p>Stability, earlier in life.</p></div>
+  </div>
+  <div class="bigtime"><div class="word">Time<span>.</span></div><p>Those are wonderful gifts. But there's something even more powerful. <b>Money can be earned later. Time can't be deposited later.</b> The earlier you start, the longer their money has to grow.</p></div>
+  <div class="panel">
+    <span class="label">A properly designed permanent life insurance policy for a child may provide:</span>
+    <div class="benefits">
+      <div class="benefit"><div class="k">01</div><h4>Lifelong coverage</h4><p>Subject to policy terms.¹</p></div>
+      <div class="benefit"><div class="k">02</div><h4>Cash value that builds over time</h4><p>Subject to policy performance.²</p></div>
+      <div class="benefit"><div class="k">03</div><h4>Access to cash value</h4><p>Through policy loans or withdrawals.³</p></div>
+      <div class="benefit"><div class="k">04</div><h4>Tax-deferred growth potential</h4><p>Subject to policy performance.²</p></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="cta"><div class="founder"><img src="founder.jpg" alt=""><div><h2>Let's build a brighter future <em>for your child.</em></h2><div class="ttl" style="margin-top:6px">Vennila Saravanan · Founder</div></div></div>{{CONTACT}}</div>
+  <div class="foot"><span class="fine">¹ Requires premiums paid as scheduled. ² Not guaranteed; depends on policy design and performance. ³ Loans and withdrawals reduce cash value and death benefit and may have tax consequences. SVGuardian &amp; Fintech Solutions LLC.</span><span class="motto">More than a gift.</span></div>
+</section>
+
+<!-- 6 · OLD 401(k) -->
+<section class="page dark" id="p6">
+  <div class="top">{{LOCKUP}}<div class="tag">Free rollover review<br>at our table today</div></div>
+  <div class="hero">
+    <div class="eyebrow">Changed jobs? Getting close to retirement?</div>
+    <h1 style="font-size:92px">Have an old <em>401(k)?</em></h1>
+    <p class="lede">Before you retire, know your options. An account from a past job is still your money, and what you do with it matters.</p>
+  </div>
+  <div class="opts">
+    <div class="opt"><div class="n">OPTION 01</div><h3>Leave it where it is</h3><p>Simple, but easy to lose track of, with limited choices.</p></div>
+    <div class="opt"><div class="n">OPTION 02</div><h3>Move it to your new plan</h3><p>Keeps everything in one place, if your new employer allows it.</p></div>
+    <div class="opt"><div class="n">OPTION 03</div><h3>Roll it over to an IRA</h3><p>More control over investments and income options.</p></div>
+    <div class="opt warn"><div class="n">OPTION 04</div><h3>Cash it out</h3><p>Usually the costliest choice: income taxes, plus possible penalties.</p></div>
+  </div>
+  <div style="margin-top:.3in"><span class="label">We can help you with</span>
+    <div class="checks"><div>401(k) &amp; IRA rollovers</div><div>Retirement income planning</div><div>Market risk</div><div>Tax-efficient strategies</div><div>Lifetime income options</div><div>Legacy planning</div></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="cta"><div><h2>Plan today for the retirement <em>you deserve.</em></h2><p>Bring your latest statement. We'll walk through it together.</p></div>{{CONTACT}}</div>
+  <div class="foot"><span class="fine">Rollovers have pros and cons; compare fees, features and tax consequences before you decide. SVGuardian &amp; Fintech Solutions LLC.</span><span class="motto">Together, we grow.</span></div>
+</section>
+
+<!-- 7 · MORTGAGE PROTECTION -->
+<section class="page" id="p7">
+  <div class="top">{{LOCKUP}}<div class="tag">Mortgage<br>protection</div></div>
+  <div class="hero" style="padding-top:.34in">
+    <div class="eyebrow">Homeowners, read this</div>
+    <h1 style="font-size:58px">Your mortgage shrinks. <em>Should your protection?</em></h1>
+  </div>
+  <div class="compare">
+    <div class="cmp"><div class="k">Home insurance</div><h3>Protects the house</h3><p>Covers damage such as fire, storm or theft.</p><div class="verdict">Doesn't pay the mortgage. No family cash.</div></div>
+    <div class="cmp"><div class="k">Bank mortgage protection</div><h3>Coverage that shrinks</h3><p>Pays off what's left of the loan. Coverage drops as you pay it down.</p><div class="verdict">No extra cash for your family.</div></div>
+    <div class="cmp ours"><div class="k">Our mortgage protection</div><h3>Level coverage</h3><p>Pays off the mortgage, and the full benefit stays the same for the whole term.</p><div class="verdict">The difference goes to your family.</div></div>
+  </div>
+  <table class="t" style="margin-top:.26in">
+    <caption>Example: $500,000 mortgage · 20 years · 6.5% fixed</caption>
+    <thead><tr><th>Year</th><th>Mortgage balance</th><th>Bank: family cash</th><th>Ours: pays off</th><th>Ours: family cash</th></tr></thead>
+    <tbody>
+      <tr><td>Year 1</td><td>$487,000</td><td class="zero">$0</td><td>$487,000</td><td class="hi">$13,000</td></tr>
+      <tr><td>Year 10</td><td>$328,000</td><td class="zero">$0</td><td>$328,000</td><td class="hi">$172,000</td></tr>
+      <tr><td>Year 19</td><td>$43,000</td><td class="zero">$0</td><td>$43,000</td><td class="hi">$457,000</td></tr>
+    </tbody>
+  </table>
+  <div class="price"><div class="amt">$5<sup>/day*</sup></div><p>To protect your home and your family's financial future.</p><span class="pill">Living benefits available†</span></div>
+  <div class="spacer"></div>
+  <div class="cta"><div class="founder"><img src="founder.jpg" alt=""><div><div class="nm" style="color:#fff">Vennila Saravanan</div><div class="ttl">Founder</div></div></div>{{CONTACT}}</div>
+  <div class="foot"><span class="fine">*Illustrative only. Assumes decreasing coverage equals the mortgage balance and level coverage stays in force. $5/day is an illustrative premium; actual cost depends on age, health and coverage. †Subject to rider terms. SVGuardian &amp; Fintech Solutions LLC.</span><span class="motto">Protect the home.</span></div>
+</section>
+
+<!-- 8 · LIVING BENEFITS -->
+<section class="page" id="p8">
+  <div class="top">{{LOCKUP}}<div class="tag">Life insurance<br>living benefits</div></div>
+  <div class="hero">
+    <div class="eyebrow">Is your policy out of date?</div>
+    <h1 style="font-size:74px">Your phone evolved. <em>Has your life insurance?</em></h1>
+  </div>
+  <div class="oldnew">
+    <div class="old"><div class="k">The old way</div><p>A policy that pays only when you die.</p></div>
+    <div class="new"><div class="k">Today, with living benefits</div><p>Protection for your family, and potential support for you while you're alive.*</p></div>
+  </div>
+  <p style="font-size:15px;margin-top:.26in;max-width:6in">Living benefits can let you use part of your death benefit early if you're diagnosed with a qualifying illness:</p>
+  <div class="three">
+    <div class="ill"><div class="n">01</div><h3>Critical</h3><p>A serious illness such as a heart attack, stroke or cancer.</p></div>
+    <div class="ill"><div class="n">02</div><h3>Chronic</h3><p>An ongoing condition that affects daily living activities.</p></div>
+    <div class="ill"><div class="n">03</div><h3>Terminal</h3><p>Limited life expectancy, typically 12 months or less.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="cta"><div class="founder"><img src="founder.jpg" alt=""><div><h2>Let's review your policy. <em>It's free.</em></h2><div class="ttl" style="margin-top:6px">Vennila Saravanan · Founder</div></div></div>{{CONTACT}}</div>
+  <div class="foot"><span class="fine">*Depending on your policy and riders. Accelerated benefits reduce the death benefit. SVGuardian &amp; Fintech Solutions LLC.</span><span class="motto">Plan · Protect · Prosper</span></div>
+</section>
+
+</body></html>
