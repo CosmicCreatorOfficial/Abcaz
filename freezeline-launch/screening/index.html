@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreezeLine launch film</title>
+<meta name="claude:search" content="A screening page for a 60-second product launch film for FreezeLine, a black-ice forecast app. It plays the widescreen and vertical cuts, lists the story beat by beat, and shows where every number on screen comes from. Dark, cinematic, like a studio's client review page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;650;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05070a;--ink:#eef3f8;--muted:#a3a8af;--faint:#7c828a;--line:rgba(255,255,255,.1);--card:#111316;--blue:#8ab4f8;--low:#34a853;--watch:#f29436;--likely:#f2564a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:8px 0 6px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 14px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--muted);font-size:17px}
+video{display:block;width:100%;background:#000;border-radius:18px;border:1px solid var(--line)}
+.hero{margin:22px 0 48px;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.pair{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:36px;align-items:start;margin-bottom:56px}
+.beats{display:grid;gap:6px}
+.beat{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.beat b{font-variant-numeric:tabular-nums;color:var(--faint);font-weight:650}
+.bar{height:4px;border-radius:2px;background:var(--blue);margin-top:6px;opacity:.75}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:650}
+.dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.4em}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:48px}
+.notes div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.notes h3{margin:0 0 6px;font-size:17px}
+.notes p{color:var(--muted);font-size:15px;margin:0}
+a{color:var(--blue)}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.pair video{max-width:360px;margin:0 auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--faint)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+  <h1>FreezeLine launch film</h1>
+  <p class="lede">60 seconds, sound on. Buffalo, December 23, 2022, replayed from real forecasts: rain at 36°F at 4 AM, ice on the road by 8.</p>
+
+  <video class="hero" src="freezeline-launch-16x9.mp4" poster="poster-16x9.jpg" controls playsinline preload="metadata"></video>
+
+  <section class="pair">
+    <video src="freezeline-launch-9x16.mp4" poster="cover-9x16.jpg" controls playsinline preload="metadata"></video>
+    <div>
+      <h2>The vertical cut, for Reels and Shorts</h2>
+      <p class="lede">Same story and sound, re-laid out for a phone. It opens on the 36°F card, with no fade from black, so the first frame works as the thumbnail. Everything stays clear of the caption and button areas.</p>
+      <div class="beats" id="beats"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where every number comes from</h2>
+    <table class="stack">
+      <thead><tr><th>On screen</th><th>Source</th></tr></thead>
+      <tbody id="claims"></tbody>
+    </table>
+  </section>
+
+  <section class="notes">
+    <div><h3>Music</h3><p>"Glass Horizon" from the huashu-design library (MIT repository; the track was made with Suno). Check you're happy with its terms before a paid campaign. The mix rebuilds with a new track in one line.</p></div>
+    <div><h3>Files</h3><p>Everything is on the <code>claude/stoic-euler-4olko0</code> branch in <code>freezeline-launch/</code>: the film as HTML, the renderer, the sound mix, captions and hashtags in <code>package.md</code>.</p></div>
+    <div><h3>Try the product</h3><p><a href="https://freezeline-three.vercel.app">freezeline-three.vercel.app</a></p></div>
+  </section>
+</main>
+<script>
+{
+  const beats = [
+    [0, 9, 'Rain at 36°F. Wet, not frozen. The card rolls to 26°F as frost closes in.'],
+    [9, 3, '1,300+ killed every year on snowy, slushy or icy pavement.'],
+    [12, 2, 'Black ice is invisible: the word disappears as light crosses it.'],
+    [14, 4, 'Introducing FreezeLine, on the music drop.'],
+    [18, 4, 'Will your drive ice over? Downtown Buffalo to UB North.'],
+    [22, 8, 'The route, hour by hour from 4 to 9 AM. Every mile. Every hour.'],
+    [30, 6, 'Know when to leave: ice likely on 3.4 miles, best time by 7 AM.'],
+    [36, 5, 'The road ahead shows the ice when you get there.'],
+    [41, 5, 'Plow crews: bridges freeze first, so treat them first.'],
+    [46, 4, 'No account. No tracking. A forecast, not a road sensor.'],
+    [50, 5, 'See it coming.'],
+    [55, 5, 'End card and link.'],
+  ];
+  document.getElementById('beats').innerHTML = beats.map(([t, d, s]) =>
+    `<div class="beat"><b>0:${String(t).padStart(2, '0')}</b><div>${s}<div class="bar" style="width:${(d / 9) * 100}%"></div></div></div>`).join('');
+
+  const claims = [
+    ['1,300+ killed every year (snowy, slushy or icy pavement)', 'U.S. Federal Highway Administration, Road Weather Management Program'],
+    ['36°F, 37°F, 33°F, 26°F; 11° colder in two hours', "FreezeLine's own replay of Buffalo, Dec 23, 2022 (Open-Meteo history)"],
+    ['Route colours by hour; ice likely on 3.4 miles; best time to leave by 7 AM', "FreezeLine's scoring, captured from the live app hour by hour"],
+    ['7, 8 and 9 AM departures: 5.9 mi, 3.4 mi, all 11 mi', 'FreezeLine trip panel'],
+    ['Treat Buffalo Skyway first, pre-treat by 6 AM', 'FreezeLine plow-crew view'],
+    ['No account. No tracking. A forecast, not a road sensor.', "FreezeLine's own copy"],
+  ];
+  document.getElementById('claims').innerHTML = claims.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
