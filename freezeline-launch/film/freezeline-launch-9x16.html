@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FreezeLine · launch film (9:16)</title>
+<style>
+@font-face { font-family: "Public Sans"; src: url(assets/fonts/PublicSans-normal.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
+:root {
+  --ink: #05070a; --glass: rgba(17,19,22,.78); --surface: #1b1d20; --line: rgba(255,255,255,.10);
+  --text: #eef3f8; --muted: #a3a8af; --faint: #7c828a; --steel: #547aa0; --ice: #d8e6f2;
+  --low: #34a853; --watch: #f29436; --likely: #f2564a; --blue: #8ab4f8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); font-family: "Public Sans", system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+.layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.scene { display: none; }
+.nowrap { white-space: nowrap; }
+.h-xl { font-weight: 780; font-size: 112px; letter-spacing: -.035em; line-height: .98; }
+.h-l  { font-weight: 760; font-size: 96px; letter-spacing: -.035em; line-height: 1; }
+.h-m  { font-weight: 720; font-size: 76px; letter-spacing: -.025em; line-height: 1.04; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.kicker { font-weight: 560; font-size: 26px; letter-spacing: .005em; color: var(--faint); }
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -.14em; }
+.card { background: var(--glass); border: 1px solid var(--line); border-radius: 36px; box-shadow: 0 40px 120px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05); }
+.surface { background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 32px; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+.dot { display: inline-block; width: .62em; height: .62em; border-radius: 50%; vertical-align: .04em; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* background */
+.blob { border-radius: 50%; }
+#blobA { width: 1500px; height: 1100px; background: radial-gradient(closest-side, rgba(84,122,160,.34), rgba(84,122,160,.10) 55%, transparent); }
+#blobB { width: 1300px; height: 1000px; background: radial-gradient(closest-side, rgba(216,230,242,.17), rgba(216,230,242,.05) 55%, transparent); }
+#blobC { width: 1200px; height: 800px; background: radial-gradient(closest-side, rgba(242,86,74,.22), rgba(242,86,74,.06) 55%, transparent); }
+#sheen { width: 3000px; height: 3px; left: 0; top: 0; background: linear-gradient(90deg, transparent, rgba(216,230,242,.0) 30%, rgba(236,244,252,.85) 50%, rgba(216,230,242,0) 70%, transparent); box-shadow: 0 0 34px 6px rgba(216,230,242,.18); transform-origin: 50% 50%; }
+#frost { background: url(assets/tex/frost.png) center/cover no-repeat; opacity: 0; width: 1920px; height: 1080px; left: -420px; top: 420px; transform: rotate(90deg); }
+#grain { background: url(assets/tex/grain.png); opacity: .055; mix-blend-mode: overlay; }
+#vig { background: radial-gradient(ellipse 75% 75% at 50% 48%, transparent 55%, rgba(0,0,0,.55) 100%); pointer-events: none; }
+
+/* temperature card (the product's black card, scaled) */
+#tcard { left: 80px; top: 880px; width: 860px; padding: 52px 58px 54px; transform-origin: 50% 50%; }
+.roll { position: relative; overflow: hidden; }
+.roll > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+#tTemp { height: 250px; font-weight: 760; font-size: 236px; letter-spacing: -.045em; line-height: 250px; }
+#tTime { height: 44px; margin-top: 6px; font-size: 34px; line-height: 44px; color: var(--muted); font-weight: 450; }
+#tStat { height: 46px; margin-top: 22px; font-size: 34px; line-height: 46px; font-weight: 650; }
+
+#strike { height: 8px; background: var(--likely); border-radius: 4px; transform-origin: 0 50%; }
+
+/* stat */
+#statN { left: 0; width: 1080px; top: 560px; text-align: center; font-weight: 800; font-size: 236px; letter-spacing: -.05em; line-height: 1; }
+#statT { left: 90px; width: 900px; top: 850px; text-align: center; font-size: 44px; line-height: 1.3; font-weight: 520; color: var(--muted); }
+#statS { left: 40px; width: 1000px; top: 1110px; line-height: 1.45; text-align: center; font-size: 24px; color: var(--faint); font-weight: 520; }
+
+.giant { font-weight: 820; font-size: 380px; letter-spacing: -.05em; line-height: 1; white-space: nowrap; top: 760px; left: 0; }
+.giant span { display: inline-block; }
+
+/* mark */
+#markWrap { left: 390px; top: 500px; width: 300px; height: 400px; perspective: 1200px; }
+#mark { width: 300px; height: 400px; transform-origin: 50% 40%; }
+#mark svg { width: 100%; height: 100%; overflow: visible; }
+#wordmark { left: 0; width: 1080px; top: 940px; text-align: center; font-weight: 760; font-size: 128px; letter-spacing: -.035em; }
+#tagline { left: 0; width: 1080px; top: 1100px; text-align: center; font-weight: 480; font-size: 40px; color: var(--muted); letter-spacing: -.01em; }
+
+/* trip card */
+#trip { left: 80px; top: 820px; width: 860px; padding: 40px 40px 44px; }
+#trip .hd { display: flex; justify-content: space-between; align-items: center; font-size: 36px; font-weight: 680; letter-spacing: -.01em; margin-bottom: 28px; }
+#trip .hd .ico { width: 34px; height: 34px; color: var(--muted); }
+.field { display: grid; grid-template-columns: 52px 1fr; align-items: center; padding: 18px 26px; border-radius: 22px; background: #26292d; margin-bottom: 16px; border: 2px solid transparent; }
+.field .ico { width: 30px; height: 30px; color: var(--muted); }
+.field small { display: block; font-size: 22px; color: var(--faint); font-weight: 520; }
+.field b { display: block; font-size: 34px; font-weight: 560; margin-top: 2px; min-height: 42px; }
+#caret { display: inline-block; width: 3px; height: 36px; background: var(--blue); vertical-align: -6px; margin-left: 2px; }
+#btn { margin-top: 26px; height: 84px; border-radius: 999px; background: var(--blue); color: #14171b; font-size: 34px; font-weight: 680; display: flex; align-items: center; justify-content: center; gap: 14px; transform-origin: 50% 50%; }
+#btn .ico { width: 34px; height: 34px; }
+#cursor { width: 46px; height: 46px; left: 0; top: 0; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5)); }
+#ripple { width: 40px; height: 40px; border-radius: 50%; border: 3px solid rgba(255,255,255,.7); }
+
+/* map plates */
+.plateWrap { perspective: 2400px; perspective-origin: 50% 40%; }
+.plate { width: 1920px; height: 1080px; left: 0; top: 0; border-radius: 40px; overflow: hidden; transform-origin: 50% 50%; box-shadow: 0 80px 200px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.06); background-size: 100% 100%; }
+.plate svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+#plate1, #plate2, #plate3 { left: -420px; top: 420px; }
+.plateShade { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 40%, rgba(5,7,10,.55)); }
+
+#hud { left: 80px; top: 230px; width: 500px; padding: 30px 36px 32px; border-radius: 30px; }
+#hTemp { height: 104px; font-weight: 760; font-size: 100px; letter-spacing: -.04em; line-height: 104px; }
+#hTime { height: 36px; font-size: 26px; line-height: 36px; color: var(--muted); margin-top: 4px; }
+#hStat { height: 38px; font-size: 26px; line-height: 38px; font-weight: 650; margin-top: 12px; }
+#legend { left: 80px; top: 538px; display: flex; gap: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: rgba(27,29,32,.86); border: 1px solid var(--line); font-size: 22px; font-weight: 600; }
+#scrub { left: 110px; top: 1360px; width: 820px; height: 110px; }
+#scrubTrack { position: absolute; left: 0; right: 0; top: 46px; height: 3px; background: rgba(255,255,255,.18); border-radius: 2px; }
+#scrubFill { position: absolute; left: 0; top: 46px; height: 3px; background: var(--text); border-radius: 2px; }
+.tick { position: absolute; top: 64px; font-size: 22px; font-weight: 560; color: var(--faint); transform: translateX(-50%); white-space: nowrap; }
+.tickBar { position: absolute; top: 30px; width: 6px; height: 12px; border-radius: 3px; transform: translateX(-50%); }
+#ph { position: absolute; top: 34px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 6px rgba(238,243,248,.15); }
+#phLabel { position: absolute; top: -12px; font-size: 26px; font-weight: 680; transform: translateX(-50%); white-space: nowrap; }
+#cap { left: 80px; top: 1470px; font-size: 22px; color: var(--faint); font-weight: 520; }
+#scrimL { background: linear-gradient(180deg, rgba(5,7,10,.92) 0, rgba(5,7,10,.6) 24%, rgba(5,7,10,0) 36%, rgba(5,7,10,0) 52%, rgba(5,7,10,.8) 64%, rgba(5,7,10,.94) 100%); }
+
+/* verdict panel */
+#verdict { left: 80px; top: 560px; width: 860px; padding: 42px 44px 40px; }
+.vrow { display: grid; grid-template-columns: 84px 1fr; gap: 22px; align-items: start; }
+.vtile { width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; }
+.vtile .ico { width: 44px; height: 44px; }
+.vt { font-size: 46px; font-weight: 720; letter-spacing: -.02em; line-height: 1.1; }
+.vs { font-size: 27px; line-height: 1.4; color: var(--muted); margin-top: 8px; }
+.vs b { color: var(--text); font-weight: 650; }
+.reco { margin-top: 30px; display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-radius: 22px; font-size: 29px; font-weight: 560; }
+.reco .ico { width: 34px; height: 34px; }
+.reco .pill { margin-left: auto; padding: 8px 20px; border-radius: 999px; background: rgba(255,255,255,.10); font-size: 23px; font-weight: 650; }
+.bars { margin-top: 30px; }
+.bars .lbl { font-size: 22px; color: var(--faint); font-weight: 520; }
+.bars .when { font-size: 32px; font-weight: 700; margin-top: 2px; }
+.bars .row { position: relative; display: flex; gap: 6px; align-items: flex-end; height: 86px; margin-top: 16px; }
+.bars .row i { flex: 1; border-radius: 5px 5px 2px 2px; }
+.bars .mk { position: absolute; bottom: -6px; width: 4px; height: 104px; background: var(--text); border-radius: 2px; }
+.bars .ticks { display: flex; justify-content: space-between; font-size: 20px; color: var(--faint); margin-top: 10px; }
+.depchip { left: 80px; width: 860px; height: 92px; padding: 0 30px; display: flex; align-items: center; gap: 18px; border-radius: 26px; background: rgba(27,29,32,.9); border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+.depchip b { font-size: 32px; font-weight: 700; width: 150px; }
+.depchip span { font-size: 28px; color: var(--muted); font-weight: 520; }
+.depchip .dot { width: 18px; height: 18px; }
+
+/* phone */
+#phoneWrap { transform: scale(.92); transform-origin: 50% 0; left: 305px; top: 630px; width: 470px; height: 960px; perspective: 1800px; }
+#phone { width: 470px; height: 960px; border-radius: 80px; background: #0b0c0e; border: 12px solid #1f2125; box-shadow: 0 60px 140px rgba(0,0,0,.7), 0 0 0 2px #34373d, inset 0 0 0 2px #000; padding: 10px; transform-origin: 50% 50%; }
+#screen { position: relative; width: 100%; height: 100%; border-radius: 60px; overflow: hidden; background: #000; }
+#screen img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+#island { position: absolute; left: 50%; top: 14px; width: 128px; height: 38px; margin-left: -64px; border-radius: 20px; background: #000; z-index: 3; }
+
+/* plow */
+#seg { left: 80px; top: 240px; display: flex; padding: 8px; border-radius: 999px; background: #1b1d20; border: 1px solid var(--line); }
+#segA, #segB { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 16px 30px; font-size: 28px; font-weight: 650; border-radius: 999px; }
+#seg .ico { width: 30px; height: 30px; }
+#segHi { position: absolute; top: 8px; height: calc(100% - 16px); border-radius: 999px; background: var(--text); z-index: 0; }
+#treat { left: 80px; top: 640px; width: 860px; padding: 40px 42px 36px; }
+.trow { display: grid; grid-template-columns: 48px 1fr auto; gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.trow .n { width: 40px; height: 40px; border-radius: 50%; background: #2f3237; display: grid; place-items: center; font-size: 22px; font-weight: 700; }
+.trow .nm { font-size: 27px; font-weight: 620; }
+.trow .sb { font-size: 21px; color: var(--faint); margin-top: 2px; }
+.trow .end { font-size: 24px; font-weight: 650; color: var(--likely); }
+.tag { display: inline-block; margin-left: 10px; padding: 2px 12px; border-radius: 999px; background: rgba(138,180,248,.16); color: var(--blue); font-size: 20px; font-weight: 650; vertical-align: 3px; }
+
+/* end */
+#tile { left: 430px; top: 560px; width: 220px; height: 220px; border-radius: 50px; background: #0a0a0a; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 40px 120px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08); display: grid; place-items: center; }
+#tile svg { width: 150px; height: 150px; }
+#endName { left: 0; width: 1080px; top: 820px; text-align: center; font-weight: 760; font-size: 116px; letter-spacing: -.035em; }
+#endTag { left: 0; width: 1080px; top: 966px; text-align: center; font-size: 44px; color: var(--muted); font-weight: 460; }
+#endUrl { left: 0; width: 1080px; top: 1050px; text-align: center; font-size: 38px; color: var(--blue); font-weight: 620; letter-spacing: -.005em; }
+#endFine { left: 90px; width: 900px; top: 1380px; text-align: center; font-size: 21px; color: var(--faint); line-height: 1.5; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M6.6 6.2A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.2L19 10h.5A1.5 1.5 0 0 1 21 11.5V17h-2v1.5a1 1 0 0 1-2 0V17H7v1.5a1 1 0 0 1-2 0V17H3v-5.5A1.5 1.5 0 0 1 4.5 10H5l1.6-3.8ZM8.5 7l-1.3 3h9.6l-1.3-3h-7ZM7 12.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm10 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 1.5 21h21L12 3Zm-1 6h2v6h-2V9Zm0 8h2v2h-2v-2Z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m9.5 16.2-4.2-4.2-1.4 1.4 5.6 5.6 11-11-1.4-1.4-9.6 9.6Z" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5Z" fill="currentColor"/></symbol>
+  <symbol id="i-origin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" fill="currentColor"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 1 1 2.1 5l-1.4 1.4A9 9 0 1 0 13 3Zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8H12Z" fill="currentColor"/></symbol>
+  <symbol id="i-plow" viewBox="0 0 24 24"><path d="M4 6h9v4h3.5l2.5 3.5V17h-1.1a2.5 2.5 0 0 1-4.8 0H9.9a2.5 2.5 0 0 1-4.8 0H4V6Zm11 6v2h2.6l-1.4-2H15ZM7.5 15.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM1 13l2-2v8l-2-2v-4Z" fill="currentColor"/></symbol>
+  <symbol id="i-mark" viewBox="104 60 304 408"><path d="M256 452 C222 392 120 318 120 212 A136 136 0 1 1 392 212 C392 318 290 392 256 452 Z" fill="#fff"/></symbol>
+</svg>
+
+<div id="stage">
+  <div class="layer" id="bg">
+    <div class="abs blob" id="blobA"></div>
+    <div class="abs blob" id="blobB"></div>
+    <div class="abs blob" id="blobC"></div>
+  </div>
+
+  <!-- S1-S2: temperature card -->
+  <div class="layer scene" id="sA">
+    <div class="abs kicker" id="k1" style="left:80px;top:470px">Buffalo, New York. Friday, December 23, 2022</div>
+    <div class="abs h-xl nowrap" id="h1a" style="left:80px;top:530px">Rain at 36°F.</div>
+    <div class="abs h-xl nowrap muted" id="h1b" style="left:80px;top:650px">Wet, not frozen.</div>
+    <div class="abs" id="strike" style="left:72px;top:708px;width:770px"></div>
+    <div class="abs h-xl nowrap" id="h2a" style="left:80px;top:530px">11° colder</div>
+    <div class="abs h-xl nowrap muted" id="h2b" style="left:80px;top:650px">in two hours.</div>
+    <div class="abs card" id="tcard">
+      <div class="roll tnum" id="tTemp"><span></span><span></span></div>
+      <div class="roll tnum" id="tTime"><span></span><span></span></div>
+      <div class="roll" id="tStat"><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- S3: stat -->
+  <div class="layer scene" id="sB">
+    <div class="abs tnum" id="statN">1,300+</div>
+    <div class="abs" id="statT">people are killed every year in U.S. vehicle crashes on snowy, slushy or icy pavement.</div>
+    <div class="abs" id="statS">Source: Federal Highway Administration, Road Weather Management Program</div>
+  </div>
+
+  <!-- S4: giant invisible -->
+  <div class="layer scene" id="sC"><div class="abs giant" id="giant1"></div></div>
+
+  <!-- S5: introducing + mark -->
+  <div class="layer scene" id="sD">
+    <div class="abs giant" id="giant2" style="font-size:440px;top:720px">Introducing</div>
+    <div class="abs" id="markWrap"><div id="mark"><svg viewBox="104 60 304 408"><path d="M256 452 C222 392 120 318 120 212 A136 136 0 1 1 392 212 C392 318 290 392 256 452 Z" fill="#fff"/><g id="flake" style="transform-origin:256px 212px"><path d="M256.0 212.0L256.0 132.0M256.0 167.2L237.9 149.1M256.0 167.2L274.1 149.1M256.0 212.0L325.3 172.0M294.8 189.6L301.4 164.9M294.8 189.6L319.5 196.2M256.0 212.0L325.3 252.0M294.8 234.4L319.5 227.8M294.8 234.4L301.4 259.1M256.0 212.0L256.0 292.0M256.0 256.8L274.1 274.9M256.0 256.8L237.9 274.9M256.0 212.0L186.7 252.0M217.2 234.4L210.6 259.1M217.2 234.4L192.5 227.8M256.0 212.0L186.7 172.0M217.2 189.6L192.5 196.2M217.2 189.6L210.6 164.9" fill="none" stroke="#05070a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div></div>
+    <div class="abs" id="wordmark">FreezeLine</div>
+    <div class="abs" id="tagline">Black ice is invisible. See it coming.</div>
+  </div>
+
+  <!-- S6: trip -->
+  <div class="layer scene" id="sE">
+    <div class="abs h-xl nowrap" id="q1" style="left:80px;top:450px">Will your drive</div>
+    <div class="abs h-xl nowrap" id="q2" style="left:80px;top:570px">ice over?</div>
+    <div class="abs surface" id="trip">
+      <div class="hd"><span>Check a drive</span><svg class="ico"><use href="#i-close"/></svg></div>
+      <div class="field"><svg class="ico"><use href="#i-origin"/></svg><div><small>From</small><b>Downtown Buffalo</b></div></div>
+      <div class="field" id="toField"><svg class="ico" style="color:#f2564a"><use href="#i-pin"/></svg><div><small>To</small><b><span id="typed"></span><span id="caret"></span></b></div></div>
+      <div id="btn"><svg class="ico"><use href="#i-search"/></svg>Check for ice</div>
+    </div>
+    <div class="abs" id="ripple"></div>
+    <svg class="abs" id="cursor" viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5h6.2L5 2.5Z" fill="#fff" stroke="#0b0c0e" stroke-width="1.3" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- S7-S8: map hero + verdict -->
+  <div class="layer scene" id="sF">
+    <div class="layer plateWrap"><div class="abs plate" id="plate1" style="background-image:url(assets/map/plate_commute_dark.jpg)">
+      <svg id="route1" viewBox="0 0 1920 1080"><defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="r1glow" filter="url(#glow)" opacity=".75"></g><g id="r1core"></g><g id="r1pins"></g></svg>
+      <div class="plateShade"></div>
+    </div></div>
+    <div class="layer" id="scrimL"></div>
+    <div class="abs card" id="hud">
+      <div class="roll tnum" id="hTemp"><span></span><span></span></div>
+      <div class="roll tnum" id="hTime"><span></span><span></span></div>
+      <div class="roll" id="hStat"><span></span><span></span></div>
+    </div>
+    <div class="abs" id="legend"><span class="chip"><i class="dot" style="background:var(--low)"></i>Low</span><span class="chip"><i class="dot" style="background:var(--watch)"></i>Watch for ice</span><span class="chip"><i class="dot" style="background:var(--likely)"></i>Ice likely</span></div>
+    <div class="abs h-l nowrap" id="em1" style="left:80px;top:1040px">Every mile.</div>
+    <div class="abs h-l nowrap" id="em2" style="left:80px;top:1144px">Every hour.</div>
+    <div class="abs nowrap muted" id="em3" style="left:84px;top:1266px;font-size:34px;font-weight:520">For the next 36 hours.</div>
+    <div class="abs" id="scrub"><div id="scrubTrack"></div><div id="scrubFill"></div><div id="ticks"></div><div id="ph"></div><div id="phLabel" class="tnum"></div></div>
+    <div class="abs nowrap" id="cap">Buffalo, December 23, 2022, replayed from real forecasts</div>
+
+    <div class="abs h-xl nowrap" id="kw1" style="left:80px;top:250px">Know when</div>
+    <div class="abs h-xl nowrap" id="kw2" style="left:80px;top:370px">to leave.</div>
+    <div class="abs depchip" id="dc1" style="top:1180px"><b class="tnum">7:00 AM</b><i class="dot" style="background:var(--watch)"></i><span>Watch for ice · 5.9 mi</span></div>
+    <div class="abs depchip" id="dc2" style="top:1288px"><b class="tnum">8:00 AM</b><i class="dot" style="background:var(--likely)"></i><span>Ice likely · 3.4 mi</span></div>
+    <div class="abs depchip" id="dc3" style="top:1396px"><b class="tnum">9:00 AM</b><i class="dot" style="background:var(--likely)"></i><span>Ice likely · all 11 mi</span></div>
+    <div class="abs surface" id="verdict">
+      <div class="vrow"><div class="vtile" style="background:rgba(242,86,74,.16);color:var(--likely)"><svg class="ico"><use href="#i-alert"/></svg></div>
+        <div><div class="vt">Ice likely on 3.4 miles</div><div class="vs">Mostly on <b>Kensington Expressway</b> if you leave at <b>8&nbsp;AM</b></div></div></div>
+      <div class="reco" id="reco" style="background:rgba(52,168,83,.13);border:1px solid rgba(52,168,83,.35)"><svg class="ico" style="color:var(--low)"><use href="#i-check"/></svg><span>Best time to leave: <b>by 7 AM</b></span><span class="pill">Show</span></div>
+      <div class="bars"><div class="lbl">Leaving at</div><div class="when tnum">8 AM · Fri Dec 23</div><div class="row" id="hbars"></div><div class="ticks"><span>10 PM</span><span>2 AM</span><span>6 AM</span><span>10 AM</span><span>2 PM</span></div></div>
+    </div>
+  </div>
+
+  <!-- S9: phone -->
+  <div class="layer scene" id="sG">
+    <div class="abs h-m nowrap" id="ph1" style="left:80px;top:230px">The road ahead shows</div>
+    <div class="abs h-m nowrap" id="ph2" style="left:80px;top:312px">the ice when you</div>
+    <div class="abs h-m nowrap" id="ph3" style="left:80px;top:394px">get there.</div>
+    <div class="abs muted" id="ph4" style="left:84px;top:500px;font-size:30px;width:900px;line-height:1.45">Pick when you leave. Every stretch of road is scored for the moment you reach it.</div>
+    <div class="abs" id="phoneWrap"><div id="phone"><div id="screen"><div id="island"></div><img id="scrA" src="assets/ui/mobile_story_1.png"><img id="scrB" src="assets/ui/mobile_story_3.png"></div></div></div>
+  </div>
+
+  <!-- S10: plow -->
+  <div class="layer scene" id="sH">
+    <div class="layer plateWrap"><div class="abs plate" id="plate2" style="background-image:url(assets/map/plate_metro_dark.jpg)">
+      <svg id="route2" viewBox="0 0 1920 1080"><g id="r2glow" filter="url(#glow)" opacity=".7"></g><g id="r2core"></g></svg>
+      <div class="plateShade"></div>
+    </div></div>
+    <div class="layer" id="scrimL2" style="background:linear-gradient(180deg, rgba(5,7,10,.94) 0, rgba(5,7,10,.7) 24%, rgba(5,7,10,0) 40%)"></div>
+    <div class="abs" id="seg"><div id="segHi"></div><div id="segA"><svg class="ico"><use href="#i-car"/></svg>Drivers</div><div id="segB"><svg class="ico"><use href="#i-plow"/></svg>Plow crews</div></div>
+    <div class="abs h-l nowrap" id="br1" style="left:80px;top:380px;font-size:80px">Bridges freeze first.</div>
+    <div class="abs h-l nowrap muted" id="br2" style="left:80px;top:470px;font-size:80px">Treat them first.</div>
+    <div class="abs surface" id="treat">
+      <div class="vrow"><div class="vtile" style="background:rgba(242,86,74,.16);color:var(--likely)"><svg class="ico"><use href="#i-plow"/></svg></div>
+        <div><div class="vt" style="font-size:40px">Treat Buffalo Skyway (NY 5) first</div><div class="vs" style="font-size:25px">Ice likely there at <b>8&nbsp;AM</b>. It’s a bridge, and bridges freeze first.</div></div></div>
+      <div class="reco" style="background:rgba(242,148,54,.12);border:1px solid rgba(242,148,54,.32);margin-top:24px"><svg class="ico" style="color:var(--watch)"><use href="#i-history"/></svg><span>Pre-treat it <b>by 6 AM</b></span><span class="pill">Show</span></div>
+      <div style="font-size:22px;color:var(--faint);font-weight:560;margin:26px 0 6px">Treatment order · 7 of 7 roads ice over</div>
+      <div class="trow" id="tr1"><div class="n">1</div><div><div class="nm">Buffalo Skyway (NY 5)<span class="tag">Bridge</span></div><div class="sb">Treat by 6 AM · 100% ices at once</div></div><div class="end">Ice 8 AM</div></div>
+      <div class="trow" id="tr2"><div class="n">2</div><div><div class="nm">Aurora Expressway (NY 400)</div><div class="sb">Treat by 6 AM · 100% ices at once</div></div><div class="end">Ice 8 AM</div></div>
+      <div class="trow" id="tr3"><div class="n">3</div><div><div class="nm">New York State Thruway (I-90)</div><div class="sb">Treat by 6 AM · 61% ices at once</div></div><div class="end">Ice 8 AM</div></div>
+      <div class="trow" id="tr4"><div class="n">4</div><div><div class="nm">Kensington Expressway (NY 33)</div><div class="sb">Treat by 6 AM · 27% ices at once</div></div><div class="end">Ice 8 AM</div></div>
+    </div>
+  </div>
+
+  <!-- S11: honest -->
+  <div class="layer scene" id="sI">
+    <div class="abs h-xl nowrap" id="tr_a" style="left:80px;top:600px">No account.</div>
+    <div class="abs h-xl nowrap" id="tr_b" style="left:80px;top:720px">No tracking.</div>
+    <div class="abs h-m muted" id="tr_c" style="left:80px;top:880px;width:900px">A forecast,<br>not a road sensor.</div>
+    <div class="abs faint" id="tr_d" style="left:84px;top:1090px;width:880px;line-height:1.45;font-size:30px;font-weight:520">Built on open data from Open-Meteo, OSRM and OpenStreetMap.</div>
+  </div>
+
+  <!-- S12: peak -->
+  <div class="layer scene" id="sJ">
+    <div class="layer plateWrap" style="perspective:1600px;perspective-origin:50% 0%"><div class="abs plate" id="plate3" style="background-image:url(assets/map/plate_commute_dark.jpg)">
+      <svg id="route3" viewBox="0 0 1920 1080"><g id="r3glow" filter="url(#glow)" opacity=".9"></g><g id="r3core"></g><polyline id="r3pulse" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="plateShade" style="background:linear-gradient(180deg, rgba(5,7,10,1) 0, rgba(5,7,10,.2) 45%, rgba(5,7,10,0) 70%)"></div>
+    </div></div>
+    <div class="abs nowrap" id="pk1" style="left:0;width:1080px;text-align:center;top:330px;font-weight:760;font-size:74px;letter-spacing:-.035em;color:#7c828a">Black ice is invisible.</div>
+    <div class="abs" id="pk2" style="left:0;width:1080px;text-align:center;top:450px;font-weight:820;font-size:196px;line-height:.98;letter-spacing:-.05em">See it coming.</div>
+  </div>
+
+  <!-- S13: end -->
+  <div class="layer scene" id="sK">
+    <div class="abs" id="tile"><svg viewBox="104 60 304 408"><path d="M256 452 C222 392 120 318 120 212 A136 136 0 1 1 392 212 C392 318 290 392 256 452 Z" fill="#fff"/><path d="M256.0 212.0L256.0 132.0M256.0 167.2L237.9 149.1M256.0 167.2L274.1 149.1M256.0 212.0L325.3 172.0M294.8 189.6L301.4 164.9M294.8 189.6L319.5 196.2M256.0 212.0L325.3 252.0M294.8 234.4L319.5 227.8M294.8 234.4L301.4 259.1M256.0 212.0L256.0 292.0M256.0 256.8L274.1 274.9M256.0 256.8L237.9 274.9M256.0 212.0L186.7 252.0M217.2 234.4L210.6 259.1M217.2 234.4L192.5 227.8M256.0 212.0L186.7 172.0M217.2 189.6L192.5 196.2M217.2 189.6L210.6 164.9" fill="none" stroke="#0a0a0a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="abs" id="endName">FreezeLine</div>
+    <div class="abs" id="endTag">Will your drive ice over?</div>
+    <div class="abs" id="endUrl">freezeline-three.vercel.app</div>
+    <div class="abs" id="endFine">A forecast estimate from hourly weather-model data, not a road sensor. Check your state’s 511 road report before you go.<br>Map © OpenStreetMap contributors · OpenFreeMap · OpenMapTiles · Forecasts: Open-Meteo · Routes: OSRM</div>
+  </div>
+
+  <div class="layer abs" id="sheenLayer" style="overflow:hidden"><div class="abs" id="sheen"></div></div>
+  <div class="layer" id="frost"></div>
+  <div class="layer" id="vig"></div>
+  <div class="layer" id="grain"></div>
+</div>
+
+<script src="assets/map/route_data.js"></script>
+<script>
+'use strict';
+const DURATION = 60;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+function bez(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t, dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 10; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; t -= e / d; } return sy(clamp(t)); };
+}
+const EA = bez(.16, 1, .3, 1), EB = bez(.65, 0, .35, 1), EC = bez(.33, 0, .15, 1), EIN = (t) => t * t * t, ESIN = (t) => .5 - .5 * Math.cos(Math.PI * t);
+const P = (t, a, b, e = EA) => e(clamp((t - a) / (b - a)));
+const OUT = (t, a, d = .45) => 1 - P(t, a, a + d, (k) => k * k);
+
+// enter: rise + unblur; returns progress
+function enter(el, t, t0, { d = .9, dy = 36, dx = 0, blur = 10, z = 0, sc = 1, out = null, od = .45, e = EA } = {}) {
+  const k = P(t, t0, t0 + d, e), o = out == null ? 1 : OUT(t, out, od);
+  el.style.opacity = (k * o).toFixed(4);
+  const s = lerp(sc, 1, k);
+  el.style.transform = `translate3d(${(1 - k) * dx}px,${(1 - k) * dy}px,${(1 - k) * z}px)` + (s !== 1 ? ` scale(${s})` : '');
+  const b = (1 - k) * blur + (1 - o) * 6;
+  el.style.filter = b > .05 ? `blur(${b.toFixed(2)}px)` : 'none';
+  return k * o;
+}
+const show = (el, on) => { el.style.display = on ? 'block' : 'none'; };
+
+// ---------- roll (vertical number/text change) ----------
+function roll(el, vals, times, t, { d = .32, shift = 1 } = {}) {
+  const [a, b] = el.children; let i = 0; while (i < times.length && t >= times[i]) i++;
+  const h = el.clientHeight || 40;
+  if (i === 0) { a.innerHTML = vals[0]; a.style.transform = 'none'; a.style.opacity = 1; b.style.opacity = 0; return; }
+  const k = P(t, times[i - 1], times[i - 1] + d, EA);
+  a.innerHTML = vals[i - 1]; b.innerHTML = vals[i];
+  a.style.transform = `translateY(${-k * h * shift}px)`; a.style.opacity = 1 - k;
+  b.style.transform = `translateY(${(1 - k) * h * shift}px)`; b.style.opacity = k;
+}
+
+// ---------- colors ----------
+const LV = ['#34a853', '#f29436', '#f2564a'];
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mix = (c1, c2, k) => { const a = hex(c1), b = hex(c2); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], k))).join(',')})`; };
+const NEUTRAL = '#eef3f8';
+
+// ---------- route data ----------
+const R = window.ROUTE;
+const HOURS = R.commute.hours.map((h) => h.hour); // 22:00 .. 16:00 (index 0..18)
+const hIdx = (clock) => HOURS.indexOf(clock);
+const segLen = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
+const NS = 'http://www.w3.org/2000/svg';
+function buildRoute(gGlow, gCore, segs, wCore, wGlow) {
+  const out = [];
+  let cum = 0;
+  for (const s of segs) {
+    const pts = s.map((q) => q.join(',')).join(' ');
+    const mk = (g, w) => { const p = document.createElementNS(NS, 'polyline'); p.setAttribute('points', pts); p.setAttribute('fill', 'none'); p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); g.appendChild(p); return p; };
+    const L = segLen(s);
+    out.push({ glow: mk(gGlow, wGlow), core: mk(gCore, wCore), L, start: cum });
+    cum += L;
+  }
+  out.total = cum;
+  return out;
+}
+const route1 = buildRoute($('r1glow'), $('r1core'), R.commute.pts_dark, 8, 18);
+const route2 = buildRoute($('r2glow'), $('r2core'), R.metro.pts_dark, 7, 16);
+const route3 = buildRoute($('r3glow'), $('r3core'), R.commute.pts_dark, 10, 24);
+// start / end pins
+(() => {
+  const s = R.commute.pts_dark[0][0], segs = R.commute.pts_dark, e = segs[segs.length - 1][segs[segs.length - 1].length - 1];
+  const c1 = document.createElementNS(NS, 'circle'); c1.setAttribute('cx', s[0]); c1.setAttribute('cy', s[1]); c1.setAttribute('r', 12); c1.setAttribute('fill', '#05070a'); c1.setAttribute('stroke', '#eef3f8'); c1.setAttribute('stroke-width', 6); c1.id = 'pinA';
+  const c2 = document.createElementNS(NS, 'circle'); c2.setAttribute('cx', e[0]); c2.setAttribute('cy', e[1]); c2.setAttribute('r', 13); c2.setAttribute('fill', '#eef3f8'); c2.id = 'pinB';
+  $('r1pins').append(c1, c2);
+  const all = segs.flat(); $('r3pulse').setAttribute('points', all.map((q) => q.join(',')).join(' '));
+})();
+const pulseLen = segLen(R.commute.pts_dark.flat());
+
+function paintRoute(route, levelsAt, hf, drawK, { neutral = 0, flt = 0 } = {}) {
+  const h0 = Math.floor(hf), k = ESIN(clamp((hf - h0 - .55) / .45));
+  const A = levelsAt(h0), B = levelsAt(Math.min(h0 + 1, HOURS.length - 1));
+  route.forEach((s, i) => {
+    let c = mix(LV[A[i]], LV[B[i]], k);
+    if (neutral > 0) c = mix(c.startsWith('rgb') ? rgbToHex(c) : c, NEUTRAL, neutral);
+    for (const el of [s.glow, s.core]) {
+      el.setAttribute('stroke', c);
+      // progressive draw
+      const vis = clamp((drawK * route.total - s.start) / s.L);
+      if (vis >= 1) { el.removeAttribute('stroke-dasharray'); el.style.opacity = 1; }
+      else if (vis <= 0) { el.style.opacity = 0; }
+      else { el.style.opacity = 1; el.setAttribute('stroke-dasharray', `${(vis * s.L).toFixed(1)} ${(s.L + 10).toFixed(1)}`); }
+    }
+  });
+}
+const rgbToHex = (c) => '#' + c.match(/\d+/g).map((v) => (+v).toString(16).padStart(2, '0')).join('');
+const lvC = (i) => R.commute.hours[clamp(i, 0, 18)].levels;
+const lvM = (i) => R.metro.hours[clamp(i, 0, 18)].levels;
+
+// hour bars in verdict panel (worst level per hour, real data)
+(() => {
+  const row = $('hbars');
+  R.commute.hours.forEach((h, i) => {
+    const worst = Math.max(...h.levels); const el = document.createElement('i');
+    el.style.background = LV[worst]; el.style.height = [38, 62, 86][worst] + 'px'; el.style.opacity = .9; row.appendChild(el);
+  });
+  const mk = document.createElement('div'); mk.className = 'mk'; row.appendChild(mk);
+  // 8 AM = index 10 of 19
+  mk.style.left = `calc(${(10 + .5) / 19 * 100}% - 2px)`;
+})();
+
+// scrubber ticks for 4..9 AM (index 6..11)
+const SCRUB_W = 820;
+(() => {
+  const tk = $('ticks');
+  for (let i = 6; i <= 11; i++) {
+    const x = ((i - 6) / 5) * SCRUB_W; const h = +HOURS[i].slice(11, 13);
+    const lab = document.createElement('div'); lab.className = 'tick'; lab.style.left = x + 'px'; lab.textContent = (i === 6 || i === 11) ? `${h} AM` : `${h}`;
+    const bar = document.createElement('div'); bar.className = 'tickBar'; bar.style.left = x + 'px'; bar.style.background = LV[Math.max(...R.commute.hours[i].levels)];
+    tk.append(bar, lab);
+  }
+})();
+
+// giant type letters
+function letters(el, text) { el.innerHTML = [...text].map((c) => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join(''); return [...el.children]; }
+const G1 = letters($('giant1'), 'Black ice is invisible.');
+const INVIS_FROM = 'Black ice is '.length;
+
+// temperature card values
+const T_TIMES = [5.5, 6.5, 7.5];
+const T_TEMP = ['36°F', '37°F', '33°F', '26°F'];
+const T_TIME = ['4:00 AM · Fri Dec 23, 2022', '7:00 AM · Fri Dec 23, 2022', '8:00 AM · Fri Dec 23, 2022', '9:00 AM · Fri Dec 23, 2022'];
+const st = (lv, txt) => `<i class="dot" style="background:${LV[lv]};margin-right:16px"></i>${txt}`;
+const T_STAT = [st(1, 'Watch for ice the whole way'), st(1, 'Watch for ice on 5.9 miles'), st(2, 'Ice likely on 3.4 miles'), st(2, 'Ice likely the whole way')];
+// HUD values per hour (4..9 AM), from the product's readouts
+const HUD_TEMP = { 6: '36°F', 7: '36°F', 8: '35°F', 9: '37°F', 10: '33°F', 11: '26°F' };
+const hudTxt = (i) => { const h = R.commute.hours[i]; const lv = Math.max(...h.levels); return st(lv, h.title); };
+
+// ---------- measure-dependent ----------
+let G1W = 0, G2W = 0, BTN = { x: 1420, y: 700 };
+function measure() { G1W = $('giant1').scrollWidth; G2W = $('giant2').scrollWidth; }
+
+// ---------- the timeline ----------
+function render(t) {
+  // background drift
+  const bA = $('blobA'), bB = $('blobB'), bC = $('blobC');
+  bA.style.transform = `translate(${120 + 70 * Math.sin(t * .11)}px,${-240 + 40 * Math.cos(t * .09)}px)`;
+  bB.style.transform = `translate(${-520 + 60 * Math.cos(t * .1)}px,${1200 + 30 * Math.sin(t * .13)}px)`;
+  const redGlow = Math.max(P(t, 6.5, 8.0) * OUT(t, 8.95, .1), P(t, 26, 29) * OUT(t, 35.5, 1.0), P(t, 51.5, 53) * OUT(t, 54.6, .6)) * .9;
+  bC.style.opacity = redGlow.toFixed(3);
+  bC.style.transform = `translate(${-60 + 40 * Math.sin(t * .2)}px,${1260}px)`;
+  const dimBg = 1 - .55 * (P(t, 9.0, 9.05) * OUT(t, 12.0, .05)) ; // stat scene dimmer
+  $('bg').style.opacity = dimBg.toFixed(3);
+
+  // sheen passes
+  const sheen = $('sheen');
+  let sx = null, sy = 0, sa = 0;
+  if (t > 1.0 && t < 3.6) { const k = P(t, 1.0, 3.6, EB); sx = lerp(-3000, 1080, k); sy = 900; sa = .9; }
+  else if (t > 12.35 && t < 14.0) { const k = P(t, 12.35, 13.9, LIN); sx = lerp(-2400, -300, k); sy = 990; sa = 1; }
+  else if (t > 51.6 && t < 53.6) { const k = P(t, 51.6, 53.6, EB); sx = lerp(-3000, 1080, k); sy = 620; sa = 1; }
+  if (sx == null) sheen.style.opacity = 0; else { sheen.style.opacity = sa; sheen.style.transform = `translate(${sx}px,${sy}px) rotate(-7deg)`; }
+
+  // frost
+  const fr = $('frost');
+  const fk = P(t, 5.4, 9.0, (k) => k);
+  fr.style.opacity = (t < 9 ? .72 * EA(fk) : 0).toFixed(3);
+  const R0 = lerp(118, 52, EB(fk));
+  fr.style.webkitMaskImage = fr.style.maskImage = `radial-gradient(ellipse ${R0}% ${R0 * 1.05}% at 50% 50%, transparent 55%, #000 100%)`;
+
+  // ===== S1/S2: 0 – 9.0
+  const sA = $('sA'); show(sA, t < 9.0);
+  if (t < 9.0) {
+    enter($('k1'), t, -1, { d: 1.0, dy: 16, blur: 6, out: 4.6 });
+    enter($('h1a'), t, 2.0, { d: 1.0, out: 7.3 });
+    enter($('h1b'), t, 3.0, { d: 1.0, out: 7.3 });
+    const sk = P(t, 6.55, 7.0, EB); const strike = $('strike');
+    strike.style.transform = `scaleX(${sk})`; strike.style.opacity = (sk > 0 ? 1 : 0) * OUT(t, 7.3, .45);
+    enter($('h2a'), t, 7.6, { d: .9 });
+    enter($('h2b'), t, 7.75, { d: .9 });
+    const tc = $('tcard');
+    const ck = 1;
+    const push = lerp(1, 1.16, P(t, 5.0, 9.0, EB));
+    const est = lerp(1.06, 1, P(t, 0, 3.0, EC));
+    tc.style.opacity = ck;
+    tc.style.transform = `perspective(1600px) translate3d(0,${(1 - ck) * 60}px,${(1 - ck) * -400}px) scale(${push * est})`;
+    tc.style.filter = ck < .999 ? `blur(${(1 - ck) * 14}px)` : 'none';
+    roll($('tTemp'), T_TEMP, T_TIMES, t);
+    roll($('tTime'), T_TIME, T_TIMES, t);
+    roll($('tStat'), T_STAT, T_TIMES, t);
+    // left text column gets the same establish push
+    sA.style.transform = `scale(${est})`; sA.style.transformOrigin = '50% 50%';
+  }
+
+  // ===== S3: 9.0 – 12.0 (hard cut in, hard cut out)
+  const sB = $('sB'); show(sB, t >= 9.0 && t < 12.0);
+  if (t >= 9.0 && t < 12.0) {
+    enter($('statN'), t, 9.0, { d: .7, dy: 14, blur: 4 });
+    enter($('statT'), t, 9.35, { d: .8, dy: 16, blur: 4 });
+    enter($('statS'), t, 9.75, { d: .8, dy: 10, blur: 3 });
+  }
+
+  // ===== S4: 12.0 – 14.0 giant "Black ice is invisible."
+  const sC = $('sC'); show(sC, t >= 12.0 && t < 14.05);
+  if (t >= 12.0 && t < 14.05) {
+    const g = $('giant1');
+    const k = P(t, 12.0, 14.0, bez(.4, 0, .6, 1));
+    const x = lerp(80, 1080 - G1W - 60, k);
+    g.style.transform = `translateX(${x}px)`;
+    g.style.opacity = P(t, 12.0, 12.12, LIN) * OUT(t, 13.9, .15);
+    // sheen screen x (center of streak)
+    const shx = (t > 12.35) ? lerp(-2400, -300, P(t, 12.35, 13.9, LIN)) + 1500 : -1e4;
+    G1.forEach((sp, i) => {
+      if (i < INVIS_FROM) { sp.style.color = '#fff'; sp.style.webkitTextStroke = '0'; return; }
+      const lx = x + sp.offsetLeft + sp.offsetWidth / 2;
+      const gone = clamp((shx - lx) / 260 + .5);
+      sp.style.color = `rgba(255,255,255,${(1 - gone).toFixed(3)})`;
+      sp.style.webkitTextStroke = gone > 0 ? `2px rgba(216,230,242,${(.32 * gone).toFixed(3)})` : '0';
+    });
+  }
+
+  // ===== S5: 14.0 – 18.1 introducing + mark
+  const sD = $('sD'); show(sD, t >= 14.0 && t < 18.2);
+  if (t >= 14.0 && t < 18.2) {
+    const g2 = $('giant2');
+    const k = P(t, 14.0, 15.5, EC);
+    g2.style.transform = `translateX(${lerp(-40, -1250, k)}px)`;
+    g2.style.opacity = OUT(t, 15.15, .35);
+    g2.style.filter = t > 15.15 ? `blur(${P(t, 15.15, 15.5, LIN) * 16}px)` : 'none';
+    const mk = $('mark'), mz = P(t, 15.1, 16.0, EC);
+    mk.style.opacity = P(t, 15.1, 15.35, LIN) * OUT(t, 17.7, .4);
+    mk.style.transform = `translate3d(0,${(1 - mz) * -40}px,${lerp(-2600, 0, mz)}px) rotateY(${(1 - mz) * 50}deg)`;
+    mk.style.filter = mz < .999 ? `blur(${(1 - mz) * 18}px)` : 'none';
+    $('flake').style.transform = `rotate(${lerp(-60, 0, P(t, 15.3, 16.0, EA))}deg)`;
+    enter($('wordmark'), t, 16.0, { d: .9, dy: 40, blur: 10, out: 17.7, od: .4 });
+    enter($('tagline'), t, 16.55, { d: .9, dy: 24, blur: 8, out: 17.7, od: .4 });
+  }
+
+  // ===== S6: 18.0 – 22.2 trip
+  const sE = $('sE'); show(sE, t >= 17.9 && t < 22.4);
+  if (t >= 17.9 && t < 22.4) {
+    enter($('q1'), t, 18.05, { d: .9, out: 21.5 });
+    enter($('q2'), t, 18.2, { d: .9, out: 21.5 });
+    const trip = $('trip');
+    const tk = P(t, 18.15, 19.1, EA), to = OUT(t, 21.55, .55);
+    trip.style.opacity = tk * to;
+    trip.style.transform = `perspective(1600px) translate3d(0,${(1 - tk) * 80}px,${(1 - tk) * -300 + (1 - to) * -260}px)`;
+    trip.style.filter = (tk < .999 || to < .999) ? `blur(${(1 - tk) * 12 + (1 - to) * 8}px)` : 'none';
+    const full = 'UB North', n = Math.floor(clamp((t - 19.0) / 1.0) * full.length + 1e-6);
+    $('typed').textContent = full.slice(0, n);
+    $('caret').style.opacity = (t < 21.0 && (Math.floor(t * 2.4) % 2 === 0 || (t > 19.0 && t < 20.1))) ? 1 : 0;
+    $('toField').style.borderColor = (t > 18.9 && t < 21.2) ? 'rgba(138,180,248,.9)' : 'transparent';
+    // cursor
+    const cur = $('cursor'); const ck = P(t, 20.1, 20.95, EC);
+    const bx = BTN.x, by = BTN.y; // button centre, measured at boot
+    const sx0 = 1000, sy0 = 1820;
+    const cx = lerp(sx0, bx, ck) + Math.sin(ck * Math.PI) * -80, cy = lerp(sy0, by, ck) + Math.sin(ck * Math.PI) * 30;
+    const press = t > 20.95 && t < 21.2 ? .86 : 1;
+    cur.style.opacity = P(t, 20.0, 20.3, LIN) * OUT(t, 21.5, .4);
+    cur.style.transform = `translate(${cx - 8}px,${cy - 4}px) scale(${press})`;
+    $('btn').style.transform = `scale(${t > 20.95 && t < 21.2 ? .97 : 1})`;
+    $('btn').style.filter = t > 20.95 && t < 21.25 ? 'brightness(1.12)' : 'none';
+    const rp = $('ripple'), rk = P(t, 21.0, 21.7, EA);
+    rp.style.opacity = t > 21.0 ? (1 - rk) * .9 : 0;
+    rp.style.transform = `translate(${bx - 20}px,${by - 20}px) scale(${1 + rk * 7})`;
+  }
+
+  // ===== S7 + S8: 21.6 – 36.4 map + verdict
+  const sF = $('sF'); show(sF, t >= 21.6 && t < 36.5);
+  if (t >= 21.6 && t < 36.5) {
+    const pl = $('plate1');
+    const ek = P(t, 21.6, 23.2, EB);
+    const drift = P(t, 23.2, 30.0, ESIN);
+    const vk = P(t, 30.0, 31.2, EB); // verdict move
+    const rx = lerp(62, 40, ek), rz = lerp(-30, -14, ek) + drift * 4, ty = lerp(520, -120, ek) + vk * 260, tz = lerp(-700, -150, ek) - vk * 220, txx = lerp(60, 150, ek);
+    const sc = 1.32 + drift * .08;
+    pl.style.opacity = P(t, 21.6, 22.3, LIN) * OUT(t, 35.8, .6);
+    pl.style.transform = `translate3d(${txx}px,${ty}px,${tz}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${sc})`;
+    pl.style.filter = `brightness(${lerp(1, .55, vk)})`;
+    // hour playhead (index into HOURS): 4 AM = 6 → 9 AM = 11, then rewind to 8 AM = 10
+    let hf = 6;
+    if (t >= 24.6) hf = lerp(6, 11, P(t, 24.6, 29.2, bez(.45, 0, .55, 1)));
+    if (t >= 29.7) hf = lerp(11, 10, P(t, 29.7, 30.5, EB));
+    const draw = P(t, 22.6, 24.4, EB);
+    const neutral = 1 - P(t, 24.3, 24.9, LIN);
+    paintRoute(route1, lvC, hf, draw, { neutral });
+    $('pinA').style.opacity = P(t, 22.5, 22.8, LIN); $('pinB').style.opacity = P(t, 24.2, 24.5, LIN);
+    // HUD
+    const hud = $('hud');
+    enter(hud, t, 23.0, { d: .9, dy: 30, blur: 10, out: 30.0, od: .5 });
+    const hIdxNow = Math.round(hf);
+    const hTimes = [], hT = [], hTi = [], hS = [];
+    for (let i = 6; i <= 11; i++) { hT.push(HUD_TEMP[i]); hTi.push(`${+HOURS[i].slice(11, 13)}:00 AM · Fri Dec 23, 2022`); hS.push(hudTxt(i)); }
+    // switch values when playhead passes each hour
+    for (let i = 7; i <= 11; i++) hTimes.push(24.6 + (4.6 * bezInv((i - 6.5) / 5)));
+    // rewind to 8 AM (playhead crosses 10.5 at the midpoint of the 29.7–30.5 ease)
+    hT.push(HUD_TEMP[10]); hTi.push(`8:00 AM · Fri Dec 23, 2022`); hS.push(hudTxt(10)); hTimes.push(30.1);
+    roll($('hTemp'), hT, hTimes, t, { d: .26 });
+    roll($('hTime'), hTi, hTimes, t, { d: .26 });
+    roll($('hStat'), hS, hTimes, t, { d: .26 });
+    enter($('legend'), t, 23.4, { d: .9, dy: 16, blur: 6, out: 30.0 });
+    enter($('em1'), t, 25.0, { d: .9, out: 29.9 });
+    enter($('em2'), t, 26.0, { d: .9, out: 29.9 });
+    enter($('em3'), t, 27.0, { d: .9, dy: 16, out: 29.9 });
+    $('scrimL').style.opacity = (P(t, 22.6, 23.6, LIN) * OUT(t, 35.8, .6)).toFixed(3);
+    const scrub = $('scrub');
+    enter(scrub, t, 23.8, { d: .9, dy: 20, blur: 6, out: 30.0 });
+    const sxp = clamp((hf - 6) / 5) * SCRUB_W;
+    $('ph').style.left = sxp + 'px'; $('scrubFill').style.width = sxp + 'px';
+    const hrNow = Math.min(11, Math.max(6, Math.round(hf)));
+    $('phLabel').style.left = sxp + 'px'; $('phLabel').textContent = `${+HOURS[hrNow].slice(11, 13)}:00 AM`;
+    enter($('cap'), t, 23.6, { d: .9, dy: 10, blur: 4, out: 30.0 });
+    // verdict
+    enter($('kw1'), t, 31.0, { d: .9, out: 35.6 });
+    enter($('kw2'), t, 31.15, { d: .9, out: 35.6 });
+    const vd = $('verdict'), vin = P(t, 30.3, 31.3, EA), vout = OUT(t, 35.6, .5);
+    vd.style.opacity = vin * vout;
+    vd.style.transform = `translate3d(0,${(1 - vin) * 360}px,0)`;
+    vd.style.filter = vout < .999 ? `blur(${(1 - vout) * 8}px)` : 'none';
+    const rc = $('reco'), rk = P(t, 32.0, 32.5, EA);
+    rc.style.opacity = rk; rc.style.transform = `translateY(${(1 - rk) * 14}px)`;
+    rc.style.boxShadow = `0 0 0 ${(1 - P(t, 32.0, 32.9, EA)) * 10 * (t > 32 ? 1 : 0)}px rgba(52,168,83,.25)`;
+    enter($('dc1'), t, 34.0, { d: .7, dy: 0, dx: -50, blur: 8, out: 35.6 });
+    enter($('dc2'), t, 34.5, { d: .7, dy: 0, dx: -50, blur: 8, out: 35.65 });
+    enter($('dc3'), t, 35.0, { d: .7, dy: 0, dx: -50, blur: 8, out: 35.7 });
+  }
+
+  // ===== S9: 36.0 – 41.2 phone
+  const sG = $('sG'); show(sG, t >= 35.9 && t < 41.3);
+  if (t >= 35.9 && t < 41.3) {
+    enter($('ph1'), t, 36.3, { d: .9, out: 40.6 });
+    enter($('ph2'), t, 36.45, { d: .9, out: 40.6 });
+    enter($('ph3'), t, 36.6, { d: .9, out: 40.6 });
+    enter($('ph4'), t, 37.2, { d: .9, dy: 16, out: 40.6 });
+    const ph = $('phone'), pk = P(t, 36.0, 37.1, EA), po = OUT(t, 40.65, .5);
+    const ry = lerp(-24, -8, P(t, 36.0, 41.0, EC));
+    ph.style.opacity = pk * po;
+    ph.style.transform = `translate3d(0,${(1 - pk) * 160}px,${(1 - pk) * -300}px) rotateY(${ry}deg) rotateX(${lerp(6, 2, pk)}deg)`;
+    ph.style.filter = (pk < .999 || po < .999) ? `blur(${(1 - pk) * 12 + (1 - po) * 8}px)` : 'none';
+    $('scrB').style.opacity = P(t, 38.5, 38.95, ESIN);
+  }
+
+  // ===== S10: 41.0 – 46.2 plow
+  const sH = $('sH'); show(sH, t >= 40.8 && t < 46.3);
+  if (t >= 40.8 && t < 46.3) {
+    const pl = $('plate2'), ek = P(t, 40.8, 42.2, EB), po = OUT(t, 45.7, .5);
+    pl.style.opacity = P(t, 40.8, 41.4, LIN) * po;
+    pl.style.transform = `translate3d(0px,${lerp(760, 420, ek)}px,${lerp(-600, -200, ek)}px) rotateX(${lerp(55, 38, ek)}deg) rotateZ(${lerp(14, 6, ek) + P(t, 42.2, 46, ESIN) * 2}deg) scale(1.2)`;
+    pl.style.filter = 'brightness(.9)';
+    paintRoute(route2, lvM, 10, P(t, 41.4, 42.6, EB), { neutral: 1 - P(t, 42.5, 43.0, LIN) });
+    $('scrimL2').style.opacity = P(t, 40.8, 41.4, LIN) * po;
+    enter($('seg'), t, 40.9, { d: .7, dy: 20, blur: 8, out: 45.7 });
+    const hi = $('segHi'), a = $('segA'), b = $('segB');
+    const sk = P(t, 41.25, 41.65, EA);
+    hi.style.left = lerp(a.offsetLeft, b.offsetLeft, sk) + 'px'; hi.style.width = lerp(a.offsetWidth, b.offsetWidth, sk) + 'px';
+    a.style.color = mix('#14171b', '#eef3f8', sk); b.style.color = mix('#eef3f8', '#14171b', sk);
+    enter($('br1'), t, 41.7, { d: .9, out: 45.7 });
+    enter($('br2'), t, 41.85, { d: .9, out: 45.7 });
+    const tr = $('treat'), tk = P(t, 42.0, 43.0, EA), to = OUT(t, 45.7, .5);
+    tr.style.opacity = tk * to; tr.style.transform = `translate3d(0,${(1 - tk) * 300}px,0)`;
+    tr.style.filter = to < .999 ? `blur(${(1 - to) * 8}px)` : 'none';
+    ['tr1', 'tr2', 'tr3', 'tr4'].forEach((id, i) => enter($(id), t, 42.6 + i * .09, { d: .6, dy: 14, blur: 4 }));
+  }
+
+  // ===== S11: 46.0 – 50.2 honest
+  const sI = $('sI'); show(sI, t >= 46.0 && t < 50.3);
+  if (t >= 46.0 && t < 50.3) {
+    enter($('tr_a'), t, 46.2, { d: .9, out: 49.7 });
+    enter($('tr_b'), t, 47.0, { d: .9, out: 49.7 });
+    enter($('tr_c'), t, 48.0, { d: .9, out: 49.7 });
+    enter($('tr_d'), t, 48.6, { d: .9, dy: 14, out: 49.7 });
+  }
+
+  // ===== S12: 50.0 – 55.2 peak
+  const sJ = $('sJ'); show(sJ, t >= 49.9 && t < 55.3);
+  if (t >= 49.9 && t < 55.3) {
+    const pl = $('plate3'), ek = P(t, 50.0, 51.6, EB), push = P(t, 50.0, 55.0, ESIN), po = OUT(t, 54.7, .55);
+    pl.style.opacity = P(t, 50.0, 50.8, LIN) * po;
+    pl.style.transform = `translate3d(0px,${lerp(900, 640, ek)}px,${lerp(-400, 0, ek) + push * 220}px) rotateX(${lerp(70, 60, ek)}deg) rotateZ(${lerp(-16, -6, ek)}deg) scale(1.55)`;
+    paintRoute(route3, lvC, 10, P(t, 50.4, 52.0, EB), { neutral: 1 - P(t, 51.8, 52.3, LIN) });
+    const pu = $('r3pulse'), pk = P(t, 52.0, 54.6, bez(.3, 0, .6, 1));
+    pu.setAttribute('stroke-dasharray', `160 ${pulseLen + 400}`);
+    pu.setAttribute('stroke-dashoffset', `${lerp(160, -pulseLen, pk)}`);
+    pu.style.opacity = t > 52.0 ? .95 : 0;
+    pu.style.filter = 'drop-shadow(0 0 12px rgba(255,255,255,.9))';
+    enter($('pk1'), t, 50.3, { d: 1.0, out: 54.6, od: .5 });
+    enter($('pk2'), t, 52.0, { d: .8, dy: 50, blur: 16, sc: 1.04, out: 54.65, od: .5 });
+    sJ.style.transform = `scale(${lerp(1, 1.06, push)})`; sJ.style.transformOrigin = '50% 40%';
+  }
+
+  // ===== S13: 55.0 – 60 end
+  const sK = $('sK'); show(sK, t >= 54.9);
+  if (t >= 54.9) {
+    const tile = $('tile'), tk = P(t, 55.0, 55.9, EC);
+    tile.style.opacity = P(t, 55.0, 55.3, LIN);
+    tile.style.transform = `perspective(1200px) translate3d(0,${(1 - tk) * 30}px,${(1 - tk) * -500}px)`;
+    tile.style.filter = tk < .999 ? `blur(${(1 - tk) * 14}px)` : 'none';
+    enter($('endName'), t, 55.5, { d: .9, dy: 30 });
+    enter($('endTag'), t, 56.0, { d: .9, dy: 20 });
+    enter($('endUrl'), t, 56.4, { d: .9, dy: 16 });
+    enter($('endFine'), t, 56.9, { d: 1.0, dy: 0, blur: 0 });
+    sK.style.transform = `scale(${lerp(1.04, 1, P(t, 55.0, 57.4, EC))})`; sK.style.transformOrigin = '50% 45%';
+  }
+
+  // grain shift (deterministic)
+  const f = Math.floor(t * 24);
+  $('grain').style.backgroundPosition = `${(f * 137) % 512}px ${(f * 263) % 512}px`;
+  // global fade from/to black at the very ends
+  $('stage').style.filter = t < 0 ? `brightness(${P(t, 0, .35, LIN)})` : (t > 59.4 ? `brightness(${1 - P(t, 59.4, 60, LIN) * .0})` : 'none');
+}
+// inverse of the scrubber easing, for when each hour is reached
+const SCRUB_E = bez(.45, 0, .55, 1);
+function bezInv(y) { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (SCRUB_E(m) < y) lo = m; else hi = m; } return (lo + hi) / 2; }
+const LIN = (k) => k;
+
+// ---------- boot ----------
+window.__ready = false;
+async function boot() {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
+  const pre = ['assets/map/plate_commute_dark.jpg', 'assets/map/plate_metro_dark.jpg', 'assets/tex/frost.png', 'assets/tex/grain.png'];
+  await Promise.all(pre.map((src) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; })));
+  // force-layout giant text
+  $('sC').style.display = 'block'; $('sD').style.display = 'block'; measure(); $('sC').style.display = 'none'; $('sD').style.display = 'none';
+  $('sH').style.display = 'block'; // for segmented control offsets
+  $('sE').style.display = 'block'; { const r = $('btn').getBoundingClientRect(), sr = $('stage').getBoundingClientRect(); BTN = { x: r.left - sr.left + r.width * .62, y: r.top - sr.top + r.height / 2 }; } $('sE').style.display = 'none';
+  const q = new URLSearchParams(location.search);
+  window.__seek = (t) => { render(t); return true; };
+  if (q.has('t')) { render(parseFloat(q.get('t'))); window.__ready = true; return; }
+  window.__ready = true;
+  if (window.__seekRender) return;
+  const t0 = performance.now();
+  const loop = () => { const t = ((performance.now() - t0) / 1000) % DURATION; render(t); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+boot();
+</script>
+</body>
+</html>

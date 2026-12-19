@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Direction 2 · Whiteout</title>
+<style>
+@font-face{font-family:"Public Sans";src:url(../film/assets/fonts/PublicSans-normal.woff2) format("woff2");font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f3f5f7;font-family:"Public Sans",system-ui,sans-serif;color:#17181a}
+.plate{position:absolute;inset:0;opacity:.22;filter:grayscale(1) contrast(.8)}
+.plate img{width:100%;height:100%;object-fit:cover}
+svg{position:absolute;inset:0}
+.num{position:absolute;left:150px;top:170px;font-weight:120;font-size:560px;letter-spacing:-.06em;line-height:.8}
+.num sup{font-size:180px;font-weight:200;vertical-align:top;position:relative;top:40px;letter-spacing:0}
+.meta{position:absolute;left:170px;top:700px;font-size:30px;font-weight:420;color:#5d6167;line-height:1.5}
+.meta b{display:block;font-weight:640;color:#17181a;font-size:44px;letter-spacing:-.01em}
+.rule{position:absolute;left:170px;top:880px;width:520px;height:3px;background:linear-gradient(90deg,#e8710a 0 62%,#d93025 62%)}
+.foot{position:absolute;right:120px;bottom:90px;font-size:22px;color:#8b9097;letter-spacing:.01em}
+</style></head><body>
+<div class="plate"><img src="../film/assets/map/plate_commute_light.jpg"></div>
+<svg id="r" viewBox="0 0 1920 1080"></svg>
+<div class="num">26<sup>°F</sup></div>
+<div class="meta"><b>Heavy snow. 11° colder in two hours.</b>9:00 AM · Fri Dec 23, 2022 · Buffalo</div>
+<div class="rule"></div>
+<div class="foot">FreezeLine · replayed from real forecasts</div>
+<script src="../film/assets/map/route_data.js"></script>
+<script>
+const C=['#1e8e3e','#e8710a','#d93025'],H=ROUTE.commute.hours[11].levels,svg=document.getElementById('r');
+ROUTE.commute.pts_light.forEach((s,i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','polyline');p.setAttribute('points',s.map(q=>[q[0]+330,q[1]].join(',')).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke',C[H[i]]);p.setAttribute('stroke-width','4');p.setAttribute('stroke-linecap','round');svg.appendChild(p)});
+</script>
+</body></html>

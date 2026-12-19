@@ -1,0 +1,14 @@
+0	1.6	Chapter 1 of 5 · 4 AM | Rain at 36°F. Wet, not frozen. | 36°F | 4:05 AM · Fri Dec 23, 2022 | Watch for ice the whole way
+1	4.2	Chapter 1 of 5 · 4 AM | Rain at 36°F. Wet, not frozen. | 36°F | 4:40 AM · Fri Dec 23, 2022 | Watch for ice the whole way
+2	6.8	Chapter 1 of 5 · 4 AM | Rain at 36°F. Wet, not frozen. | 36°F | 5:20 AM · Fri Dec 23, 2022 | Watch for ice the whole way
+3	9.5	Chapter 1 of 5 · 4 AM | Rain at 36°F. Wet, not frozen. | 35°F | 5:50 AM · Fri Dec 23, 2022 | Watch for ice the whole way
+4	12.2	Chapter 2 of 5 · 7 AM | FreezeLine sees it coming | 36°F | 6:25 AM · Fri Dec 23, 2022 | Watch for ice the whole way
+5	14.8	Chapter 2 of 5 · 7 AM | FreezeLine sees it coming | 36°F | 6:40 AM · Fri Dec 23, 2022 | Watch for ice the whole way
+6	17.5	Chapter 2 of 5 · 7 AM | FreezeLine sees it coming | 36°F | 7:05 AM · Fri Dec 23, 2022 | Watch for ice on 5.9 miles
+7	20.2	Chapter 2 of 5 · 7 AM | FreezeLine sees it coming | 35°F | 7:25 AM · Fri Dec 23, 2022 | Watch for ice on 5.9 miles
+8	22.8	Chapter 3 of 5 · Leave at 8:00 AM | Ice likely on 3.4 miles | 32°F | 8:00 AM · Fri Dec 23, 2022 | West Huron Street · Ice likely
+9	25.5	Chapter 3 of 5 · Leave at 8:00 AM | Ice likely on 3.4 miles | 32°F | 8:00 AM · Fri Dec 23, 2022 | Kensington Expressway · Ice likely
+10	28.2	Chapter 3 of 5 · Leave at 8:00 AM | Ice likely on 3.4 miles | 32°F | 8:05 AM · Fri Dec 23, 2022 | Kensington Expressway · Ice likely
+11	30.9	Chapter 3 of 5 · Leave at 8:00 AM | Ice likely on 3.4 miles | 31°F | 8:05 AM · Fri Dec 23, 2022 | Kensington Expressway · Watch for ice
+12	33.5	Chapter 3 of 5 · Leave at 8:00 AM | Ice likely on 3.4 miles | 31°F | 8:10 AM · Fri Dec 23, 2022 | Bailey Avenue · Watch for ice
+13	36.1	Chapter 3 of 5 · Leave at 8:00 AM | Ice likely on 3.4 miles | 31°F | 8:15 AM · Fri Dec 23, 2022 | Grover Cleveland Highway · Watch for ice

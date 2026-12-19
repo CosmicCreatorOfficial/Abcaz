@@ -1,0 +1,6 @@
+# rebuildable intermediates (see README "Rebuild")
+film/out/*.wav
+film/out/*-silent.mp4
+film/out/.render-*
+film/.render-*
+__pycache__/
