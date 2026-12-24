@@ -1,0 +1,9 @@
+yt-dlp[default]
+openai-whisper
+faster-whisper
+# faster-whisper and Claude Shorts break on newer versions of these two
+av<17
+mediapipe==0.10.21
+opencv-python
+pillow
+google-genai

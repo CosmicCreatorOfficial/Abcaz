@@ -1,0 +1,10 @@
+# name | repo | pinned commit | folders to download (- = everything) | where its skills live (- = none)
+ghost-editor   | kurbaitaev/ghost-editor               | daff16f62155f4d21877700dcc69c5b0bfb5a48f | -           | .
+ffmpeg-skill   | kajisho5/ffmpeg-skill                 | 6e452fe4f3f1d15787a02c061e4a7736bf1fa2b6 | -           | .
+shorts         | AgriciDaniel/claude-shorts            | a369fad9d84287edbb8fa3ab515f268e770f683b | -           | .
+motionclone    | blixvip/MotionClone                   | 284bfd8bcf5f0eb95a751e8fbd2d6d74e0a51df4 | -           | -
+motion-skills  | iart-ai/motion-skills                 | eaa73411fc299ef205c89ada88f0d74f018378d1 | skills      | skills
+threejs-skills | CloudAI-X/threejs-skills              | 9dd1234d3a3bbc23be6d0d46bce63c2962b940c6 | -           | skills
+hyperframes    | heygen-com/hyperframes                | c3a02bc6efdff303b8d18d56399493cce6443bf2 | skills      | skills
+awesome-list   | zhuyansen/awesome-claude-video-skills | 85c89752c435d43c2a634bc458dbc36d044a69a1 | data        | -
+motion-graphics| Barty-Bart/motion-graphics            | 3d83d987d658601d8a1269eb691622bdcd427335 | skills      | skills
