@@ -14,6 +14,7 @@ t "9  HyperFrames"       test -f "$S/hyperframes/SKILL.md"
 t "10 Awesome list"      test -f "$R/awesome-list/data/skills.json"
 t "10 Motion graphics (the repo shown on screen for #10)" test -f "$S/motion-broll/SKILL.md"
 t "   Face tracking"     "$PY" -c "import cv2, mediapipe; mediapipe.solutions.face_detection"
+t "   Edit raw clips"    "$PY" -c "import silero_vad, cv2, scipy, glob, os, sys; sys.exit(len(glob.glob(os.path.expanduser('~/.claude/skills/ghost-editor/library/models/face_*.onnx'))) < 2)"
 t "   Voiceover"         "$HOME/.venvs/tts/bin/python" -c "import kokoro_onnx, soundfile"
 t "   ffmpeg"            ffmpeg -version
 if [ -n "${GEMINI_API_KEY:-}" ] || grep -qs '^GEMINI_API_KEY=' "$S/ghost-editor/.env"; then echo "  ok    Gemini key"

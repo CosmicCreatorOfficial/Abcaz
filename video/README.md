@@ -10,6 +10,14 @@ Open this project in Claude Code and say what you want:
 - "Edit this clip into a reel" (attach the clip)
 - "Cut this long video into 3 shorts"
 
+## Edit your own footage
+
+1. Film yourself on your phone, held upright. Pause a second, then say a line again if you mess up. Leave the mistakes in.
+2. Open this project in Claude Code, attach the clip and say "edit this into a reel". Paste your script if you have one.
+3. Claude removes mistakes and pauses, adds captions, zooms, graphics and sound, and sends you the video. Say what to change in plain words.
+
+Big files: if a clip will not attach, put it in Google Drive and give Claude its name.
+
 ## Install or repair
 
     bash video/setup.sh

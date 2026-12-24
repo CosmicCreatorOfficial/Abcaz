@@ -17,6 +17,11 @@ link() { # link <target> <path>: never replaces a real folder
   if [ -e "$2" ] && [ ! -L "$2" ]; then echo "  kept $2 (already there, not a link)"
   else ln -sfn "$1" "$2"; fi
 }
+whole() { # whole <repo folder> <skill path>: the repo is the skill. Ghost Editor skips a check when its path is a link, so the real folder goes in the skills folder.
+  if [ -L "$1" ]; then return 0; fi
+  if [ -e "$2" ] && [ ! -L "$2" ]; then echo "  kept $2 (already there, not a link)"; return 0; fi
+  rm -f "$2"; mv "$1" "$2"; ln -s "$2" "$1"
+}
 
 say "Checking basics"
 missing=""
@@ -42,7 +47,7 @@ while IFS='|' read -r name repo sha only skills; do
   fi
   case "$skills" in
     -) ;;
-    .) link "$dir" "$SKILLS/$name" ;;
+    .) whole "$dir" "$SKILLS/$name" ;;
     *) for s in "$dir/$skills"/*/; do s="${s%/}"; [ -f "$s/SKILL.md" ] && link "$s" "$SKILLS/$(basename "$s")"; done ;;
   esac
   echo "  ok $name"
@@ -56,6 +61,18 @@ fi
 uv pip install -q --python "$VENV/bin/python" -r "$HERE/requirements.txt"
 link "$VENV" "$HOME/.venvs/media"   # Ghost Editor looks here
 for t in yt-dlp whisper; do link "$VENV/bin/$t" "$BIN/$t"; done
+
+say "Face models for Ghost Editor"
+face() { # face <name> <sha256> <url>: Ghost Editor gets these from GitHub, which cloud sessions block; these are OpenCV's own copies
+  local f="$SKILLS/ghost-editor/library/models/$1"
+  if [ -s "$f" ]; then return 0; fi
+  mkdir -p "$(dirname "$f")"
+  curl -fsSL --retry 3 -o "$f.part" "$3" || true
+  if "$VENV/bin/python" -c 'import hashlib,sys; sys.exit(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest() != sys.argv[2])' "$f.part" "$2" 2>/dev/null
+  then mv "$f.part" "$f"; else rm -f "$f.part"; echo "  $1 did not download; run setup.sh again to retry"; fi
+}
+face face_detection_yunet_2023mar.onnx 8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4 https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx
+face face_recognition_sface_2021dec.onnx 0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79 https://huggingface.co/opencv/face_recognition_sface/resolve/main/face_recognition_sface_2021dec.onnx
 
 say "Voiceover (Kokoro, runs on this computer)"
 TTS="$HOME/.venvs/tts"         # separate: it needs a newer numpy than the face tracker allows

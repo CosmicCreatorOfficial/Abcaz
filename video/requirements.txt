@@ -7,3 +7,6 @@ mediapipe==0.10.21
 opencv-python
 pillow
 google-genai
+scipy
+cairosvg
+silero-vad
