@@ -18,6 +18,19 @@ Open this project in Claude Code and say what you want:
 
 Big files: if a clip will not attach, put it in Google Drive and give Claude its name.
 
+## Use your own voice
+
+Runs [VoiceStudio](https://github.com/debpalash/voicestudio) on the same computer as Claude, so your recording is not sent to a voice company.
+
+    bash video/voicestudio.sh setup     (about 12 GB, only when you want it)
+    bash video/voicestudio.sh start
+
+1. Record 10 to 30 seconds of yourself talking normally, in a quiet room, with no music. Write down the exact words.
+2. Attach both and say "make my voice".
+3. Say "use my voice" for any video.
+
+Only clone your own voice, or someone's who said yes. Never put recordings or voices in git: this repo is public.
+
 ## Install or repair
 
     bash video/setup.sh

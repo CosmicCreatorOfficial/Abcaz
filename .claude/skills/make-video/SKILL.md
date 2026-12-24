@@ -12,6 +12,7 @@ description: Make or edit any video in this project from a script, an idea, a ra
 | The person has | Use |
 | --- | --- |
 | A script or an idea | `hyperframes` (voice: `hf tts`, on device). Short product promo: `explainer-high-energy`. Product demo: `explainer-default` |
+| A script to read in their own cloned voice | `bash video/voicestudio.sh setup`, then `start` in the background. `cli voices clone --engine cosyvoice --name N --audio A --ref-text "exact words"`, then `cli speak --engine cosyvoice --voice N -o out.wav "text"`. Slow without a GPU (about 15 times the clip length): one sentence at a time. Only the person's own voice or one with clear permission; never commit recordings |
 | A raw clip of someone talking | `ghost-editor` (steps below). Only graphics on top: `motion-broll` or `talking-head-b-roll` |
 | A long video to cut into clips | `shorts` (no GPU: `transcribe.py --model small.en`, or `small` if it is not English) |
 | A simple cut, trim, caption or audio fix | `ffmpeg-skill` |
