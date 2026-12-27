@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+.env
+bin/
+public/library
+out/
+
+# This repo is public. Footage, music and finished edits stay off GitHub.
+public/recordings/*
+public/screen-recordings/*
+public/images/*
+public/music pack/*
+public/edits/
+!public/*/.gitkeep

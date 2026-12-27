@@ -12,7 +12,8 @@ description: Make or edit any video in this project from a script, an idea, a ra
 | The person has | Use |
 | --- | --- |
 | A script or an idea | `hyperframes` (voice: `hf tts`, on device). Short product promo: `explainer-high-energy`. Product demo: `explainer-default` |
-| A raw clip of someone talking | `ghost-editor`. Only graphics on top: `motion-broll` or `talking-head-b-roll` |
+| Their own recordings to edit into a reel | `video-editor`: storyboard first, their brand, their rules |
+| The same, when they ask for Ghost Editor by name | `ghost-editor`. Only graphics on top of a clip: `motion-broll` or `talking-head-b-roll` |
 | A long video to cut into clips | `shorts` (no GPU: `transcribe.py --model small.en`, or `small` if it is not English) |
 | A simple cut, trim, caption or audio fix | `ffmpeg-skill` |
 | Numbers or a CSV | `chart-animation` |

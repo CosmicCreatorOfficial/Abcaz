@@ -10,6 +10,30 @@ Open this project in Claude Code and say what you want:
 - "Edit this clip into a reel" (attach the clip)
 - "Cut this long video into 3 shorts"
 
+## Your video editor
+
+`video/editor` turns your own recordings into a finished reel, following Michael Ly's guide
+[How to Edit Your Videos With AI](https://milleemd.com/guides/claude-x-remotion/). The playbook Claude follows is
+`.claude/skills/video-editor/SKILL.md`: plain text that you can change by asking.
+
+1. **Set your look (once).** "Set up my brand sheet from [your website or a past video]."
+2. **Edit.** Attach your clips and say: "Edit these clips into one reel. Cut the dead air, add my captions, and plan a graphic for each section. Storyboard it for me to review."
+3. **Give notes by your words, not the clock.** "When I say 'gone viral', show the stat full screen."
+4. **Teach it.** "Add that to my editing skill so you do it every time."
+
+Film with room above your head: titles and graphics go there.
+
+| Put this | Here |
+| --- | --- |
+| Clips | `video/editor/public/recordings/` |
+| Screen recordings | `video/editor/public/screen-recordings/` |
+| Pictures | `video/editor/public/images/` |
+| Your sounds, named by what they sound like | `video/editor/public/sound pack/` |
+| Your music | `video/editor/public/music pack/` |
+
+This repo is public, so clips, music, pictures and finished videos are never saved to GitHub. In a cloud session, download what you want to keep.
+Remotion is free for individuals and teams of up to 3.
+
 ## Install or repair
 
     bash video/setup.sh
