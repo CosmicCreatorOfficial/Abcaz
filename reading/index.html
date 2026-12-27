@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading gears trainer</title>
+<meta name="claude:search" content="An interactive reading trainer that teaches three reading gears (scan, read, study) and a four-step method. People take a timed 20-minute lesson with two passages and quizzes, or follow a four-week plan with a reading timer and log. Also sorts old speed-reading advice into keep, careful and skip. Blue and white with yellow highlighter. Also known as a speed reading course or reading comprehension practice.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Literata:opsz,wght@7..72,400;7..72,700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1220);--ink:light-dark(#14172b,#eceefa);--soft:light-dark(#4a4f6b,#b3b8d4);--line:light-dark(#cfd3e6,#343a5a);--panel:light-dark(#eef0fb,#1a1f36);--field:light-dark(#2340c7,#1d2f8f);--link:light-dark(#2340c7,#a5b4ff);--mark:#ffe14d;--red:light-dark(#b8202f,#ff8f97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4.5vw,60px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.blue{background:var(--field);color:#fff}
+.tint{background:var(--panel)}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(27px,3.4vw,38px);font-weight:800}
+h3{font-size:20px;line-height:1.25}
+p{margin:.7em 0;max-width:66ch}
+a{color:var(--link)}
+.soft{color:var(--soft)}
+.small{font-size:15px}
+[hidden]{display:none!important}
+nav{background:var(--field);border-bottom:1px solid #ffffff40}
+nav div{display:flex;gap:4px;overflow-x:auto;padding:0 max(calc(5vw - 12px),4px);max-width:1228px;margin:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px;min-height:48px;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--mark);font-weight:600}
+button,.btn{font:inherit;font-weight:600;min-height:46px;padding:9px 20px;border-radius:8px;border:2px solid var(--link);background:transparent;color:var(--link);cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--field);border-color:var(--field);color:#fff}
+.blue .go{background:var(--mark);border-color:var(--mark);color:#14172b}
+.blue .alt{border-color:#fff;color:#fff}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px;box-shadow:0 0 0 2px #14172b}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+input,textarea,select{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:9px 11px;min-height:46px;width:100%}
+label{font-weight:600;display:block}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{font-size:19px}
+.sheet{background:#fff;color:#14172b;border-radius:4px;padding:clamp(16px,2.4vw,28px);box-shadow:10px 10px 0 #14172b38}
+.sheet .txt{font:16.5px/1.65 Literata,Georgia,serif;margin:14px 0}
+.sheet .txt b{display:block;font-size:20px;line-height:1.3}
+.sheet .txt span{color:#6a6f8c;transition:background .25s,color .25s}
+.sheet .txt span.on{background:var(--mark);color:#14172b;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.shift{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.shift button{border-color:#2340c7;color:#2340c7;padding:8px 4px}
+.shift button[aria-pressed=true]{background:#2340c7;color:#fff}
+.sheet p{font-size:16px;margin:0;min-height:5em}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin:28px 0 0;padding:0;list-style:none}
+.steps b{font-size:30px;font-weight:800;line-height:1.1;display:block;color:var(--ink)}
+.steps b span{background:var(--mark);color:#14172b;padding:0 .18em;margin-left:-.18em}
+.steps p{margin:.5em 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.bar{display:flex;gap:4px;margin:18px 0 8px}
+.bar i{flex:var(--n);height:10px;background:var(--line);border-radius:3px}.bar i.on{background:var(--link)}
+.card{max-width:760px}
+.read{font:19px/1.7 Literata,Georgia,serif;max-width:62ch;margin:22px 0}
+.read h3{font:700 20px/1.3 Literata,Georgia,serif;margin:1.3em 0 .3em}
+.read p{margin:0 0 .8em}
+.blur{filter:blur(7px);user-select:none}
+fieldset{border:0;padding:0;margin:26px 0 0}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;font-weight:400;padding:9px 12px;border:2px solid var(--line);border-radius:8px;margin-top:6px;cursor:pointer;min-height:46px}
+.opt input{width:20px;height:20px;min-height:0;flex:none;margin:3px 0 0}
+.opt.yes{border-color:var(--link);background:var(--panel)}
+.opt.no{border-color:var(--red)}
+.say{font-weight:600;margin-top:8px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:22px 0;background:var(--line)}
+.nums div{background:var(--bg);padding:14px 12px 14px 0}.nums div:nth-child(even){padding-left:16px}
+.nums strong{display:block;font-size:clamp(30px,6vw,46px);line-height:1.1;font-variant-numeric:tabular-nums}
+.week{border-top:3px solid var(--ink);padding:18px 0 26px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px clamp(20px,4vw,52px)}
+.week .opt{border-width:0 0 1px;border-radius:0;padding-inline:0}
+.week .opt:has(:checked){color:var(--soft)}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,56px)}
+.clock{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:20px 0 0}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:end}
+.log{margin:16px 0 0;padding:0;list-style:none}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.log .b{height:26px;border-radius:3px;background:var(--link)}
+.log .t{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;font-size:15px}
+.log button{min-height:44px;padding:4px 12px;font-size:15px;border-color:var(--line)}
+.ev{border-top:3px solid var(--ink);padding:18px 0 22px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:8px clamp(18px,3vw,40px)}
+.ev p{margin:0}.ev .do{margin-top:8px;font-weight:600}
+.ev small{display:block;font-size:14px;color:var(--soft);font-weight:600}
+.grp{margin:44px 0 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.time{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.time b{font-size:20px;line-height:1.3}
+.time i{display:block;height:8px;background:var(--link);border-radius:3px;margin-top:8px}
+.time p{margin:.2em 0 0}
+pre{white-space:pre-wrap;font:inherit;font-size:16px;margin:16px 0 0;padding:20px;background:var(--bg);border:2px solid var(--line);border-radius:4px}
+.src li{margin:.5em 0;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0;color:var(--link)}
+@media(max-width:820px){.hero,.two,.tool,.week{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.ev{grid-template-columns:minmax(0,1fr)}.sheet{box-shadow:none}}
+@media(max-width:440px){.steps{grid-template-columns:minmax(0,1fr)}.shift button{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div>
+<a href="#home">Start</a><a href="#quick">20-minute lesson</a><a href="#plan">4-week plan</a><a href="#evidence">What works</a><a href="#teach">Teach others</a>
+</div></nav>
+<main>
+
+<section id="v-home">
+<div class="band blue"><div class="in hero">
+<div>
+<h1>Read in the right gear</h1>
+<p>Good readers aren't fast at everything. They decide what they need, then read only as closely as that takes. Learn it in one sitting, or build it over a month.</p>
+<div class="row"><a class="btn go" href="#quick">Quick: 20-minute lesson</a><a class="btn alt" href="#plan">Slow: 4-week plan</a></div>
+</div>
+<div class="sheet">
+<div class="shift" id="shift"></div>
+<div class="txt" id="demo"></div>
+<p id="demoSay" aria-live="polite"></p>
+</div>
+</div></div>
+<div class="band"><div class="in">
+<h2>Four steps for anything you read</h2>
+<ol class="steps">
+<li><b><span>Aim</span></b><p>Say why you're reading and what you need from it. Pick a gear: scan, read or study.</p></li>
+<li><b><span>Look</span></b><p>Take a minute with the title, headings, first sentences and ending. Turn them into two or three questions.</p></li>
+<li><b><span>Read</span></b><p>Go through once at a steady pace, hunting for your answers. Go back only when the meaning breaks.</p></li>
+<li><b><span>Recall</span></b><p>Look away and say the main points in your own words. Then check what you missed.</p></li>
+</ol>
+</div></div>
+<div class="band tint"><div class="in two">
+<div><h2>What to expect</h2><p>Adults read English non-fiction at about 238 words a minute on average, and fiction at about 260. A large research review found it unlikely that readers can double or triple a normal speed and still understand as well.</p><p>The time you save comes from choosing the right gear and not rereading by accident. A steadier gain in speed comes from practice and vocabulary.</p></div>
+<div><h2>Where this comes from</h2><p>The method is adapted from a 1955 staff reading course, released in the CIA archive in 2001. It taught useful habits alongside some machines and drills that later research doesn't support.</p><p><a href="#evidence">See what was kept, changed and dropped</a></p></div>
+</div></div>
+</section>
+
+<section id="v-quick" hidden><div class="band"><div class="in card" id="lesson"></div></div></section>
+
+<section id="v-plan" hidden>
+<div class="band blue"><div class="in"><h1>Four weeks, 15 minutes at a time</h1>
+<p>Do four sessions a week with things you already have to read. Each week adds one habit. Tick sessions off as you go.</p>
+<p id="planSay" style="font-weight:600"></p></div></div>
+<div class="band"><div class="in" id="weeks"></div></div>
+<div class="band tint"><div class="in tool">
+<div><h2>Time a reading</h2>
+<p>Write your questions first, start the clock, then score how many you can answer from memory.</p>
+<div class="f2"><div><label for="words">Words in the text</label><input id="words" type="number" inputmode="numeric" min="20" max="200000"></div>
+<div><label for="gear">Gear</label><select id="gear"><option value="Read">Read</option><option value="Study">Study</option><option value="Scan">Scan</option></select></div></div>
+<details id="cnt"><summary>Count the words for me</summary>
+<label for="paste">Paste the text</label><textarea id="paste" rows="3"></textarea>
+<p class="small">On paper: count the words in 10 lines, divide by 10, then multiply by the number of lines.</p>
+<div class="f2"><div><label for="ten">Words in 10 lines</label><input id="ten" type="number" inputmode="numeric" min="1"></div><div><label for="lines">Total lines</label><input id="lines" type="number" inputmode="numeric" min="1"></div></div></details>
+<div class="f2"><div><label for="topic">Topic</label><select id="topic"><option>Familiar topic</option><option>New topic</option></select></div>
+<div><label for="score">Questions answered</label><select id="score"><option value="5">5 of 5</option><option value="4">4 of 5</option><option value="3">3 of 5</option><option value="2">2 of 5</option><option value="1">1 of 5</option><option value="0">0 of 5</option></select></div></div>
+<div class="clock" id="clock" role="timer">0:00</div>
+<div class="row"><button class="go" id="tgo">Start</button><button id="tsave" disabled>Save to log</button><button id="treset">Reset</button></div>
+<p id="tsay" class="say" aria-live="polite"></p></div>
+<div><h2>Your log</h2><p id="logSay"></p><ul class="log" id="log"></ul>
+<div class="row"><button id="copyLog">Copy log</button><button id="undo" hidden>Undo delete</button></div>
+<p class="small soft">Your log and ticks are saved in this browser only. Clearing the browser's data erases them, so copy the log if you want to keep it.</p></div>
+</div></div>
+<div class="band"><div class="in two">
+<div><h2>When to speed up or slow down</h2><p>Answered all 5 questions twice in a row? Go a little faster, or drop to a lighter gear.</p><p>Answered 2 or fewer? Slow down, or read something simpler on the topic first.</p><p>These are rules of thumb. Compare averages over a week, since any single reading can swing with the topic.</p></div>
+<div><h2>After week four</h2><p>Keep reading things you like. The 1955 course tested people 6 to 8 weeks later and found they kept about 84% of their gains on average. Skill that was lost went right after the course.</p><p>People who read a lot afterwards often went on improving. Time yourself again in two months.</p></div>
+</div></div>
+</section>
+
+<section id="v-evidence" hidden>
+<div class="band blue"><div class="in"><h1>What works and what doesn't</h1><p>Each technique in the 1955 manual, checked against later research. Page numbers are pages of the scanned PDF.</p></div></div>
+<div class="band"><div class="in"><div id="ev"></div>
+<h2 style="margin-top:44px">Sources</h2><ol class="src" id="src"></ol>
+<p class="small soft">For the two reviews and several studies, this page relies on the published abstract or summary, not the full paper. The scan was read by software and some pages are faint, so check the original before quoting it.</p></div></div>
+</section>
+
+<section id="v-teach" hidden>
+<div class="band blue"><div class="in"><h1>Teach it to a group in 30 minutes</h1><p>You need one screen, or a phone for each pair, plus something short that everyone actually has to read.</p></div></div>
+<div class="band"><div class="in two"><div id="run"></div>
+<div><h2>Tips for the person teaching</h2>
+<p>Have people compare with their own first try, never with each other. Racing pushes everyone to skim.</p>
+<p>Always give speed and understanding together. A faster time with a worse score isn't progress.</p>
+<p>If someone says they lost focus, ask what question they were trying to answer. Usually there wasn't one.</p>
+<p>For a slower course, run the 4-week plan with one short meeting a week: share a win, teach that week's habit, and practice it once together.</p>
+<h3 style="margin-top:28px">Who this suits</h3>
+<p>This is for teens and adults who can already read words comfortably. Someone who still struggles to sound out words, or whose eyes hurt or blur, needs reading support or an eye check first.</p></div></div></div>
+<div class="band tint"><div class="in card"><h2>One-page handout</h2><p>Paste this into an email, a doc or a slide.</p><button id="copyHand">Copy handout</button><pre id="hand"></pre></div></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='reading-gears-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S={step:0,part:0,ans:{},sort:{},res:{},q:'',rec:'',ticks:{},log:[],f:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const wc=t=>(t.trim().match(/\S+/g)||[]).length;
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const copy=async(b,t)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy failed. Select the text instead.'}setTimeout(()=>b.textContent=o,2200)};
+
+/* ---------- gear demo: each piece lists the gears that read it ---------- */
+const demo=[['Science museum trip','rd',1],['The whole ninth grade will visit the science museum on Friday to see how engineers test designs before building them.','rd'],['Buses leave at','srd'],['8:15','srd'],['from the front gate, so please arrive ten minutes early.','d'],['Each group will build a small bridge and load it until it breaks.','rd'],['Bring a packed lunch, a pencil and a jacket, because one hall is kept cold.','d'],['Groups present what they learned on Monday.','rd'],['Forms are due by Wednesday, and late forms cannot be accepted.','d']];
+const gears={s:['Scan','“What time is the bus?” Let your eyes jump to the numbers, take the answer and stop. Skipping the rest is the point.'],r:['Read','“What is this trip about?” One steady pass for the main ideas, letting small details go.'],d:['Study','“I’m running this trip.” Read all of it, then look away and list what you must do and by when.']};
+let gear='s';
+const drawDemo=()=>{
+ $('shift').innerHTML=Object.entries(gears).map(([k,g])=>`<button data-g="${k}" aria-pressed="${k===gear}">${g[0]}</button>`).join('');
+ $('demo').innerHTML=demo.map(([t,g,b])=>`${b?'<b>':''}<span class="${g.includes(gear)?'on':''}">${t}</span>${b?'</b>':''}`).join(' ');
+ const all=demo.reduce((n,d)=>n+wc(d[0]),0), on=demo.reduce((n,d)=>n+(d[1].includes(gear)?wc(d[0]):0),0);
+ $('demoSay').textContent=`${gears[gear][1]} (${on} of ${all} words)`;
+};
+$('shift').addEventListener('click',e=>{const g=e.target.dataset.g;if(g){gear=g;drawDemo();$('shift').querySelector(`[data-g=${g}]`).focus()}});
+
+/* ---------- lesson ---------- */
+const P=[
+{t:'The lens that saved lighthouses',s:[
+['A weak light on a dark coast','Early lighthouses had a simple problem: most of their light was wasted. A lamp shines in every direction, but a ship needs only the part that travels out to sea. Keepers put curved mirrors behind the flame, yet the mirrors tarnished and absorbed much of the light that struck them. On a hazy night a captain could be dangerously close before seeing anything.'],
+['Cutting away the glass','A glass lens could bend the light into a beam, but a lens large enough for a lighthouse would have been hugely thick and heavy. In the early 1820s the French physicist Augustin Fresnel found a way around this. Only the curved surface of a lens bends light, so he removed most of the glass in between. His design set rings of angled glass around a central lens, with each ring tilted a little more than the last. Together they acted like one giant lens while using far less glass.'],
+['From one tower to many','The first of his lighthouse lenses was lit in 1823 at Cordouan, a tower off the west coast of France. Sailors could see its beam from much farther away than the old mirror lights. Other countries copied the idea, and lenses were made in several standard sizes, from huge ones for sea coasts to small ones for harbors.'],
+['Still in use','Most lighthouses now use modern lamps, and many of the great glass lenses sit in museums. The idea has outlived them. The same stepped rings appear in stage lights, in flat plastic magnifiers and in some car lamps. Fresnel did not make a brighter flame. He made better use of the flame that was already there.']],
+q:[['What is the main point of the passage?',['Lighthouses became less important over time','A new lens shape used existing light far better','Mirrors were the best tool for lighthouses','France had the most dangerous coast'],1],
+['Why could Fresnel remove most of the glass?',['The glass was dirty','Only the curved surface bends the light','Sailors wanted a dimmer light','Mirrors did the rest of the work'],1],
+['Where was the first of his lighthouse lenses lit?',['Cordouan','Paris','Dover','Marseille'],0],
+['What was wrong with the mirrors?',['They were too heavy to lift','They only worked by day','They tarnished and absorbed light','They were made in one size'],2],
+['What would the writer most likely say about good design?',['It always needs more power','It should never be copied','It belongs in museums','It can come from wasting less'],3]]},
+{t:'The box that remade the ports',s:[
+['Slow work on the docks','Before the 1950s, most cargo was loaded by hand. Sacks, barrels and crates of every shape arrived at the dock, and teams of workers fitted them into the ship one at a time. A ship could spend as long tied up in port as it did at sea. Goods were often damaged or stolen along the way, and all that handling made shipping expensive.'],
+['Moving the whole box','Malcom McLean ran an American trucking company and hated the waiting. His idea was to stop unloading trucks at all. If the cargo stayed inside one strong metal box, a crane could lift the entire box from truck to ship in minutes. In April 1956 his converted tanker, the Ideal X, carried 58 of these boxes from Newark, New Jersey, to Houston, Texas. The cost of loading each ton fell to a small fraction of the old price.'],
+['Agreeing on a size','The box alone was not enough. At first, companies used different sizes, so one firm’s box might not fit another firm’s crane, truck or train. During the 1960s, international standards settled the main sizes and the corner fittings used to lift them. After that, the same box could travel by road, rail and sea almost anywhere.'],
+['Winners and losers','Cheap shipping let factories sell to customers on the other side of the world. It also changed the ports. Container ships needed deep water and wide open land for stacking, so work moved away from old city docks. Many dock workers lost their jobs. The box itself was plain. What changed the world was that everyone agreed to use the same one.']],
+q:[['What is the main point of the passage?',['Trucks are better than ships','Dock work was easy before 1950','Newark is the largest port','A shared standard box transformed shipping'],3],
+['Why did the box save so much time?',['Cargo no longer had to be handled piece by piece','Ships sailed faster','Boxes were made of wood','Ports stayed open at night'],0],
+['What was the ship that sailed in April 1956 called?',['Houston Star','Ideal X','McLean I','Newark Queen'],1],
+['What problem did the standards of the 1960s solve?',['Boxes didn’t fit everyone’s equipment','Ships were too small','Workers wanted more pay','Goods were too heavy'],0],
+['What would the writer most likely say about inventions?',['They help everyone equally','They only matter if they are complicated','They matter most when others can share them','They always create jobs'],2]]}];
+P.forEach(p=>p.n=wc(p.s.map(x=>x.join(' ')).join(' ')));
+const sorts=[['Find a train time in a timetable','Scan','You need one fact. Stop when you have it.'],['Learn a biology chapter for Friday’s test','Study','New material you must remember needs more than one pass, plus recall.'],['Enjoy a novel','Read','One flowing pass. Slow down whenever you want to savor it.'],['Decide whether a 40-page report matters to you','Scan','Check the summary, headings and conclusion before giving it any more time.'],['Keep up with news on a topic you know','Read','You want the main ideas, and you already have the background.'],['Follow the steps for a new medicine','Study','Every detail counts, so go slowly and check yourself.']];
+const names=['First try','Pick a gear','Four steps','Second try','Your result'], mins=[4,3,2,9,2];
+let t0=0,tick=0;
+const passage=(p,blur)=>`<div class="read${blur?' blur':''}" ${blur?'aria-hidden="true"':''}>${p.s.map(([h,x])=>`<h3>${h}</h3><p>${x}</p>`).join('')}</div>`;
+const quiz=i=>{const a=S.ans[i]||{},done=S.res[i]?.score!=null;
+ return `<p>Answer from memory. No looking back.</p>`+P[i].q.map(([q,o,r],n)=>`<fieldset><legend>${q}</legend>${o.map((x,k)=>`<label class="opt ${done&&k===r?'yes':done&&a[n]===k?'no':''}"><input type="radio" name="q${i}${n}" id="q${i}${n}${k}" data-q="${n}" value="${k}" ${a[n]===k?'checked':''} ${done?'disabled':''}><span>${x}${done&&k===r?' (correct)':done&&a[n]===k?' (your answer)':''}</span></label>`).join('')}</fieldset>`).join('')+
+ `<div class="row">${done?`<p class="say">${S.res[i].score} of 5 correct at ${S.res[i].wpm} words a minute.</p><button class="go" data-a="next">Continue</button>`:`<button class="go" data-a="mark">Check answers</button><span id="need" class="say" aria-live="polite"></span>`}</div>`};
+const views=[
+()=>S.part===0?`<h1>Read this the way you normally would</h1><p>You'll see a ${P[0].n}-word passage, then five questions. Press start, read, and press done when you finish.</p><div class="row"><button class="go" data-a="start">Start reading</button></div>${passage(P[0],1)}`
+ :S.part===1?`<h2>${P[0].t}</h2>${passage(P[0])}<div class="row"><button class="go" data-a="stop">Done reading</button><span id="fast" class="say" aria-live="polite"></span></div>`
+ :`<h2>What stayed with you?</h2>${quiz(0)}`,
+()=>`<h1>Which gear fits?</h1><p><b>Scan</b> to find one thing or judge if it's worth reading. <b>Read</b> for the main ideas. <b>Study</b> when you must remember or act on the details.</p>`+sorts.map(([q,r,w],i)=>`<fieldset><legend>${q}</legend><div class="row" style="margin-top:4px">${['Scan','Read','Study'].map(g=>`<button data-s="${i}" data-v="${g}" id="s${i}${g}" aria-pressed="${S.sort[i]===g}" ${S.sort[i]===g?'class="go"':''}>${g}</button>`).join('')}</div>${S.sort[i]?`<p class="say">${S.sort[i]===r?'Yes.':`${r} fits better.`} <span style="font-weight:400">${w}</span></p>`:''}</fieldset>`).join('')+`<div class="row"><button class="go" data-a="next" ${Object.keys(S.sort).length<sorts.length?'disabled':''}>Continue</button></div>`,
+()=>`<h1>Aim, look, read, recall</h1><p>These four steps work in any gear. When you scan, they take seconds. When you study, they take most of your time.</p>
+<h3 style="margin-top:26px">Aim</h3><p>Finish this sentence: “I'm reading this so I can…” It gives your attention something to hold on to.</p>
+<h3 style="margin-top:22px">Look</h3><p>Read the headings, first sentences and ending. Then ask two or three questions about the main ideas, because questions mostly help you learn the things you asked about.</p>
+<h3 style="margin-top:22px">Read</h3><p>Keep a steady pace. Let your inner voice run, especially when the text is hard. If you lose the meaning, go back on purpose, fix it and carry on.</p>
+<h3 style="margin-top:22px">Recall</h3><p>Look away and explain it. This is the step people skip, and it does a lot for memory.</p>
+<div class="row"><button class="go" data-a="next">Try it on a new passage</button></div>`,
+()=>S.part===0?`<h1>Now use the four steps</h1><p><b>Aim:</b> understand this well enough to explain it to a friend.</p><p><b>Look:</b> here are the title, headings and first sentences. Take about a minute.</p>
+<div class="read" style="border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);padding:18px 0"><h2 style="font:inherit;font-weight:700;font-size:25px">${P[1].t}</h2>${P[1].s.map(([h,x])=>`<h3>${h}</h3><p>${x.match(/^.*?\.(?= )/)[0]}</p>`).join('')}</div>
+<label for="q">Write two questions you want answered</label><textarea id="q" rows="3" placeholder="Why was loading so slow?"></textarea><div class="row"><button class="go" data-a="start">Start reading</button></div>`
+ :S.part===1?`<h2>${P[1].t}</h2><p class="soft" id="myq" style="white-space:pre-wrap"></p>${passage(P[1])}<div class="row"><button class="go" data-a="stop">Done reading</button><span id="fast" class="say" aria-live="polite"></span></div>`
+ :S.part===2?`<h1>Recall it</h1><p>Without looking back, write the main points as if you were telling a friend. Rough notes are fine.</p><label for="rec">What was it about?</label><textarea id="rec" rows="6"></textarea><div class="row"><button class="go" data-a="part">Check my recall</button></div>`
+ :S.part===3?`<h1>Did you get these?</h1><p id="myrec" style="white-space:pre-wrap;border:2px solid var(--line);border-radius:8px;padding:12px"></p><ul><li>Loading by hand was slow and costly.</li><li>McLean moved the whole box, not the cargo inside it.</li><li>Shared sizes let the same box travel by truck, train and ship.</li><li>Trade got cheaper, but old docks lost work.</li></ul><p>Anything you missed is worth a second look when you're reading for real.</p><div class="row"><button class="go" data-a="part">On to the questions</button></div>`
+ :`<h2>What stayed with you?</h2>${quiz(1)}`,
+()=>{const a=S.res[0],b=S.res[1];if(!a||!b||a.score==null||b.score==null)return `<h1>Finish both readings first</h1><div class="row"><button class="go" data-a="again">Start the lesson</button></div>`;
+ const d=b.score-a.score;
+ return `<h1>${d>0?'You understood more the second time':d<0?'The second one was harder for you':'Your understanding held steady'}</h1>
+<div class="nums"><div>First try<strong>${a.score} of 5</strong>${a.wpm} words a minute</div><div>With four steps<strong>${b.score} of 5</strong>${b.wpm} words a minute</div></div>
+<p>${b.wpm<a.wpm?'Reading more slowly here is fine, since you were reading to explain it to someone. ':''}One pair of readings can't prove much: the topics differ and five questions is a small test. The habit is what to keep.</p>
+${Math.max(a.wpm,b.wpm)>500?'<p>Above about 500 words a minute you were probably skimming. That is useful for gist, but it drops details.</p>':''}
+<h2 style="margin-top:32px">Use it today</h2><p>Take the next thing you have to read. Say why you're reading it, look it over for a minute, read it once, then look away and explain it.</p><p>Tomorrow, try to recall this lesson's four steps before you open it again.</p>
+<div class="row"><a class="btn go" href="#plan">Keep going with the 4-week plan</a><button data-a="again">Do the lesson again</button></div>`}];
+const drawLesson=top=>{
+ clearInterval(tick);
+ $('lesson').innerHTML=`<div class="bar" aria-hidden="true">${mins.map((m,i)=>`<i style="--n:${m}" class="${i<=S.step?'on':''}"></i>`).join('')}</div><p class="soft" style="margin:0 0 26px">${names[S.step]}, about ${mins[S.step]} minutes${S.step?` <button data-a="back" style="min-height:44px;padding:4px 12px;margin-left:8px">Back</button>`:''}</p>`+views[S.step]();
+ for(const [i,k] of [['q','q'],['rec','rec']])if($(i)){$(i).value=S[k];$(i).oninput=e=>{S[k]=e.target.value;save()}}
+ if($('myq'))$('myq').textContent=S.q?'Your questions: '+S.q:'';
+ if($('myrec'))$('myrec').textContent=S.rec||'You left this blank. Try saying it out loud now.';
+ if(top){scrollTo(0,0);const h=$('lesson').querySelector('h1,h2');h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none';h.style.boxShadow='none'}
+ save();
+};
+$('lesson').addEventListener('change',e=>{const q=e.target.dataset.q;if(q!=null){const i=S.step===0?0:1;(S.ans[i]??={})[q]=+e.target.value;save()}});
+$('lesson').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s!=null){S.sort[b.dataset.s]=b.dataset.v;drawLesson();$(b.id)?.focus();return}
+ const a=b.dataset.a,i=S.step===0?0:1;
+ if(a==='start'){S.part=1;S.ans[i]={};delete S.res[i];drawLesson(1);t0=Date.now()}
+ else if(a==='stop'){const s=(Date.now()-t0)/1000;if(s<P[i].n/1000*60){$('fast').textContent='That was too quick to be a full read. The clock is still running, so read on and press done at the end.';return}S.res[i]={sec:Math.round(s),wpm:Math.round(P[i].n/Math.max(s,1)*60)};S.part=2;drawLesson(1)}
+ else if(a==='part'){S.part++;drawLesson(1)}
+ else if(a==='mark'){const left=P[i].q.length-Object.keys(S.ans[i]||{}).length;if(left){$('need').textContent=left===1?'1 question left.':left+' questions left.';return}
+  const r=S.res[i];r.score=P[i].q.filter((q,n)=>S.ans[i][n]===q[2]).length;S.log.push({id:Date.now(),d:Date.now(),w:P[i].n,s:r.sec,wpm:r.wpm,g:'Read',t:'Lesson: '+(i?'second':'first')+' passage',r:r.score});drawLesson();drawLog();$('lesson').querySelector('[data-a=next]').focus()}
+ else if(a==='next'){S.step++;S.part=0;drawLesson(1)}
+ else if(a==='back'){const same=S.step===3&&S.part>0;if(same)S.part=0;else{S.step--;S.part=S.step===0&&S.res[0]?.score!=null?2:S.step===3&&S.res[1]?.score!=null?4:0}drawLesson(1)}
+ else if(a==='again'){Object.assign(S,{step:0,part:0,ans:{},sort:{},res:{},q:'',rec:''});drawLesson(1)}
+});
+
+/* ---------- plan ---------- */
+const weeks=[
+['Aim and look','Never start reading cold.',['Time two short articles, one on a familiar topic and one on a new topic. Log both as your starting point.','Before three things you read today, say “I’m reading this so I can…” and name the gear.','Preview one longer article for a minute, write three questions, then read it for the answers.','Scan practice: find five specific facts in a long page or manual without reading it through.']],
+['Steady reading','Keep moving and keep your attention.',['Set a time limit for one article and finish inside it. Put your phone in another room.','Read for 10 minutes. Mark each time you go back. Was the meaning lost, or was it habit?','Read something easy and enjoyable for 15 minutes without stopping.','Time a familiar and a new article again. Log both.']],
+['Recall','Get it to stay in your head.',['Read one section of something you must learn. Close it, say it back, then check.','Do the next section the same way. First, recall yesterday’s from memory.','Study a hard page in three passes: look it over, read for the argument, then read for details.','Without opening anything, write what you remember from this week. Check the gaps.']],
+['Change gears','Slow for hard, quick for easy.',['Read one article in all three gears. Notice what each gives you.','Pick a hard topic. Read a simple explanation first, then the hard text.','Look up five words that slowed you this week. Learn how each is used, not just its meaning.','Time a familiar and a new article. Compare with week one.']]];
+const drawWeeks=()=>{
+ $('weeks').innerHTML=weeks.map(([t,s,d],w)=>`<div class="week"><div><h2>${t}</h2><p>Week ${w+1}. ${s}</p></div><div>${d.map((x,i)=>`<label class="opt"><input type="checkbox" id="w${w}d${i}" ${S.ticks['w'+w+'d'+i]?'checked':''}><span>${x}</span></label>`).join('')}</div></div>`).join('');planSay()};
+const planSay=()=>{const n=Object.values(S.ticks).filter(Boolean).length;$('planSay').textContent=n===16?'All 16 sessions done. Time yourself again in two months.':n?`${n} of 16 sessions done.`:'16 sessions in all.'};
+$('weeks').addEventListener('change',e=>{S.ticks[e.target.id]=e.target.checked;planSay();save()});
+
+let run=0,acc=0,iv=0,gone=null;
+const secs=()=>acc+(run?(Date.now()-run)/1000:0);
+const show=()=>{$('clock').textContent=mmss(secs());$('tgo').textContent=run?'Stop':acc?'Resume':'Start';$('tsave').disabled=!!run||!acc};
+$('tgo').onclick=()=>{$('tsay').textContent='';if(run){acc=secs();run=0;clearInterval(iv);const w=+$('words').value;if(w>=20)$('tsay').textContent=`${Math.round(w/acc*60)} words a minute. Now answer your questions from memory and set your score.`}else{run=Date.now();iv=setInterval(show,250)}show()};
+$('treset').onclick=()=>{run=acc=0;clearInterval(iv);$('tsay').textContent='';show()};
+$('tsave').onclick=()=>{const w=+$('words').value;if(!(w>=20)){$('tsay').textContent='Enter how many words the text has, at least 20.';$('words').focus();return}
+ if(acc<5){$('tsay').textContent='That was under 5 seconds. Press Resume to keep timing.';return}
+ S.log.push({id:Date.now(),d:Date.now(),w,s:Math.round(acc),wpm:Math.round(w/acc*60),g:$('gear').value,t:$('topic').value,r:+$('score').value});
+ run=acc=0;show();const sc=+$('score').value;$('tsay').textContent=sc<=2?'Saved. Try slowing down, or start with something simpler on the topic.':'Saved.';drawLog();save()};
+const F=['words','gear','topic','score','paste','ten','lines'];
+F.forEach(i=>$(i).addEventListener('input',()=>{
+ if(i==='paste'&&$(i).value.trim())$('words').value=wc($(i).value);
+ if((i==='ten'||i==='lines')&&+$('ten').value&&+$('lines').value)$('words').value=Math.round($('ten').value/10*$('lines').value);
+ F.forEach(k=>S.f[k]=$(k).value);save()}));
+const day=d=>new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const drawLog=()=>{
+ const m=Math.max(300,...S.log.map(l=>l.wpm));
+ $('logSay').textContent=S.log.length?'Newest first. Longer bars are faster, but only count them if the score held up.':'Nothing here yet. Time a reading, or take the 20-minute lesson, and it will show up here.';
+ $('log').innerHTML=[...S.log].reverse().map(l=>`<li><span class="t"><span>${esc(day(l.d))}, ${esc(l.g)}, ${esc(l.t)}</span><b>${esc(l.wpm)} wpm, ${esc(l.r)} of 5</b></span><span><span class="b" style="display:block;width:${Math.max(2,l.wpm/m*100)}%"></span></span><button data-d="${esc(l.id)}" aria-label="Delete entry from ${esc(day(l.d))}">Delete</button></li>`).join('');
+ $('copyLog').disabled=!S.log.length;$('undo').hidden=!gone};
+$('log').addEventListener('click',e=>{const d=e.target.dataset.d;if(!d)return;const i=S.log.findIndex(l=>String(l.id)===d);gone=[i,S.log.splice(i,1)[0]];drawLog();save()});
+$('undo').onclick=()=>{S.log.splice(gone[0],0,gone[1]);gone=null;drawLog();save()};
+$('copyLog').onclick=e=>copy(e.target,'Date\tGear\tTopic\tWords\tSeconds\tWords a minute\tScore of 5\n'+S.log.map(l=>[new Date(l.d).toLocaleDateString(),l.g,l.t,l.w,l.s,l.wpm,l.r].join('\t')).join('\n'));
+
+/* ---------- evidence ---------- */
+const src=[
+['Reading Improvement: Student Manual, June 1955. CIA-RDP78-03362A001800170001-1, released 2001.',''],
+['Rayner, Schotter, Masson, Potter and Treiman (2016). So much to read, so little time: How do we read, and can speed reading help?','https://pubmed.ncbi.nlm.nih.gov/26769745/'],
+['Association for Psychological Science. Summary of the 2016 review.','https://www.psychologicalscience.org/publications/speed_reading.html'],
+['Brysbaert (2019). How many words do we read per minute? A review and meta-analysis.','https://www.sciencedirect.com/science/article/abs/pii/S0749596X19300786'],
+['Schotter, Tran and Rayner (2014). Don’t believe what you read (only once).','https://pubmed.ncbi.nlm.nih.gov/24747167/'],
+['Leinenger (2014). Phonological coding during reading.','https://pubmed.ncbi.nlm.nih.gov/25150679/'],
+['McDaniel, Howard and Einstein (2009). The read-recite-review study strategy.','https://pubmed.ncbi.nlm.nih.gov/19320858/'],
+['Dunlosky and others (2013). Improving students’ learning with effective learning techniques.','https://pubmed.ncbi.nlm.nih.gov/26173288/'],
+['Duggan and Payne (2009). Text skimming.','https://pubmed.ncbi.nlm.nih.gov/19751073/'],
+['Pan and Carpenter (2023). Prequestioning and pretesting effects.','https://link.springer.com/article/10.1007/s10648-023-09814-5'],
+['Klimovich, Tiffin-Richards and Richter (2023). Does speed-reading training work, and if so, why?','https://eric.ed.gov/?id=EJ1372398'],
+['Chang (2010). The effect of a timed reading activity on EFL learners.','https://files.eric.ed.gov/fulltext/EJ901548.pdf'],
+['Recht and Leslie (1988). Effect of prior knowledge on good and poor readers’ memory of text.','https://psycnet.apa.org/record/1988-24805-001']];
+const ev=[['Keep','These hold up, so the lesson is built on them.',[
+['Match your speed to your purpose','Scan, read broadly or study closely, depending on what you need.','10, 13, 38','Skimming kept the important ideas better than reading only half the text, but not the smaller details.',[9],'Choose a gear before you start.'],
+['Preview, then ask questions','Look over headings and key sentences, turn them into questions, then read to answer them.','34, 103','Trying questions before learning often helps, mainly for the points you asked about.',[10],'Ask about the main ideas.'],
+['Say it back from memory','Close the book, tell yourself what you learned, then review it later.','39, 103','Read, recite, review beat rereading and note-taking for remembering facts, straight away and a week later. Self-testing and spacing were rated the most useful study methods.',[7,8],'Recall first, then check.'],
+['Read with a purpose and a time limit','Lost focus often comes from having no goal, no set time or an inner conflict.','52–55','In one small study of 30 students, training people to be aware of how they read raised their speed, and so did a speed-reading app. Understanding stayed the same in both groups.',[11],'Set a goal and a finish time.'],
+['Practice, timed, on real reading','Twice a week, time one familiar and one unfamiliar article. Keep reading after the course.','87, 102','Practice and language skill are the route to faster reading with good understanding. English learners in Taiwan gained 25% in speed over 13 weeks of timed reading.',[2,12],'Track speed and understanding together.'],
+['Build words and background','Read something simple on a topic before the hard text. Learn words in use.','55, 75–76','Vocabulary supports speed. In a study of 64 students, knowing about baseball mattered more than reading ability for recalling a baseball story.',[2,13],'Start easy, then go hard.']]],
+['Careful','Useful in small doses, harmful as strict rules.',[
+['Quieting your inner voice','Use it for hard or literary text and drop it for easy text. Control it, don’t remove it.','66–69','When readers had to repeat words aloud, they struggled to link ideas across sentences. With easy text, people could relax their speech muscles and still understand.',[6],'Stop moving your lips on easy text. Let the inner voice help on hard text.'],
+['Not going back','Avoid going back by reflex, but do go back on purpose.','11','Understanding dropped when readers couldn’t look back at all.',[5],'Go back when the meaning breaks.'],
+['Using a pacer','A machine pushed readers along at a set rate.','9, 18','None of the studies checked here tested a pacer on its own. A machine that stops you going back carries the cost above.',[5],'Try a finger or card if you drift. Drop it if your score falls.'],
+['Underlining and note-taking','Underline key ideas and jot notes to hold attention.','54','Highlighting and rereading don’t reliably improve results. Notes can work, but took longer than reciting.',[7,8],'Make brief notes after recalling.']]],
+['Skip','These cost time and don’t give what they promise.',[
+['Flashing numbers to widen your eye span','Flash digits for 1/100 of a second so you learn to take in more at each glance.','24–26','How much we take in per glance is limited by language processing more than by the eyes, so it resists training. The manual’s own glossary says the span used in reading can be under half the span in flash tests (page 93).',[3],'Spend that time reading.'],
+['Blocking the inner voice','Repeat a nonsense syllable or count while you read.','69','This is close to what researchers do to disrupt understanding in experiments.',[6],'Leave it alone.'],
+['Chasing 750 words a minute','“Hearing” readers reach about 750, and purely visual readers go faster.','69','The average is about 238 for non-fiction. Doubling or tripling normal speed without losing understanding is unlikely.',[2,4],'Aim for steady gains with scores that hold.'],
+['Showing one word at a time','Not in the manual, but common in speed-reading apps today.','','These apps remove the chance to look back, which hurt understanding.',[5],'Read normal pages.']]]];
+$('ev').innerHTML=ev.map(([g,s,r],n)=>`<div class="grp" ${n?'':'style="margin-top:0"'}><h2>${g}</h2><span class="soft">${s}</span></div>`+r.map(([t,m,pg,f,c,d])=>`<div class="ev"><h3>${t}</h3><p><small>${pg?`The manual, page${/[,–]/.test(pg)?'s':''} ${pg}`:'Newer idea'}</small>${m}</p><div><p><small>Later research</small>${f} ${c.map(x=>`<a href="${src[x-1][1]}" aria-label="Source ${x}">[${x}]</a>`).join(' ')}</p><p class="do">${d}</p></div></div>`).join('')).join('');
+$('src').innerHTML=src.map(([t,u])=>`<li>${u?`<a href="${u}">${t}</a>`:t}</li>`).join('');
+
+/* ---------- teach ---------- */
+$('run').innerHTML='<h2 style="margin-bottom:18px">Running order</h2>'+[[5,'Time a first read','Everyone reads the first passage in the lesson and answers the five questions.'],[4,'Choose the gear','Call out the six situations. People hold up one, two or three fingers for scan, read or study, then say why.'],[3,'Show the four steps','Think out loud as you do aim and look on a real page. Keep the talking short.'],[10,'Use them','Everyone previews the second passage, writes two questions, reads and answers.'],[5,'Recall in pairs','One person explains the passage without looking. The other checks and adds what was missed. Swap.'],[3,'Make it stick','Each person names one thing they must read tomorrow, why, and which gear.']].map(([m,t,x])=>`<div class="time"><div><b>${m} min</b><i style="width:${m*10}%"></i></div><div><h3>${t}</h3><p>${x}</p></div></div>`).join('');
+const hand=`READ IN THE RIGHT GEAR
+
+Pick a gear
+Scan: find one thing, or decide if it's worth reading.
+Read: one steady pass for the main ideas.
+Study: more than one pass, then recall. For things you must remember.
+
+Four steps
+1. Aim. "I'm reading this so I can..."
+2. Look. Title, headings, first sentences, ending. Ask two or three questions.
+3. Read. Steady pace, looking for your answers. Go back only when the meaning breaks.
+4. Recall. Look away and say it in your own words. Then check.
+
+Every day
+Set a finish time. Put your phone away.
+Read something simple on a hard topic first.
+Try to recall it again tomorrow.
+
+Don't bother with
+Flash drills, blocking your inner voice, or one-word-at-a-time apps.
+Speed only counts if you still understand it.`;
+$('hand').textContent=hand;$('copyHand').onclick=e=>copy(e.target,hand);
+
+/* ---------- views and boot ---------- */
+const ids=['home','quick','plan','evidence','teach'];
+const route=()=>{const h=ids.includes(location.hash.slice(1))?location.hash.slice(1):'home';ids.forEach(i=>$('v-'+i).hidden=i!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const n=document.querySelector('nav div'),c=n.querySelector('[aria-current]');n.scrollLeft=c.offsetLeft-n.offsetLeft-60;scrollTo(0,0)};
+addEventListener('hashchange',route);
+const start=d=>{
+ let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+ Object.assign(S,o,d&&d.log?d:{});
+ if(S.part===1)S.part=0; /* a reload can't keep a running clock */
+ F.forEach(i=>{if(S.f[i]!=null&&S.f[i]!=='')$(i).value=S.f[i]});
+ drawDemo();drawLesson();drawWeeks();drawLog();show();route()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
