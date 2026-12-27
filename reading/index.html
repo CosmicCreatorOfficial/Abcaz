@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reading gears trainer</title>
-<meta name="claude:search" content="An interactive reading trainer that teaches three reading gears (scan, read, study) and a four-step method. People take a timed 20-minute lesson with two passages and quizzes, or follow a four-week plan with a reading timer and log. Also sorts old speed-reading advice into keep, careful and skip. Blue and white with yellow highlighter. Also known as a speed reading course or reading comprehension practice.">
+<meta name="claude:search" content="An interactive reading trainer that teaches three reading gears (scan, read, study) and a four-step method. People take a timed 20-minute lesson, follow a one-day guide with clock times and built-in practice for every technique, or use a four-week plan with a reading timer and log. Also sorts old speed-reading advice into keep, careful and skip. Blue and white with yellow highlighter. Also known as a speed reading course or reading comprehension practice.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Literata:opsz,wght@7..72,400;7..72,700&display=swap">
 <style>
@@ -86,6 +86,23 @@ legend{font-weight:600;padding:0;margin-bottom:6px}
 .ev{border-top:3px solid var(--ink);padding:18px 0 22px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:8px clamp(18px,3vw,40px)}
 .ev p{margin:0}.ev .do{margin-top:8px;font-weight:600}
 .ev small{display:block;font-size:14px;color:var(--soft);font-weight:600}
+.dayset{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:18px}.dayset div{flex:0 1 180px}
+.ses{border-top:3px solid var(--ink)}
+.ses>button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 16px;align-items:center;width:100%;text-align:left;border:0;border-radius:0;color:var(--ink);padding:16px 0;font-weight:400}
+.ses>button b{font-size:21px;line-height:1.25}.ses>button time{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.ses>button em{font-style:normal;color:var(--soft);grid-column:2}.ses>button i{font-style:normal;font-weight:600;grid-row:1;grid-column:3}
+.ses.fin>button b{color:var(--soft)}
+.work{padding:4px 0 34px 108px;max-width:900px}
+.work h3{margin-top:22px}
+.gap{padding:12px 0 12px 108px;color:var(--soft);border-top:1px solid var(--line)}
+.grid{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px}
+.grid th{text-align:left;padding:6px 4px;border-bottom:2px solid var(--ink)}
+.grid td{border-bottom:1px solid var(--line);padding:0}
+.grid td button{border:0;border-radius:0;width:100%;text-align:left;padding:8px 4px;color:var(--ink);font-weight:400;overflow-wrap:break-word}
+.grid td button.hit{background:var(--mark);color:#14172b}
+.ask{font-size:21px;font-weight:600;margin:18px 0 0}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;margin-top:12px;align-items:end}
+@media(max-width:820px){.work,.gap{padding-left:0}.ses>button{grid-template-columns:82px minmax(0,1fr) auto;gap:4px 8px}.grid{font-size:14px}.task{grid-template-columns:minmax(0,1fr) 104px}}
 .grp{margin:44px 0 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
 .time{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
 .time b{font-size:20px;line-height:1.3}
@@ -101,7 +118,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0;color:var(-
 </head>
 <body>
 <nav aria-label="Sections"><div>
-<a href="#home">Start</a><a href="#quick">20-minute lesson</a><a href="#plan">4-week plan</a><a href="#evidence">What works</a><a href="#teach">Teach others</a>
+<a href="#home">Start</a><a href="#quick">20-minute lesson</a><a href="#day">One-day guide</a><a href="#plan">4-week plan</a><a href="#evidence">What works</a><a href="#teach">Teach others</a>
 </div></nav>
 <main>
 
@@ -109,8 +126,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0;color:var(-
 <div class="band blue"><div class="in hero">
 <div>
 <h1>Read in the right gear</h1>
-<p>Good readers aren't fast at everything. They decide what they need, then read only as closely as that takes. Learn it in one sitting, or build it over a month.</p>
-<div class="row"><a class="btn go" href="#quick">Quick: 20-minute lesson</a><a class="btn alt" href="#plan">Slow: 4-week plan</a></div>
+<p>Good readers aren't fast at everything. They decide what they need, then read only as closely as that takes. Learn it in one sitting, practice it all in a day, or build it over a month.</p>
+<div class="row"><a class="btn go" href="#day">One-day guide</a><a class="btn alt" href="#quick">20-minute lesson</a><a class="btn alt" href="#plan">4-week plan</a></div>
 </div>
 <div class="sheet">
 <div class="shift" id="shift"></div>
@@ -134,6 +151,20 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0;color:var(-
 </section>
 
 <section id="v-quick" hidden><div class="band"><div class="in card" id="lesson"></div></div></section>
+
+<section id="v-day" hidden>
+<div class="band blue"><div class="in"><h1>Every technique in one day</h1>
+<p>Nine short sessions, about 2 hours 20 minutes of practice in all. The gaps are part of the plan, because remembering something after a break makes it stick.</p>
+<div class="dayset"><div><label for="dstart">Start time</label><input type="time" id="dstart" value="09:00"></div>
+<div><label for="dspan">Spread over</label><select id="dspan"><option value="full">A full day</option><option value="half">Half a day</option></select></div>
+<button class="alt" id="copyDay">Copy schedule</button></div>
+<p id="daySay" style="font-weight:600" aria-live="polite"></p></div></div>
+<div class="band"><div class="in" id="day"></div></div>
+<div class="band tint"><div class="in two">
+<div><h2>What one day can do</h2><p>By tonight you'll have used every technique at least once and know which ones help you. Lasting speed takes longer, because it comes from regular reading.</p></div>
+<div><h2>What you need</h2><p>The practice passages are built in. Also have something easy you enjoy, like a novel, and three things you actually have to read.</p><p>Stop for the day if your eyes hurt or you're worn out. Tired reading teaches you very little.</p></div>
+</div></div>
+</section>
 
 <section id="v-plan" hidden>
 <div class="band blue"><div class="in"><h1>Four weeks, 15 minutes at a time</h1>
@@ -189,7 +220,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0;color:var(-
 {
 const $=i=>document.getElementById(i), KEY='reading-gears-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const S={step:0,part:0,ans:{},sort:{},res:{},q:'',rec:'',ticks:{},log:[],f:{}};
+const S={step:0,part:0,ans:{},sort:{},res:{},q:'',rec:'',ticks:{},log:[],f:{},day:{start:'09:00',span:'full',open:0,done:{},p:{},t:{},n:{}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const wc=t=>(t.trim().match(/\S+/g)||[]).length;
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -252,9 +283,8 @@ const views=[
 <div class="read" style="border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);padding:18px 0"><h2 style="font:inherit;font-weight:700;font-size:25px">${P[1].t}</h2>${P[1].s.map(([h,x])=>`<h3>${h}</h3><p>${x.match(/^.*?\.(?= )/)[0]}</p>`).join('')}</div>
 <label for="q">Write two questions you want answered</label><textarea id="q" rows="3" placeholder="Why was loading so slow?"></textarea><div class="row"><button class="go" data-a="start">Start reading</button></div>`
  :S.part===1?`<h2>${P[1].t}</h2><p class="soft" id="myq" style="white-space:pre-wrap"></p>${passage(P[1])}<div class="row"><button class="go" data-a="stop">Done reading</button><span id="fast" class="say" aria-live="polite"></span></div>`
- :S.part===2?`<h1>Recall it</h1><p>Without looking back, write the main points as if you were telling a friend. Rough notes are fine.</p><label for="rec">What was it about?</label><textarea id="rec" rows="6"></textarea><div class="row"><button class="go" data-a="part">Check my recall</button></div>`
- :S.part===3?`<h1>Did you get these?</h1><p id="myrec" style="white-space:pre-wrap;border:2px solid var(--line);border-radius:8px;padding:12px"></p><ul><li>Loading by hand was slow and costly.</li><li>McLean moved the whole box, not the cargo inside it.</li><li>Shared sizes let the same box travel by truck, train and ship.</li><li>Trade got cheaper, but old docks lost work.</li></ul><p>Anything you missed is worth a second look when you're reading for real.</p><div class="row"><button class="go" data-a="part">On to the questions</button></div>`
- :`<h2>What stayed with you?</h2>${quiz(1)}`,
+ :S.part===2?`<h1>Recall it</h1><p>Without looking back, write the main points as if you were telling a friend. Rough notes are fine.</p><label for="rec">What was it about?</label><textarea id="rec" rows="6"></textarea><div class="row"><button class="go" data-a="part">On to the questions</button></div>`
+ :`<h2>What stayed with you?</h2>${quiz(1)}${S.res[1]?.score!=null?`<h3 style="margin-top:30px">Now check your recall</h3><p>You wrote:</p><p id="myrec" style="white-space:pre-wrap;border:2px solid var(--line);border-radius:8px;padding:12px"></p><p>The main points were:</p><ul><li>Loading by hand was slow and costly.</li><li>McLean moved the whole box, not the cargo inside it.</li><li>Shared sizes let the same box travel by truck, train and ship.</li><li>Trade got cheaper, but old docks lost work.</li></ul><p>Anything you missed is worth a second look when you're reading for real.</p>`:''}`,
 ()=>{const a=S.res[0],b=S.res[1];if(!a||!b||a.score==null||b.score==null)return `<h1>Finish both readings first</h1><div class="row"><button class="go" data-a="again">Start the lesson</button></div>`;
  const d=b.score-a.score;
  return `<h1>${d>0?'You understood more the second time':d<0?'The second one was harder for you':'Your understanding held steady'}</h1>
@@ -262,13 +292,13 @@ const views=[
 <p>${b.wpm<a.wpm?'Reading more slowly here is fine, since you were reading to explain it to someone. ':''}One pair of readings can't prove much: the topics differ and five questions is a small test. The habit is what to keep.</p>
 ${Math.max(a.wpm,b.wpm)>500?'<p>Above about 500 words a minute you were probably skimming. That is useful for gist, but it drops details.</p>':''}
 <h2 style="margin-top:32px">Use it today</h2><p>Take the next thing you have to read. Say why you're reading it, look it over for a minute, read it once, then look away and explain it.</p><p>Tomorrow, try to recall this lesson's four steps before you open it again.</p>
-<div class="row"><a class="btn go" href="#plan">Keep going with the 4-week plan</a><button data-a="again">Do the lesson again</button></div>`}];
+<div class="row"><a class="btn go" href="#day">Go to the one-day guide</a><a class="btn" href="#plan">4-week plan</a><button data-a="again">Do the lesson again</button></div>`}];
 const drawLesson=top=>{
  clearInterval(tick);
  $('lesson').innerHTML=`<div class="bar" aria-hidden="true">${mins.map((m,i)=>`<i style="--n:${m}" class="${i<=S.step?'on':''}"></i>`).join('')}</div><p class="soft" style="margin:0 0 26px">${names[S.step]}, about ${mins[S.step]} minutes${S.step?` <button data-a="back" style="min-height:44px;padding:4px 12px;margin-left:8px">Back</button>`:''}</p>`+views[S.step]();
  for(const [i,k] of [['q','q'],['rec','rec']])if($(i)){$(i).value=S[k];$(i).oninput=e=>{S[k]=e.target.value;save()}}
  if($('myq'))$('myq').textContent=S.q?'Your questions: '+S.q:'';
- if($('myrec'))$('myrec').textContent=S.rec||'You left this blank. Try saying it out loud now.';
+ if($('myrec'))$('myrec').textContent=S.rec||'Nothing. Try saying the main points out loud now.';
  if(top){scrollTo(0,0);const h=$('lesson').querySelector('h1,h2');h.tabIndex=-1;h.focus({preventScroll:true});h.style.outline='none';h.style.boxShadow='none'}
  save();
 };
@@ -283,9 +313,114 @@ $('lesson').addEventListener('click',e=>{
  else if(a==='mark'){const left=P[i].q.length-Object.keys(S.ans[i]||{}).length;if(left){$('need').textContent=left===1?'1 question left.':left+' questions left.';return}
   const r=S.res[i];r.score=P[i].q.filter((q,n)=>S.ans[i][n]===q[2]).length;S.log.push({id:Date.now(),d:Date.now(),w:P[i].n,s:r.sec,wpm:r.wpm,g:'Read',t:'Lesson: '+(i?'second':'first')+' passage',r:r.score});drawLesson();drawLog();$('lesson').querySelector('[data-a=next]').focus()}
  else if(a==='next'){S.step++;S.part=0;drawLesson(1)}
- else if(a==='back'){const same=S.step===3&&S.part>0;if(same)S.part=0;else{S.step--;S.part=S.step===0&&S.res[0]?.score!=null?2:S.step===3&&S.res[1]?.score!=null?4:0}drawLesson(1)}
+ else if(a==='back'){const same=S.step===3&&S.part>0;if(same)S.part=0;else{S.step--;S.part=S.step===0&&S.res[0]?.score!=null?2:S.step===3&&S.res[1]?.score!=null?3:0}drawLesson(1)}
  else if(a==='again'){Object.assign(S,{step:0,part:0,ans:{},sort:{},res:{},q:'',rec:''});drawLesson(1)}
 });
+
+/* ---------- one day ---------- */
+const DP={
+heat:{t:'Why city streets run hot',s:[
+['Warmer than the fields','On a clear summer evening, a city can stay several degrees warmer than the countryside around it. Scientists call this an urban heat island. The difference is often largest after sunset, when fields cool quickly and streets do not.'],
+['Where the heat hides','Dark roofs and asphalt absorb sunlight all day and release it slowly at night. Tall buildings trap some of that heat between their walls and block the breeze. Cars, factories and air conditioners add more. An air conditioner cools a room by pushing its heat outside, so the street pays for the comfort indoors.'],
+['What trees do','Trees help in two ways. Their shade keeps sunlight off the pavement, so less heat is stored. Their leaves also release water vapor, and that evaporation cools the air, much as sweat cools skin. A row of young trees does little at first. The benefit grows with the canopy, which is why cities that want shade in twenty years have to plant now.'],
+['Choosing where to plant','The hottest blocks are often those with the fewest trees and the most pavement. Planting there helps most, but it is also hardest, because roots need soil and water that paved streets lack. Light-colored roofs can help where trees will not fit. No single fix cools a city. The gains come from many small patches of shade in the right places.']],
+k:['Cities stay warmer than the land around them, especially after sunset.','Dark surfaces store heat, buildings trap it and machines add to it.','Trees cool by shading and by releasing water vapor.','Shade helps most on the hottest, most paved blocks.'],
+q:[['What is the main point?',['Air conditioners should be banned','Cities trap heat, and well-placed shade helps','Trees grow poorly in cities','The countryside is too cold at night'],1],['When is the difference often largest?',['At noon','Just before dawn in winter','After sunset','During rain'],2],['How do leaves cool the air?',['By releasing water vapor','By reflecting car heat','By blocking wind','By storing sunlight'],0],['Why plant trees years ahead?',['Seeds are expensive','The cooling grows as the canopy grows','Streets will be removed','Old trees stop giving shade'],1],['What would the writer choose for a paved block with no room for roots?',['Nothing','More asphalt','Taller buildings','Light-colored roofs'],3]]},
+gps:{t:'How your phone knows where it is',hard:1,s:[
+['Measuring distance with time','Each navigation satellite broadcasts two things over and over: where it is and exactly what time it sent the message. The signal travels at the speed of light, so its delay reveals distance. A signal from a satellite about 20,000 kilometers up takes roughly seven hundredths of a second to arrive. The phone never transmits to the satellite. It only listens.'],
+['Why one satellite is not enough','Knowing your distance from one satellite places you somewhere on a huge imaginary sphere around it. A second sphere crosses the first in a circle, and a third narrows that circle to two points, only one of which is near the ground. In principle, three distances fix your position.'],
+['The clock problem','In practice there is a catch. Satellites carry atomic clocks, but a phone has a cheap one, and light covers about 300 meters in a millionth of a second. A tiny clock error would put you streets away. The solution is a fourth satellite. The phone’s clock offset is the same for every signal, so it can be treated as one more unknown, and four measurements are enough to solve for four unknowns: three for position and one for time.'],
+['Einstein in your pocket','Even the satellite clocks need correcting. Gravity is weaker in orbit, which makes them run faster than clocks on the ground, while their speed makes them run slightly slower. The net effect is a gain of about 38 millionths of a second a day. Left alone, that would build up into position errors of roughly 10 kilometers a day. Engineers build the correction into the system.']],
+k:['Signal delay gives the distance to each satellite.','Three distances narrow your position to one sensible point.','A fourth satellite fixes the error in the phone’s cheap clock.','Satellite clocks run about 38 millionths of a second a day fast, and the system corrects for it.'],
+q:[['How does the phone find its distance from a satellite?',['It sends a signal and waits','It measures how long the signal took to arrive','It measures signal strength','It asks a cell tower'],1],['Why is a fourth satellite needed?',['One is usually broken','To find the phone’s speed','To correct the phone’s clock','To reach indoors'],2],['What do two crossing spheres make?',['A circle','A point','A square','A straight line'],0],['Overall, satellite clocks run…',['slower than ground clocks','at a random rate','exactly the same','faster than ground clocks'],3],['If phones had perfect clocks, how many satellites would be enough in principle?',['One','Two','Three','Five'],2]]},
+code:{t:'The lines that sped up shopping',s:[
+['A drawing in the sand','In the late 1940s, a young engineer named Joseph Woodland was looking for a way to read product information automatically at a store checkout. Sitting on a beach in Florida, he thought of Morse code and pulled his fingers through the sand, stretching dots and dashes into thick and thin lines. He and his partner, Bernard Silver, received a patent in 1952.'],
+['An idea too early','The lines were clever, but stores could not use them. Reading them took a very bright lamp and equipment that was too big and costly for a shop. For about twenty years the idea waited for cheaper lasers and smaller computers.'],
+['Getting everyone to agree','Machines were only half of the problem. A code was useful only if food makers printed it and stores could read it, and neither side wanted to pay first. In the early 1970s, American grocery companies formed a committee and settled on one standard design from IBM. In June 1974, a cashier in Troy, Ohio, scanned a pack of chewing gum, the first item sold with the new code.'],
+['More than faster lines','Shoppers noticed shorter lines, but the larger change was hidden. Stores could now see what sold, hour by hour, and order more before the shelves were empty. The lines on the package did not hold a price or a description. They held only a number. Its value came from everything a store’s computer could look up with it.']],
+k:['Woodland got the idea from Morse code.','It waited about twenty years for lasers and computers.','It worked once makers and stores agreed on one standard.','The bigger gain was knowing what sold.'],
+q:[['What is the main point?',['Barcodes were invented by a cashier','A simple code changed stores once technology and agreement caught up','Lasers were made for groceries','Shoppers disliked waiting'],1],['What gave Woodland the idea?',['Morse code','A chess board','Train tracks','A laser'],0],['Why did the idea wait for about twenty years?',['The patent was lost','Stores had no products','The code was a secret','Reading the lines took costly, bulky equipment'],3],['Where was the first item sold with the new code scanned?',['Miami, Florida','New York City','Troy, Ohio','Newark, New Jersey'],2],['What do the lines on a package hold?',['The price','A number to look up','The store’s name','A full description'],1]]}};
+Object.values(DP).forEach(p=>p.n=wc(p.s.map(x=>x.join(' ')).join(' ')));
+const tt=[['9:00','Yoga','Studio','$8'],['9:30','Chess club','Library','Free'],['10:15','Pottery','Room 4','$15'],['11:00','Swim lesson','Pool','$10'],['11:45','Story time','Library','Free'],['12:30','Cooking','Kitchen','$18'],['1:15','Guitar','Room 2','$12'],['2:00','Table tennis','Hall','$4'],['2:45','Coding','Room 6','$9'],['3:30','Painting','Room 4','$14'],['4:15','Dance','Hall','$7'],['5:00','Film night','Theater','$5']];
+const sq=[['What time does Coding start?',8,0],['Which room is Guitar in?',6,2],['How much is Cooking?',5,3],['Which activity costs $4?',7,1],['What time does the second Library activity start?',4,0],['Which activity is in the Hall after 4:00?',10,1]];
+const ses=[
+['Learn the method','Three gears and four steps',20],
+['Scan','Choosing a gear and finding facts fast',10],
+['Look and ask','Previewing, questions and recall',20],
+['Read steadily','Pacing, inner voice and looking back',15],
+['Study something hard','Background, vocabulary, recall and notes',25],
+['Remember the morning','Recall after a break',10],
+['Use it on your own reading','Purpose, gears and time limits',20],
+['Final timed read','All four steps, compared with this morning',15],
+['Set up tomorrow','Keeping it going',5]];
+const offs={full:[0,25,40,120,140,300,315,600,615],half:[0,25,40,75,95,150,165,215,230]};
+const gaps={2:['A long break. Do something that isn’t reading.','Take 15 minutes away from the page.'],4:['Lunch, and time away from reading.','Take a 30-minute break.'],6:['Leave it alone until the evening.','Take a 30-minute break.']};
+const D=()=>S.day;
+const at=m=>{const [h,k]=(D().start||'09:00').split(':').map(Number);return new Date(2000,0,1,h,k+m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+let body='',dt0=0,civ=0,cEnd=0,cKey='';
+const kv=(id,label,rows,ph='')=>`<label for="${id}" style="margin-top:16px">${label}</label><textarea id="${id}" data-n="${id}" rows="${rows}" placeholder="${ph}"></textarea>`;
+const timer=(k,m,l)=>`<div class="row"><button data-c="${k}" data-m="${m}">${l}</button><strong id="c-${k}" role="timer" style="font-size:24px;font-variant-numeric:tabular-nums">${m}:00</strong></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+/* a built-in passage worked through look, read, recall, quiz */
+const reader=k=>{const p=DP[k],x=D().p[k]??={ph:p.hard?'prep':'look',a:{}};
+ if(x.ph==='prep')return `<h3>Start with the easy version</h3><p>Your phone hears time signals from satellites. The longer a signal took, the farther away that satellite is. Compare a few distances and only one place on Earth fits.</p><h3>Learn three words in use</h3>${list(['<b>Offset:</b> a fixed difference. “My watch has a two-minute offset, so I always subtract two.”','<b>Orbit:</b> the path of something circling a planet. “The satellite finished one orbit before lunch.”','<b>Net:</b> what is left after adding and taking away. “I earned 10 and spent 4, a net gain of 6.”'])}<p>Now the full passage will be easier to follow.</p><div class="row"><button class="go" data-p="look">Look over the passage</button></div>`;
+ if(x.ph==='look')return `<p><b>Aim:</b> ${p.hard?'learn this well enough to teach it.':'be able to explain the main idea to a friend.'} <b>Look:</b> take a minute with this outline.</p><div class="read" style="border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);padding:16px 0"><strong style="font-size:23px">${p.t}</strong>${p.s.map(([h,t])=>`<h3>${h}</h3><p>${t.match(/^.*?\.(?= )/)[0]}</p>`).join('')}</div>${kv('dq-'+k,'Your questions about the main ideas',3)}<div class="row"><button class="go" data-p="read">Start reading</button></div>`;
+ if(x.ph==='read')return `<p><b>Read:</b> look for your answers. Go back only if the meaning breaks.</p><h3 style="font-size:25px">${p.t}</h3>${passage(p)}<div class="row"><button class="go" data-p="stop">Done reading</button><span id="dfast" class="say" aria-live="polite"></span></div>`;
+ if(x.ph==='recall')return `<p><b>Recall:</b> without looking back, write the main points.</p>${kv('dr-'+k,'What do you remember?',6)}<div class="row"><button class="go" data-p="${p.hard?'check':'quiz'}">${p.hard?'Check my recall':'On to the questions'}</button></div>`;
+ if(x.ph==='check')return `<h3>Did you get these?</h3>${list(p.k)}${p.hard?`<p>Now go back on purpose. Open the passage and reread only the parts you missed.</p><details><summary>Open the passage</summary>${passage(p)}</details>${kv('dnotes','Write two or three lines of notes in your own words',3)}`:''}<div class="row"><button class="go" data-p="quiz">On to the questions</button></div>`;
+ const fin=x.score!=null;
+ return `<h3>Five questions, from memory</h3>`+p.q.map(([q,o,r],n)=>`<fieldset><legend>${q}</legend>${o.map((t,i)=>`<label class="opt ${fin&&i===r?'yes':fin&&x.a[n]===i?'no':''}"><input type="radio" name="d${k}${n}" id="d${k}${n}${i}" data-dq="${n}" value="${i}" ${x.a[n]===i?'checked':''} ${fin?'disabled':''}><span>${t}${fin&&i===r?' (correct)':fin&&x.a[n]===i?' (your answer)':''}</span></label>`).join('')}</fieldset>`).join('')+`<div class="row">${fin?`<p class="say" style="margin:0">${x.score} of 5 correct at ${x.wpm} words a minute.</p><button data-p="again">Do it again</button>`:`<button class="go" data-p="mark">Check answers</button><span id="dneed" class="say" aria-live="polite"></span>`}</div>${fin&&!p.hard?`<h3>Now check your recall</h3>${list(p.k)}<p>Note what you missed. That is what to look for next time.</p>`:''}`};
+const work=[
+()=>S.res[1]?.score!=null?`<p>You've done the lesson: ${S.res[0]?.score??0} of 5 on the first try and ${S.res[1].score} of 5 with the four steps. If that wasn't today, do it again so tonight's comparison is fair.</p><div class="row"><a class="btn" href="#quick">Open the lesson</a></div>`:`<p>Start with the 20-minute lesson. It times your normal reading, then teaches the three gears and the four steps. Come back here when you see your result.</p><div class="row"><a class="btn go" href="#quick">Open the lesson</a></div>`,
+()=>{const x=D().scan||{i:-1};return `<p>This is the lightest gear. Let your eyes jump to the right column, take the answer and move on. Don't read row by row.</p>`+(x.i<0||x.i>=sq.length?`${x.sec?`<p class="say">${sq.length} facts in ${x.sec} seconds, with ${x.miss} wrong ${x.miss===1?'tap':'taps'}.</p><p>Try once more and see if you can stay just as accurate.</p>`:`<p>You'll get ${sq.length} questions. Tap each answer in the timetable.</p>`}<div class="row"><button class="go" id="scanGo">${x.sec?'Scan again':'Start scanning'}</button></div>`:`<p class="ask" id="ask">${sq[x.i][0]}</p><p id="scanSay" class="say" style="min-height:1.6em;margin:4px 0" aria-live="polite">Question ${x.i+1} of ${sq.length}</p>`)+(x.i>=0&&x.i<sq.length?`<table class="grid"><thead><tr><th>Time</th><th>Activity</th><th>Room</th><th>Price</th></tr></thead><tbody>${tt.map((w,a)=>`<tr>${w.map((c,b)=>`<td><button data-cell="${a}-${b}">${c}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`:'')},
+()=>`<p>This time, slow down before you start. A minute of looking gives the reading somewhere to land.</p>${reader('heat')}`,
+()=>{const c=D().back||{m:0,h:0};return `<p>Use something easy that you enjoy. Do three rounds of four minutes and notice how each one feels.</p>
+<h3>Round one: a gentle pacer</h3><p>Slide a finger or a card under each line at a steady speed. Keep it comfortable, not rushed.</p>${timer('r1',4,'Start 4 minutes')}
+<h3>Round two: still lips</h3><p>Close your mouth and relax your jaw. If you were mouthing the words, stop. Let the voice in your head carry on, because it helps you understand.</p>${timer('r2',4,'Start 4 minutes')}
+<h3>Round three: look back on purpose</h3><p>Each time you go back, tap the reason. Going back for meaning is good reading. Going back from habit is the one to let go.</p>${timer('r3',4,'Start 4 minutes')}
+<div class="row"><button data-b="m">I lost the meaning: ${c.m}</button><button data-b="h">Just habit: ${c.h}</button><button data-b="0">Clear</button></div>${kv('dsteady','Which round helped, and which got in the way?',2)}`},
+()=>`<p>Hard text needs several passes. You'll read an easy version, learn a few words, read the real thing, recall it, then go back for what you missed.</p>${reader('gps')}`,
+()=>`<p>Don't look anything up yet. Struggling to remember is the exercise.</p>${kv('dm1','What are the three gears and the four steps?',3)}${kv('dm2','Why do city streets run hot, and what helps?',3)}${kv('dm3','How does a phone work out where it is?',3)}<details id="mcheck"><summary>Check my answers</summary><p><b>Gears:</b> scan, read, study. <b>Steps:</b> aim, look, read, recall.</p><p><b>City heat</b></p>${list(DP.heat.k)}<p><b>Phone location</b></p>${list(DP.gps.k)}<p>Say aloud anything you missed, once, without looking.</p></details>`,
+()=>`<p>Pick three real things you have to read. Decide the gear for each before you open it, then give each one five minutes.</p>${[1,2,3].map(i=>`<div class="task"><div><label for="dt${i}">${['First','Second','Third'][i-1]}: what is it, and why?</label><input id="dt${i}" data-n="dt${i}" type="text"></div><div><label for="dg${i}">Gear</label><select id="dg${i}" data-n="dg${i}"><option>Scan</option><option>Read</option><option>Study</option></select></div></div>${timer('t'+i,5,'Start 5 minutes')}`).join('')}<p>After each one, look away and say what you got from it. If you got nothing, your aim was probably too vague.</p>`,
+()=>{const x=D().p.code,a=S.res[0];return `<p>Same kind of passage as this morning, with all four steps. Read to understand, not to win.</p>${reader('code')}${x?.score!=null&&a?.score!=null?`<div class="nums"><div>First try<strong>${a.score} of 5</strong>${a.wpm} words a minute</div><div>Tonight<strong>${x.score} of 5</strong>${x.wpm} words a minute</div></div><p>Look at the score before the speed. Each result rests on one passage and five questions, so treat it as a hint. The topic alone can shift it.</p>`:''}`},
+()=>`<p>What you practice this week decides what you keep.</p>${kv('dk','Which one technique helped you most today?',2)}${kv('dn','What will you read tomorrow, when, and in which gear?',2)}<p>Before you open anything tomorrow, say today's four steps and one passage from memory. To keep building, start the 4-week plan.</p><div class="row"><a class="btn" href="#plan">See the 4-week plan</a></div>`];
+const drawDay=focus=>{
+ const d=D(),h=d.span==='half',o=offs[d.span];
+ $('dstart').value=d.start;$('dspan').value=d.span;
+ const n=ses.filter((_,i)=>d.done[i]).length,[hh,mm]=(d.start||'09:00').split(':').map(Number);
+ $('daySay').textContent=n===9?'All nine sessions done. Good work today.':(n?`${n} of 9 done. `:'')+`You'll finish around ${at(o[8]+5)}.`+(hh*60+mm+o[8]>1380?' That runs very late, so try half a day or start earlier.':'');
+ if(!cEnd||focus)stopC();
+ $('day').innerHTML=ses.map(([t,x,m],i)=>`<div class="ses ${d.done[i]?'fin':''}" id="ses${i}"><button data-o="${i}" aria-expanded="${d.open===i}"><time>${at(o[i])}</time><b>${t}</b><i>${d.done[i]?'Done':m+' min'}</i><em>${x}</em></button>${d.open===i?`<div class="work">${body=work[i]()}<div class="row" style="margin-top:28px;border-top:1px solid var(--line);padding-top:18px"><button class="${d.done[i]||/class="(btn )?go"/.test(body)?'':'go'}" data-f="${i}">${d.done[i]?'Mark as not done':i<8?'Finish and go to the next':'Finish the day'}</button></div></div>`:''}</div>${gaps[i]?`<div class="gap">${gaps[i][h?1:0]} Back at ${at(o[i+1])}.</div>`:''}`).join('');
+ document.querySelectorAll('#day [data-n]').forEach(e=>{if(d.n[e.dataset.n]!=null)e.value=d.n[e.dataset.n]});
+ if(focus!=null&&focus!==true){const e=$('ses'+focus);e.scrollIntoView();e.firstChild.focus({preventScroll:true})}
+ save()};
+const stopC=()=>{clearInterval(civ);cEnd=0;cKey=''};
+$('day').addEventListener('input',e=>{const k=e.target.dataset.n;if(k){D().n[k]=e.target.value;save()}});
+$('day').addEventListener('change',e=>{const k=e.target.dataset.dq;if(k!=null){D().p[pk()].a[k]=+e.target.value;save()}});
+const pk=()=>({2:'heat',4:'gps',7:'code'})[D().open];
+let sc0=0;
+$('day').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=D(),v=b.dataset;
+ if(v.o!=null){const i=+v.o;stopC();const same=d.open===i;d.open=same?-1:i;drawDay(i);return}
+ if(v.f!=null){const i=+v.f;if(d.done[i]){delete d.done[i];drawDay(i)}else{d.done[i]=1;d.open=i<8?i+1:-1;drawDay(i<8?i+1:i)}return}
+ if(b.id==='scanGo'){d.scan={i:0,miss:0};sc0=Date.now();drawDay(1);return}
+ if(v.cell){const x=d.scan,[a,c]=v.cell.split('-').map(Number),q=sq[x.i];
+  if(q[1]===a&&q[2]===c){x.i++;if(x.i===sq.length){if(sc0)x.sec=Math.max(1,Math.round((Date.now()-sc0)/1000));drawDay(1)}else{$('ask').textContent=sq[x.i][0];$('scanSay').textContent=`Yes. Question ${x.i+1} of ${sq.length}`;document.querySelectorAll('.hit').forEach(y=>y.classList.remove('hit'));b.classList.add('hit');save()}}
+  else{x.miss++;$('scanSay').textContent='Not that one. Look again.';save()}return}
+ if(v.b){const c=d.back??={m:0,h:0};if(v.b==='0')c.m=c.h=0;else c[v.b]++;const q=$('day').querySelectorAll('[data-b]');q[0].textContent='I lost the meaning: '+c.m;q[1].textContent='Just habit: '+c.h;save();return}
+ if(v.c){const on=cKey===v.c;const old=cKey&&$('day').querySelector(`[data-c=${cKey}]`);if(old){old.textContent=`Start ${old.dataset.m} minutes`;$('c-'+cKey).textContent=old.dataset.m+':00'}stopC();if(on)return;
+  cKey=v.c;cEnd=Date.now()+v.m*60000;b.textContent='Stop';const go=()=>{const l=Math.ceil((cEnd-Date.now())/1000),o=$('c-'+v.c);if(!o){stopC();return}if(l<=0){o.textContent='Time. Look away and recall it.';b.textContent=`Start ${v.m} minutes`;stopC()}else o.textContent=mmss(l)};go();civ=setInterval(go,250);return}
+ if(v.p){const k=pk(),x=d.p[k],p=DP[k];
+  if(v.p==='read'){x.ph='read';dt0=Date.now()}
+  else if(v.p==='stop'){const s=(Date.now()-dt0)/1000;if(s<p.n/1000*60){$('dfast').textContent='That was too quick to be a full read. The clock is still running, so read on.';return}x.sec=Math.round(s);x.wpm=Math.round(p.n/s*60);x.ph='recall'}
+  else if(v.p==='mark'){const left=5-Object.keys(x.a).length;if(left){$('dneed').textContent=left===1?'1 question left.':left+' questions left.';return}x.score=p.q.filter((q,n)=>x.a[n]===q[2]).length;S.log.push({id:Date.now(),d:Date.now(),w:p.n,s:x.sec,wpm:x.wpm,g:p.hard?'Study':'Read',t:'One day: '+p.t,r:x.score});drawLog()}
+  else if(v.p==='again')d.p[k]={ph:p.hard?'prep':'look',a:{}};
+  else x.ph=v.p;
+  const y=scrollY;drawDay(true);if(v.p==='mark')scrollTo(0,y);else $('ses'+d.open).querySelector('.work').scrollIntoView()}
+});
+$('dstart').onchange=e=>{D().start=e.target.value||'09:00';drawDay()};
+$('dspan').onchange=e=>{D().span=e.target.value;drawDay()};
+$('copyDay').onclick=e=>copy(e.target,'One-day reading guide\n'+ses.map(([t,x,m],i)=>`${at(offs[D().span][i])}  ${t} (${m} min): ${x}`).join('\n'));
 
 /* ---------- plan ---------- */
 const weeks=[
@@ -383,15 +518,15 @@ Speed only counts if you still understand it.`;
 $('hand').textContent=hand;$('copyHand').onclick=e=>copy(e.target,hand);
 
 /* ---------- views and boot ---------- */
-const ids=['home','quick','plan','evidence','teach'];
-const route=()=>{const h=ids.includes(location.hash.slice(1))?location.hash.slice(1):'home';ids.forEach(i=>$('v-'+i).hidden=i!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const n=document.querySelector('nav div'),c=n.querySelector('[aria-current]');n.scrollLeft=c.offsetLeft-n.offsetLeft-60;scrollTo(0,0)};
+const ids=['home','quick','day','plan','evidence','teach'];
+const route=()=>{const h=ids.includes(location.hash.slice(1))?location.hash.slice(1):'home';ids.forEach(i=>$('v-'+i).hidden=i!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='day')drawDay();const n=document.querySelector('nav div'),c=n.querySelector('[aria-current]');n.scrollLeft=c.offsetLeft-n.offsetLeft-60;scrollTo(0,0)};
 addEventListener('hashchange',route);
 const start=d=>{
  let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
  Object.assign(S,o,d&&d.log?d:{});
- if(S.part===1)S.part=0; /* a reload can't keep a running clock */
+ if(S.part===1)S.part=0;Object.values(S.day.p).forEach(x=>{if(x.ph==='read')x.ph='look'}); /* a reload can't keep a running clock */
  F.forEach(i=>{if(S.f[i]!=null&&S.f[i]!=='')$(i).value=S.f[i]});
- drawDemo();drawLesson();drawWeeks();drawLog();show();route()};
+ drawDemo();drawLesson();drawDay();drawWeeks();drawLog();show();route()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(start):start(hot?.data);
 }
