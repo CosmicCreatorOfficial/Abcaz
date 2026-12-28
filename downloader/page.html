@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick MP4</title>
+<style>
+:root { color-scheme: light dark; --bg:#f3f5f4; --card:#fff; --ink:#15201c; --soft:#5a6963; --line:#d3dbd7; --go:#0b6b4f; --go-ink:#fff; --bad:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg:#111715; --card:#1a2320; --ink:#e8efec; --soft:#9aaba4; --line:#33413b; --go:#5fd0a5; --go-ink:#07241a; --bad:#ff9a92; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:680px; margin:0 auto; padding:clamp(32px,10vh,96px) 20px 48px; }
+h1 { font-size:32px; line-height:1.2; margin:0 0 4px; letter-spacing:-.02em; }
+p { margin:0; } .lead { color:var(--soft); margin-bottom:24px; }
+.row { display:flex; gap:8px; }
+input { flex:1; min-width:0; }
+input,select,button { font:inherit; height:48px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:0 14px; }
+button { cursor:pointer; } button.go { background:var(--go); color:var(--go-ink); border-color:var(--go); font-weight:600; padding:0 22px; }
+:focus-visible { outline:3px solid var(--go); outline-offset:2px; }
+.options { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:12px; }
+.options select,.options button { height:40px; font-size:15px; } .options button { margin-left:auto; }
+#msg { color:var(--bad); min-height:24px; margin:12px 0; }
+ul { list-style:none; margin:0; padding:0; }
+li { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:10px; }
+.top { display:flex; gap:12px; align-items:start; } .title { flex:1; min-width:0; font-weight:600; overflow-wrap:anywhere; }
+.top button { height:32px; font-size:14px; padding:0 10px; }
+.info { font-size:14px; color:var(--soft); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; } .error .info { color:var(--bad); }
+progress { width:100%; height:8px; margin-top:8px; accent-color:var(--go); display:block; }
+@media (max-width:480px) { .row { flex-direction:column; } .row input { flex:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Quick MP4</h1>
+  <p class="lead">Paste a YouTube link and the download starts right away.</p>
+  <form id="form">
+    <div class="row">
+      <input id="url" aria-label="YouTube link" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" autofocus>
+      <button class="go">Download</button>
+    </div>
+    <div class="options">
+      <label for="quality">Quality</label>
+      <select id="quality">
+        <option value="1080">Up to 1080p MP4</option>
+        <option value="720">Up to 720p MP4 (faster)</option>
+        <option value="max">Highest available, up to 4K+</option>
+        <option value="audio">Audio only</option>
+      </select>
+      <button type="button" id="folder">Open Downloads folder</button>
+    </div>
+  </form>
+  <p id="msg" role="alert"></p>
+  <ul id="list"></ul>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const LINK = /^(https?:\/\/)?([\w-]+\.)*(youtube\.com|youtube-nocookie\.com|youtu\.be)\/\S+$/i;
+const ACTIVE = ['queued', 'starting', 'downloading', 'finishing'];
+const mb = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : (n / 1e6).toFixed(1) + ' MB';
+const rows = new Map();
+let timer;
+
+try { $('quality').value = localStorage.quality || '1080'; } catch {}
+if (!$('quality').value) $('quality').value = '1080';
+$('quality').onchange = () => { try { localStorage.quality = $('quality').value; } catch {} };
+
+async function post(path, body) {
+  let res;
+  try {
+    res = await fetch(path, { method: 'POST', headers: { 'X-Quick-MP4': '1' }, body: JSON.stringify(body) });
+  } catch { throw new Error('The app is closed. Start it again, then retry.'); }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+async function send(url) {
+  $('msg').textContent = '';
+  if (!url.trim()) { $('msg').textContent = 'Paste a YouTube link first.'; return; }
+  try {
+    await post('/api/download', { url, quality: $('quality').value });
+    $('url').value = '';
+    refresh();
+  } catch (e) { $('msg').textContent = e.message; }
+}
+
+$('form').onsubmit = e => { e.preventDefault(); send($('url').value); };
+$('url').onpaste = e => {
+  const text = e.clipboardData.getData('text').trim();
+  if (LINK.test(text)) { e.preventDefault(); $('url').value = text; send(text); }
+};
+$('folder').onclick = () => post('/api/open-folder', {}).catch(e => $('msg').textContent = e.message);
+
+function describe(j) {
+  switch (j.status) {
+    case 'queued': return 'Waiting for a free slot';
+    case 'starting': return 'Finding the video…';
+    case 'downloading': return j.percent + '%' + (j.speed ? ' at ' + mb(j.speed) + '/s' : '');
+    case 'finishing': return 'Finishing the file…';
+    case 'done': return 'Saved to Downloads: ' + j.file + ' (' + mb(j.size) + ')';
+    case 'cancelled': return 'Cancelled';
+    default: return j.error;
+  }
+}
+
+function makeRow(j) {
+  const li = document.createElement('li');
+  li.innerHTML = '<div class="top"><div class="title"></div><button type="button">Cancel</button></div><div class="info"></div><progress max="100" aria-label="Download progress"></progress>';
+  li.querySelector('button').onclick = e => { e.target.disabled = true; post('/api/cancel', { id: j.id }).catch(() => {}); };
+  rows.set(j.id, li);
+  $('list').prepend(li);
+  return li;
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  try {
+    const { jobs } = await (await fetch('/api/jobs')).json();
+    for (const j of jobs.reverse()) {
+      const li = rows.get(j.id) || makeRow(j), active = ACTIVE.includes(j.status);
+      li.className = j.status;
+      li.querySelector('.title').textContent = j.title || 'youtube.com/watch?v=' + j.video;
+      li.querySelector('.info').textContent = describe(j);
+      li.querySelector('button').hidden = !active;
+      const bar = li.querySelector('progress');
+      bar.hidden = !active;
+      bar.style.display = active ? '' : 'none';
+      if (j.status === 'downloading') bar.value = j.percent; else bar.removeAttribute('value');
+    }
+    if (jobs.some(j => ACTIVE.includes(j.status))) timer = setTimeout(refresh, 400);
+  } catch { $('msg').textContent = 'The app is closed. Start it again, then reload this page.'; }
+}
+refresh();
+</script>
+</body>
+</html>
