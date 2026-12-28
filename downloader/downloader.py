@@ -283,9 +283,34 @@ def already_running():
         return False
 
 
+def open_page():
+    """Open the page in Chrome, or in the default browser if Chrome is missing."""
+    if sys.platform == "darwin":
+        commands = [["open", "-a", "Google Chrome", HOME]]
+    elif os.name == "nt":
+        roots = [os.environ.get(k) for k in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")]
+        found = [Path(r) / "Google/Chrome/Application/chrome.exe" for r in roots if r]
+        commands = [[str(c), HOME] for c in found if c.exists()]
+    else:
+        commands = []
+    for command in commands:
+        try:
+            if os.name == "nt":
+                subprocess.Popen(command)
+                return
+            if subprocess.run(command, capture_output=True).returncode == 0:
+                return
+        except OSError:
+            pass
+    print(f"Chrome was not found. If no page opens, visit {HOME} in any browser.", flush=True)
+    webbrowser.open(HOME)
+
+
 def main():
+    if not PAGE.exists():
+        sys.exit(f"page.html is missing. Put it in the same folder as downloader.py: {PAGE.parent}")
     if already_running():
-        webbrowser.open(HOME)
+        open_page()
         return
     if not os.environ.get("QUICK_MP4_READY"):
         ensure_packages()
@@ -294,7 +319,7 @@ def main():
     except OSError:
         sys.exit(f"Port {PORT} is being used by another program.")
     print(f"Ready: {HOME}\nKeep this window open while you download. Close it to quit.", flush=True)
-    webbrowser.open(HOME)
+    open_page()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
