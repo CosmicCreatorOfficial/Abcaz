@@ -69,7 +69,7 @@ const inspect = phone => {
     if (phone && field && !/^(checkbox|radio|range|color|file|submit|button)$/.test(el.type) && parseFloat(getComputedStyle(el).fontSize) < 16) add('warn', 'field-zoom', 'Field text is under 16px, so iPhones zoom in when it is tapped', el);
   }
   /* controls that something else covers, even after scrolling to them */
-  const y0 = scrollY; for (const el of act.slice(0, 150)) { if (el.disabled) continue; el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const r = box(el), x = r.x + r.width / 2, y = r.y + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue; const h = document.elementFromPoint(x, y); if (h && !el.contains(h) && !h.contains(el) && !(el.closest('label') || el).contains(h) && ![...(el.labels || [])].some(l => l.contains(h))) add('error', 'covered', `Covered by ${sel(h)}, so it can’t be tapped`, el); } scrollTo({ top: y0, behavior: 'instant' });
+  const y0 = scrollY, kept = [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth).map(e => [e, e.scrollTop, e.scrollLeft]); for (const el of act.slice(0, 150)) { if (el.disabled) continue; el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const r = box(el), x = r.x + r.width / 2, y = r.y + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue; const h = document.elementFromPoint(x, y); if (h && !el.contains(h) && !h.contains(el) && !(el.closest('label') || el).contains(h) && ![...(el.labels || [])].some(l => l.contains(h))) add('error', 'covered', `Covered by ${sel(h)}, so it can’t be tapped`, el); } kept.forEach(([e, a, b]) => { if (e !== document.scrollingElement) { e.scrollTop = a; e.scrollLeft = b; } }); scrollTo({ top: y0, behavior: 'instant' });
 
   /* text: size, cut-off, and the boxes used to measure contrast */
   const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); cv.canvas.width = cv.canvas.height = 1;
@@ -81,7 +81,8 @@ const inspect = phone => {
     if (r.top < innerHeight && r.bottom > 0) words += t.split(/\s+/).length;
     if (fs < 12.5 && !small.has(el)) { small.add(el); add(fs < 11 ? 'error' : 'warn', 'small-text', `Text is ${Math.round(fs * 10) / 10}px`, el); }
     const x = r.x + r.width / 2, y = r.y + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
-    const hit = document.elementFromPoint(x, y); if (hit && !el.contains(hit) && !hit.contains(el)) continue;
+    if ([[x, r.top + 2], [x, y], [x, r.bottom - 2], [r.left + 2, y], [r.right - 2, y]].some(([a, b]) => { const hit = document.elementFromPoint(a, b); return !hit || (!el.contains(hit) && !hit.contains(el)); })) continue;
+    let cut = false; for (let e = el; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).overflow !== 'visible') { const b = e.getBoundingClientRect(); cut ||= r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1; } if (cut) continue; /* scrolled out of its box */
     let op = 1, dis = false; for (let e = el; e; e = e.parentElement) { op *= +getComputedStyle(e).opacity; dis ||= e.disabled || e.getAttribute('aria-disabled') === 'true'; }
     if (!dis) { const c = rgba(el.closest('svg') ? cs.fill : cs.color); texts.push({ r: [r.x, r.y, r.width, r.height], c: [c[0], c[1], c[2], c[3] * op], big: fs >= 24 || (fs >= 18.66 && +cs.fontWeight >= 700), where: sel(el) }); }
   }
@@ -104,9 +105,9 @@ const contrast = async ({ png, texts, scale }) => {
   const browser = await chromium.launch(), found = new Map(), shots = {}, stats = {}, skipped = [];
   const note = (i, view, st) => { const k = [i.level, i.rule, i.msg.replace(/\d+(\.\d+)?/g, '#'), i.where, st].join('|'); found.has(k) ? found.get(k).views.push(view) : found.set(k, { ...i, state: st, views: [view] }); };
   await Promise.all(VIEWS.map(async ([view, w, h, scheme, touch]) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', ignoreHTTPSErrors: !remote });
-    const calc = await ctx.newPage();
-    for (const st of states) {
+    const calcCtx = await browser.newContext(), calc = await calcCtx.newPage();
+    for (const st of states) { /* each view starts as a new visitor, with nothing remembered */
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', ignoreHTTPSErrors: !remote });
       const page = await ctx.newPage(); page.setDefaultTimeout(5000);
       page.on('pageerror', e => note({ level: 'error', rule: 'script-error', msg: e.message.slice(0, 200), where: '' }, view, st.name));
       if (opt.date) await page.clock.setFixedTime(new Date(opt.date));
@@ -125,9 +126,9 @@ const contrast = async ({ png, texts, scale }) => {
           for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); const e = await look(); if (!e) break; if (!e.ring) dim.push(e.id); } if (dim.length) note({ level: 'warn', rule: 'focus', msg: 'No visible outline when reached with the keyboard', where: dim.slice(0, 3).join(', ') }, view, st.name);
         }
       } catch (e) { skipped.push(`${st.name} on ${view}: ${e.message.split('\n')[0]}`); }
-      await page.close();
+      await ctx.close();
     }
-    await ctx.close();
+    await calcCtx.close();
   }));
   /* one picture per state, so a reviewer can compare every size at once */
   const sheets = []; const p = await (await browser.newContext({ viewport: { width: 1800, height: 900 } })).newPage();
