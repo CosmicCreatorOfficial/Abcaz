@@ -141,12 +141,12 @@ function hat(o, s) { // cowboy hat, woven straw with a beaded band. Origin: top 
 function top(o, s) {
   const g = new THREE.Group(), r = rng(o.seed ?? 5), M = mat(o.color, { roughness: .9 }), M2 = mat('#' + new THREE.Color(o.color).multiplyScalar(.72).getHexString(), { roughness: .9 });
   const lump = (x, y, z, a, b, c, m = M, rz = 0) => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), m); q.scale.set(a, b, c); q.position.set(x, y, z); q.rotation.z = rz; g.add(q); };
-  const cap = (m, h = .3, low = -.24) => g.add(loft([[low, s * 1.06, s * 1.06, 0, -.02], [.02, s * 1.09, s * 1.09, 0, -.02], [h * .7, s * .95, s * .95, 0, -.03], [h, s * .6, s * .6, 0, -.03]], m, 5));
+  const cap = (m, h = .3, low = -.24) => g.add(loft([[low, s * 1.1, s * 1.1, 0, -.01], [.03, s * 1.11, s * 1.11, 0, -.01], [h * .7, s * .97, s * .97, 0, -.03], [h, s * .6, s * .6, 0, -.03]], m, 9));
   if (o.style !== 'curly') cap(M, o.style === 'beanie' ? .55 : .3, o.style === 'beanie' ? -.36 : -.16);
-  if (o.style === 'messy') { for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = .3 + r() * .38, k = new THREE.Mesh(new THREE.ConeGeometry(.16, .62, 6), i % 3 ? M : M2); k.position.set(Math.sin(a) * d * s, .08 + r() * .2 - d * .2, Math.cos(a) * d * s - .06); k.rotation.set(Math.cos(a) * (1.2 + r() * .8), 0, -Math.sin(a) * (1.2 + r() * .8)); g.add(k); } lump(0, -.4, -s * .5, s * .52, .5, .16, M2); }
+  if (o.style === 'messy') { for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = .3 + r() * .38, k = new THREE.Mesh(new THREE.ConeGeometry(.16, .62, 6), i % 3 ? M : M2); k.position.set(Math.sin(a) * d * s, .08 + r() * .2 - d * .2, Math.cos(a) * d * s - .06); k.rotation.set(Math.cos(a) * (1.2 + r() * .8), 0, -Math.sin(a) * (1.2 + r() * .8)); g.add(k); } g.add(loft([[-.92, s * .8, .16, 0, -s * .5], [-.7, s * 1.02, .24, 0, -s * .5], [0, s * 1.06, .26, 0, -s * .5]], M, 6)); for (let i = 0; i < 9; i++) { const k = new THREE.Mesh(new THREE.ConeGeometry(.15, .5, 6), i % 2 ? M : M2); k.position.set((i / 8 - .5) * s * .92, -.72 - (i % 3) * .1, -s * .56); k.rotation.x = Math.PI + .3; g.add(k); } }
   if (o.style === 'curly') for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * .62, low = d > .5 && Math.cos(a) < .35; lump(Math.sin(a) * d * s, .22 - d * .35 - (low ? r() * .75 : 0), Math.cos(a) * d * s, .17 + r() * .07, .17, .17, i % 3 ? M : M2); }
   if (o.style === 'long') { lump(0, -.75, -s * .48, s * .58, 1.15, .24); for (const k of [-1, 1]) lump(k * s * .55, -.6, -.08, .15, .95, .34, M2); lump(0, -.03, s * .47, s * .5, .17, .12, M2); }
-  if (o.style === 'beanie') { g.add(loft([[-.4, s * 1.1, s * 1.1], [-.1, s * 1.12, s * 1.12]], M2, 14)); lump(0, .66, 0, .22, .22, .22, mat('#fff')); }
+  if (o.style === 'beanie') { g.add(loft([[-.42, s * 1.15, s * 1.15], [-.1, s * 1.17, s * 1.17]], M2, 12)); lump(0, .66, 0, .22, .22, .22, mat('#fff')); }
   if (o.style === 'bun') { lump(0, -.45, -s * .46, s * .56, .6, .2, M2); lump(0, .72, -.12, .56, .5, .56); lump(0, .72, -.12, .6, .16, .6, M2); for (const k of [-1, 1]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, 2.3, 8), mat('#c98a3a')); n.position.set(0, .78, -.12); n.rotation.z = k * 1.05; g.add(n); const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 10), mat('#e5484d')); b.position.set(-k * Math.sin(1.05) * 1.15, .78 + Math.cos(1.05) * 1.15, -.12); g.add(b); } }
   if (o.glasses) for (const k of [-1, 1]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.2, .035, 10, 28), mat(o.glasses, { roughness: .3 })); t.position.set(k * .235, -s * .42, s * .53); g.add(t); const w = new THREE.Mesh(new THREE.ConeGeometry(.08, .3, 4), mat(o.glasses)); w.position.set(k * .47, -s * .3, s * .53); w.rotation.z = -k * .9; g.add(w); }
   return g;
@@ -185,6 +185,7 @@ export function makeActor(o) {
   head.position.y = hh / 2; j.neck.add(head); box.head = [j.neck, [0, H / 2, 0], [H, H, H]];
   if (o.hair) { const h = top(o.hair, H); h.position.y += H; j.neck.add(h); }
   if (o.skirt) { const s = loft([[-S.leg + .12, S.torsoW * 1.7, S.torsoW * 1.6], [-S.leg * .5, S.torsoW * 1.25, S.torsoD * 1.5], [.12, S.torsoW * 1.02, S.torsoD * 1.06]], mat(o.skirt), 2.8); hips.add(s); }
+  if (o.pocket) { const p = loft([[.1, 1.25, .3, 0, .7], [.2, 1.36, .4, 0, .7], [.78, 1.3, .44, 0, .7], [.8, 1.1, .3, 0, .7]], mat(o.pocket), 6); j.torso.add(p); }
   if (o.hat) { const h = hat(o.hat, H); h.position.y += H; j.neck.add(h); }
   const a = S.arm, L = S.armLen;
   for (const [s, k] of [['L', 1], ['R', -1]]) {
@@ -217,7 +218,8 @@ export function makeActor(o) {
   const e = new THREE.Euler(), quat = v => new THREE.Quaternion().setFromEuler(e.set(...v.map(x => x * D), 'YXZ'));
   return {
     root, joints: j, box,
-    ground() { // soft contact shadow under whatever part of the body is low
+    ground() { if (o.skirt) for (const s of 'LR') { j['hip' + s].quaternion.slerp(new THREE.Quaternion(), .88); j['knee' + s].quaternion.slerp(new THREE.Quaternion(), .88); } // legs stay inside the skirt
+      // soft contact shadow under whatever part of the body is low
       root.updateMatrixWorld(true); const lo = [9, 9], hi = [-9, -9], v = new THREE.Vector3();
       for (const p of ['footL', 'footR', 'shinL', 'shinR', 'handL', 'handR']) { box[p][0].getWorldPosition(v); root.worldToLocal(v); if (v.y < 1) { lo[0] = Math.min(lo[0], v.x); hi[0] = Math.max(hi[0], v.x); lo[1] = Math.min(lo[1], v.z); hi[1] = Math.max(hi[1], v.z); } }
       blob.visible = hi[0] >= lo[0]; blob.position.x = (lo[0] + hi[0]) / 2; blob.position.z = (lo[1] + hi[1]) / 2; blob.scale.set(hi[0] - lo[0] + 1.7, hi[1] - lo[1] + 1.9, 1);

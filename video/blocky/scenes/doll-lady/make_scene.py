@@ -18,7 +18,7 @@ T=[l['t'] for l in L];E=[l['end'] for l in L];dur=round(E[-1]+1.0,2)
 def wt(line,word): return next(w['t'] for w in words if w['t']>=T[line]-.01 and w['word'].lower()==word)
 skinA,skinB,skinC='#f2c79b','#8d5a3a','#e0a878'
 actors=dict(
- max=dict(skin=skinA,face='flat',shirt='#ffc93c',stripes='#1f7a8c',pants='#2b3252',shoes='#d6453d',hair=dict(style='messy',color='#3a2318')),
+ max=dict(skin=skinA,face='flat',shirt='#ffc93c',stripes='#1f7a8c',pants='#2b3252',shoes='#d6453d',hair=dict(style='messy',color='#3a2318'),pocket='#17606f'),
  gus=dict(skin=skinC,face='bored',shirt='#6a4bb0',pants='#3d4657',shoes='#2b2b2f',hair=dict(style='beanie',color='#3fa35b')),
  pip=dict(skin=skinB,face='bored',shirt='#e8604c',pants='#33405e',shoes='#eee',hair=dict(style='curly',color='#21150f')),
  liv=dict(skin=skinA,face='bored',shirt='#5bbf8a',pants='#5a4a7a',shoes='#fff',hair=dict(style='long',color='#e9b949')),
@@ -31,10 +31,10 @@ actors=dict(
 S=[]
 def shot(t,set_,cam,cast,**k): S.append(dict(t=round(t,3),set=set_,cam=cam,cast=cast,**k))
 def cam(at,look,fov=42,to=None,**k): return dict(at=at,look=look,fov=fov,**({'to':to} if to else {}),**k)
-hang=dict(at=[.1,-1.2,.1],rot=[180,0,0])   # doll held upside down by the legs
+hang=dict(at=[.32,-.5,0],rot=[180,0,0])   # doll held upside down by the legs
 desk=lambda x,z:dict(at=[x,0,z-2.1],pose='sit')
 # 0 the shop, the doll
-shot(0,'street',cam([2.4,3.8,13],[.1,5.6,-5],50,to=dict(at=[1.2,4.2,8.6],look=[.1,5.3,-5.5])),dict(max=dict(at=[-1.3,0,-2],turn=200,face='happy',do=['breathe']),lady=dict(at=[1.2,.2,-6.9],turn=-12,pose='loom',face='evil',do=['breathe'])))
+shot(0,'street',cam([2.4,3.8,13],[.1,5.6,-5],50,to=dict(at=[1.2,4.2,8.6],look=[.1,5.3,-5.5])),dict(max=dict(at=[-1.3,0,-2],turn=200,face='happy',do=['breathe']),lady=dict(at=[1.7,0,-5.75],turn=-6,pose='show',face='evil',do=['breathe']),dmax=dict(**{'in':'lady'},**hang)))
 shot(wt(0,'doll')if wt(0,'doll')>1.2 else 2.1,'tabletop',cam([1.1,2.0,6.4],[0,1.35,0],34,to=dict(at=[.3,1.8,4.3],look=[0,1.5,0])),dict(dmax=dict(at=[0,0,0],turn=12,do=['breathe'])))
 # 1 the rule: same move, doll then kid
 j=[['star',0]]
@@ -81,7 +81,7 @@ pk={k:dict(v,pose='stand',at=[x,0,-.6],face='glee',do=['dance']) for (k,v),x in 
 shot(dn+1.75,'tower',cam([0,5.6,16],[0,5.1,-4],54,to=dict(at=[0,5.6,14.8])),dict(**pk,lady=dict(at=[1.4,0,-2.6],pose='stand',face='glee',do=['dance']),max=dict(at=[1.3,0,1.6],face='glee',do=['dance'])))
 shot(T[18]-.35,'tower',cam([-3.2,4,1],[-3.5,3.7,-7],38,to=dict(at=[-3.3,3.9,.2])),kids(face='bored',do=['breathe']))
 # 19-21 the wash, again
-shot(T[19],'woods',cam([1.6,4,9.6],[0,3.6,0],44,to=dict(at=[1.6,4,11.6],look=[0,3.6,2])),dict(max=dict(at=[0,.1,0],pose='stand',face='happy',to=dict(at=[0,.1,2.4]),ease='linear',do=['walk','arms']),dmax=dict(**{'in':'max'},hand='hips',at=[.55,-.75,.62],rot=[0,8,-6]),dlady=dict(**{'in':'max'},hand='hips',at=[-.55,-.75,.62],rot=[0,-8,6])))
+shot(T[19],'woods',cam([1.6,4,9.6],[0,3.6,0],44,to=dict(at=[1.6,4,11.6],look=[0,3.6,2])),dict(max=dict(at=[0,.1,0],pose='stand',face='happy',to=dict(at=[0,.1,2.4]),ease='linear',do=['walk','arms']),dmax=dict(**{'in':'max'},hand='torso',scale=.23,at=[.34,.02,.7],rot=[0,6,-8]),dlady=dict(**{'in':'max'},hand='torso',scale=.23,at=[-.34,.02,.7],rot=[0,-6,8])))
 shot(T[20]-.05,'laundry',cam([0,4.6,11],[0,4.6,-1],44,to=dict(at=[0,4.4,8.4],look=[0,4.3,-1])),dict(dmax=dict(at=[-.95,3.0,-.3],pose='flop',do=[['spin',1]]),dlady=dict(at=[1.0,3.0,-.3],pose='flop',do=[['spin',1]])))
 shot(E[20]+.25,'bedroom',cam([1.8,4.9,9.6],[1.4,4.6,-2],46),dict(max=dict(at=[1.4,0,-2],face='happy',faces=[[.3,'flat']],do=[['wind',1,.35]])),splash=dict(at=[1.4,4.9,-2],after=1.0))
 lw=E[20]+1.6

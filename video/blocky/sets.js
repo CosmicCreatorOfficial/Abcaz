@@ -44,7 +44,7 @@ export const SETS = {
     house(g, -17, -11, 13, 13, '#e6cfa6', '#6b2f2a', .18); house(g, 18, -11, 13, 12, '#e2c08d', '#4b3350', -.18); house(g, -27, 4, 13, 12, '#d8bd92', '#5a2b28', 1.3); house(g, 27, 4, 13, 13, '#e6cfa6', '#6b2f2a', -1.3);
     const c = ['#e5484d', '#ffd166', '#3aa6a0', '#f4f1e8']; for (let i = 0; i < 26; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.55, 1.1, 3), mat(c[i % 4])); f.scale.z = .1; f.rotation.x = Math.PI; f.position.set(-19 + i * 1.5, 12.6 - 1.6 * Math.sin(((i % 13) / 13) * Math.PI), -3); g.add(f); }
     lantern(g, -7.6, 6, -5.6); lantern(g, 7.6, 6, -5.6);
-    lights(g, { sky: '#ffc9a0', ground: '#7a4a3a', power: 1.9, sun: 2.5, from: [.55, .8, .75], color: '#ffc58a', points: [[0, 5.5, -4.5, '#ffb85c', 20], [-7, 6, -4, '#ffb85c', 25]] });
+    lights(g, { sky: '#ffc9a0', ground: '#7a4a3a', power: 1.9, sun: 2.5, from: [.55, .8, .75], color: '#ffc58a', points: [[0, 8.5, -2.5, '#ffb85c', 9], [-7, 6, -4, '#ffb85c', 25]] });
     return { group: g, sky: ['#7a3d6b', '#ff9b54'], fog: ['#e8875a', 40, 120] };
   },
   classroom() {
@@ -74,7 +74,7 @@ export const SETS = {
     for (const [x, y] of [[0, 20], [-2, 13.5]]) box(tw, 1.7, 2.6, .5, glow('#ffc85c'), x, y, 5); box(tw, 4.4, 6.4, .6, '#241510', 0, 3.2, 5.55); box(tw, 3.4, 5.8, .5, glow('#ffb347'), 0, 2.9, 5.75); const d = box(tw, 3.4, 5.8, .3, tex(T.planks('#8a2f2a'), 1, 1), -3.2, 2.9, 6.8, 1.1); d.name = 'door';
     const moon = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40), new THREE.MeshBasicMaterial({ color: '#fff8de', fog: false })); moon.position.set(-15, 38, -70); g.add(moon);
     for (const z of [2, -10, -22]) { const s = z % 4 ? 1 : -1; box(g, .25, 4.4, .25, '#2a1c12', 4 * s, 2.2, z); lantern(g, 4 * s, 4.7, z); }
-    lights(g, { sky: '#7f97e8', ground: '#2a3550', power: 1.5, sun: 2, from: [-.5, 1, .35], color: '#aebfff', points: [[4, 5, -10, '#ffb45a', 60], [-4, 5, 2, '#ffb45a', 60], [0, 5, -22, '#ffa040', 32, 30]] }); return { group: g, sky: ['#0b1236', '#3a3f86'], fog: ['#2b3170', 30, 110] };
+    lights(g, { sky: '#7f97e8', ground: '#2a3550', power: 1.5, sun: 2, from: [-.5, 1, .35], color: '#aebfff', points: [[4, 5, -10, '#ffb45a', 60], [-4, 5, 2, '#ffb45a', 60], [0, 4, -20, '#ffa040', 16, 30]] }); return { group: g, sky: ['#0b1236', '#3a3f86'], fog: ['#2b3170', 30, 110] };
   },
   tower() {
     const g = new THREE.Group(), R = 15, wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 24, 40, 1, true), Object.assign(tex(T.stone('#8d7fa6'), 9, 3), { side: THREE.BackSide })); wall.position.y = 12; wall.receiveShadow = true; g.add(wall); cyl(g, R, R, .4, tex(T.planks('#9a5f33'), 5, 5), 0, -.2, 0, 40);
