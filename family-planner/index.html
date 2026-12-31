@@ -160,13 +160,13 @@ const say=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
 const head=(k,h,s,a='')=>{say('kick',k);say('h1',h);say('sub',s);put('acts',a);$('sub').hidden=!s;$('acts').hidden=!a};
 
 function draw(){
- const ps=people();if(ready.people&&!S.people[F])F=ps[0]?.id||'';
+ const ps=people();if(ready.people&&!S.people[F]&&!q)F=ps[0]?.id||'';
  const t=now(),on=did(t);document.documentElement.style.setProperty('--me',col(F));
- $('app').className=(tab==='today'||!F?'today':'')+(F&&on&&tab==='today'?' lit':'');
+ const up=F&&state==='ok';$('app').className=(tab==='today'||!up?'today':'')+(up&&on&&tab==='today'?' lit':'');
  put('nav',TABS.map(([k,n,d])=>`<button data-a="tab" data-id="${k}"${k===tab?' aria-current="page"':''}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join(''));
  put('who',ps.map(p=>`<button class="p" data-a="who" data-id="${esc(p.id)}" aria-pressed="${p.id===F}" aria-label="${esc(p.name)}${did(t,p.id)?', done today':''}">${tri(did(t,p.id)?1:0,'currentColor')}${esc(p.name)}</button>`).join(''));
- document.querySelector('nav').hidden=!F;
- if(!F){head('',state==='load'?'Opening your planner…':state==='off'?'Your planner can’t be reached':'Start with why',state==='load'?'':state==='off'?'Sign in to Claude, then open this page again.':'Purpose sets your priority. Priority sets your day.',state==='ok'?'<button class="btn dk" data-a="new">Add the first person</button>':'');put('main',triangle());return}
+ document.querySelector('nav').hidden=!up;
+ if(!up){head('',state==='load'?'Opening your planner…':state==='off'?'Your planner can’t be reached':'Start with why',state==='load'?'':state==='off'?'Sign in to Claude, then open this page again.':'Purpose sets your priority. Priority sets your day.',state==='ok'?'<button class="btn dk" data-a="new">Add the first person</button>':'');put('main',triangle());return}
  ({today,plan,habit,progress})[tab]();
 }
 function triangle(){
@@ -180,7 +180,7 @@ function triangle(){
  <button class="band b3" data-a="ask" data-id="purpose"><b style="color:#cdeaec">Purpose</b><span>${esc(p||'Why it matters to you')}</span></button></div>`}
 function today(){
  const t=now(),a=aim('day'),on=did(t),x=a?.text;
- if(x)head(on?'Done. That was the one that mattered.':`${name()}’s ONE thing today`,x,on?'':a.time&&tm(a.time)?'At '+tm(a.time):'',on?`<button class="btn dk" data-a="ask" data-id="next">${txt('next')?'Change tomorrow’s':'Choose tomorrow’s'}</button><button class="lnk" data-a="day" data-d="${t}">Undo</button>`:`<button class="btn dk" data-a="day" data-d="${t}">I did it</button><button class="lnk" data-a="ask" data-id="day">Change</button>`);
+ if(x||on)head(on?'Done. That was the one that mattered.':`${name()}’s ONE thing today`,x||'Done for today',on?'':a.time&&tm(a.time)?'At '+tm(a.time):'',on?`<button class="btn dk" data-a="ask" data-id="next">${txt('next')?'Change tomorrow’s':'Choose tomorrow’s'}</button><button class="lnk" data-a="day" data-d="${t}">Undo</button>`:`<button class="btn dk" data-a="day" data-d="${t}">I did it</button><button class="lnk" data-a="ask" data-id="day">Change</button>`);
  else head(fmt(t,{weekday:'long',month:'long',day:'numeric'}),`What’s your ONE thing today, ${name()}?`,'','<button class="btn dk" data-a="ask" data-id="day">Choose it</button>');
  const h=cur();
  put('main',triangle()+(h?`<div class="habitrow">${hck(h)}<button class="tx" data-a="tab" data-id="habit">${esc(sent(h))}</button><strong>${cnt(h)} <small>of ${FULL}</small></strong></div>`:`<div class="mid"><button class="btn q" data-a="newhab">Start one small habit</button></div>`));
@@ -213,11 +213,12 @@ function progress(){
 /* saving: one write at a time per document */
 const chain={};
 function save(path,verb,data){if(!db){toast('Not saved. Your planner can’t be reached.');return Promise.resolve(false)}
+ if(!CO.every(n=>ready[n])){toast('Still loading. Try again in a moment.');return Promise.resolve(false)}
  const p=(chain[path]||Promise.resolve()).catch(()=>{}).then(()=>db.doc(path)[verb](...(data?[data]:[])));chain[path]=p;
  return p.then(()=>true,e=>{toast(e?.code==='invalid_argument'?'Not saved. You need Editor access to change this.':'Not saved. Check your connection and try again.');return false})}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function toast(m,undo){const t=$('toast');t.textContent='';const s=document.createElement('span');s.textContent=m;t.append(s);if(undo){const b=document.createElement('button');b.className='lnk';b.textContent='Undo';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;($('dlg').open?$('dlg'):document.body).append(t);clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?7000:4000)}
-const setAim=(k,v,p=F)=>{const id=p+'_'+k,o=S.aims[id];return o?save('aims/'+id,'update',v):save('aims/'+id,'set',{who:p,key:k,text:'',done:false,...v})};
+const setAim=(k,v,p=F)=>{const id=p+'_'+k,o=S.aims[id];return o?save('aims/'+id,'update',v):save('aims/'+id,'set',{who:p,key:k,text:'',done:false,...(S.people[p]?.ex?{ex:true}:{}),...v})};
 
 /* sheets */
 const X='<button class="x" type="button" data-a="close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
@@ -241,35 +242,36 @@ function perForm(id,v){q=null;const p=v||S.people[id]||{color:people().length%8}
  show(`<div class="hd"><span></span>${X}</div><h2 id="dt">${old?'Edit '+esc(S.people[id].name):'Who is this for?'}</h2><form id="perf">${inp('p-name','Name',p.name,'','required')}<fieldset><legend>Colour</legend><div class="sw">${COL.map((c,i)=>`<label style="--c:${c}"><input type="radio" name="c" id="c-${i}" value="${i}" ${i===p.color?'checked':''} aria-label="${CN[i]}"></label>`).join('')}</div></fieldset><div class="act">${old?'<button type="button" class="lnk" data-a="delper">Delete</button>':'<span></span>'}<button class="btn">${old?'Save':'Next'}</button></div></form>`)}
 const pv=()=>({name:$('p-name').value.trim(),color:+(document.querySelector('#perf :checked')?.value||0)});
 $('sheet').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('.act .btn');if(b.disabled)return;b.disabled=true;let ok;
- if(e.target.id==='askf'){const at=q,v=$('ans').value.trim(),id=at.who+'_'+at.key,o=S.aims[id];ok=!v?(o?await save('aims/'+id,'delete'):true):await setAim(at.key,{text:v,ex:false,...($('at')?{time:$('at').value}:{})},at.who);if(ok&&q===at)step()}
- if(e.target.id==='habf'){const f=form,o=S.practice[f.id];ok=await save('practice/'+f.id,o?'update':'set',{...(o?{}:{who:f.who,done:{},order:Math.max(0,...habs(f.who).map(h=>h.order||0))+1}),...hv(),ex:false});if(ok&&form===f)$('dlg').close()}
- if(e.target.id==='perf'){const f=form,o=S.people[f.id];ok=await save('people/'+f.id,o?'update':'set',{...(o?{}:{order:people().length}),...pv(),ex:false});if(ok&&form===f){if(o)$('dlg').close();else{pick(f.id);ask(['purpose','year','week','day'])}}}
+ if(e.target.id==='askf'){const at=q,v=$('ans').value.trim(),id=at.who+'_'+at.key,o=S.aims[id];ok=!v?(!o?true:o.done?await save('aims/'+id,'update',{text:''}):await save('aims/'+id,'delete')):await setAim(at.key,{text:v,ex:false,...($('at')?{time:$('at').value}:{})},at.who);if(ok&&q===at)step()}
+ if(e.target.id==='habf'){const f=form,o=S.practice[f.id];ok=named(hv())&&await save('practice/'+f.id,o?'update':'set',{...(o?{}:{who:f.who,done:{},order:Math.max(0,...habs(f.who).map(h=>h.order||0))+1}),...hv(),ex:false});if(ok&&form===f)$('dlg').close()}
+ if(e.target.id==='perf'){const f=form,o=S.people[f.id],v=pv();ok=named(v)&&await save('people/'+f.id,o?'update':'set',{...(o?{}:{order:people().length}),...v,ex:false});if(ok&&form===f){if(o)$('dlg').close();else{S.people={[f.id]:{order:99,...v},...S.people};pick(f.id);ask(['purpose','year','week','day'])}}}
  b.disabled=false});
 $('dlg').addEventListener('close',()=>{if($('dlg').open)return;q=form=null;document.body.append($('toast'))});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+const named=v=>!!v.name||(toast(form?.t==='hab'?'Fill in “I will…” first.':'Add a name first.'),false);
 const pick=id=>{F=id;try{localStorage.fp_me=id}catch{}draw();document.querySelector('.p[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})};
-async function gone(paths,msg){const old=paths.map(p=>{const[c,i]=p.split('/');return[p,S[c][i]]});$('dlg').close();for(const p of paths)if(!await save(p,'delete'))return;toast(msg,()=>old.forEach(([p,v])=>save(p,'set',v)))}
+async function gone(paths,msg){const old=paths.map(p=>{const[c,i]=p.split('/');return[p,S[c][i]]});$('dlg').close();let n=0;for(const p of paths){if(!await save(p,'delete'))break;n++}if(n)toast(n<paths.length?'Only part of that was deleted. Undo it, or try again':msg,()=>old.slice(0,n).forEach(([p,v])=>save(p,'set',v)))}
 
 function setup(){const ex=CO.flatMap(c=>L(c).filter(x=>x.ex)).length;q=form=null;
  show(`<div class="hd"><span></span>${X}</div><h2 id="dt">Your family</h2>${people().map(p=>`<button class="row" data-a="editper" data-id="${esc(p.id)}">${tri(1,col(p.id),'light-dark(#0a3340,#fff)')}${esc(p.name)}</button>`).join('')}<p style="margin-top:14px"><button class="btn" data-a="new">Add a person</button></p>
  ${ex?`<h3>Example family</h3><p class="s">These people and plans are made up. Clear them when you’re ready to start.</p><p style="margin-top:10px"><button class="btn q" data-a="clear">Clear the examples</button></p>`:''}
  <h3>On everyone’s phone</h3><p class="s">Use the Share button on this page. Each person signs in to Claude and needs Editor access to tick things off. Everyone who can open it sees every profile.</p>
  <h3>The ideas behind it</h3><ul><li><b>The ONE Thing</b>, Gary Keller and Jay Papasan: purpose, priority, productivity, and 66 days for a habit.</li><li><b>Atomic Habits</b>, James Clear: become someone, stack habits, start with two minutes, never miss twice.</li><li><b>Tiny Habits</b>, BJ Fogg: start tiny and celebrate right away.</li><li><b>The 7 Habits of Highly Effective People</b>, Stephen Covey: begin with the end in mind.</li></ul><p class="s" style="margin-top:8px">66 is an average. In the study behind it, habits took from 18 to 254 days, so go at your own pace.</p>`)}
-async function clearEx(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to clear for good';return}b.disabled=true;b.textContent='Clearing…';for(const c of ['aims','practice','people'])for(const x of L(c).filter(x=>x.ex)){if(c==='people'&&(L('aims').some(a=>a.who===x.id&&!a.ex)||L('practice').some(h=>h.who===x.id&&!h.ex)))continue;if(!await save(c+'/'+x.id,'delete')){b.disabled=false;return}}$('dlg').close();go('today');toast('Examples cleared')}
+async function clearEx(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to clear for good';return}b.disabled=true;b.textContent='Clearing…';const kept=[];for(const c of ['aims','practice','people'])for(const x of L(c).filter(x=>x.ex)){if(c==='people'&&(L('aims').some(a=>a.who===x.id&&!a.ex)||L('practice').some(h=>h.who===x.id&&!h.ex))){kept.push(x.name);if(!await save('people/'+x.id,'update',{ex:false}))return;continue}if(!await save(c+'/'+x.id,'delete')){b.disabled=false;return}}$('dlg').close();go('today');toast(kept.length?`Examples cleared. Kept ${kept.join(', ')}, because you added plans there`:'Examples cleared')}
 
 const MSG={today:['Today',()=>'*Our ONE thing today*\n'+people().map(p=>`• ${p.name}: ${txt('day',p.id)||'still choosing'}${did(now(),p.id)?' (done)':''}`).join('\n')],
  week:['This week',()=>'*Our ONE thing this week*\n'+people().map(p=>{const c=wkN(now(),p.id);return`• ${p.name}: ${txt('week',p.id)||'still choosing'} (${c} ${c===1?'day':'days'} done)`}).join('\n')],
- muse:['Muse reminders',()=>`Please help my family remember what matters.\n\nEvery morning at 7:00, send me one short, warm message I can forward to our family WhatsApp group. Ask each person: "What's your ONE thing today?" and remind them of their habit. Every evening at 8:00, send one asking "Did you do your ONE thing?" Keep each under 60 words and only use what's below.\n\n${people().map(p=>`${p.name}\nThis week: ${txt('week',p.id)||'not chosen yet'}${cur(p.id)?'\nHabit: '+sent(cur(p.id)):''}`).join('\n\n')}`]};
+ muse:['Muse reminders',()=>`Please help my family remember what matters.\n\nEvery morning at 7:00, send me one short, warm message I can forward to our family WhatsApp group. Ask each person: "What's your ONE thing today?" and remind them of their habit. Every evening at 8:00, send one asking "Did you do your ONE thing?" Keep each under 60 words and only use what's below.\n\nThis plan is for the week of ${fmt(sun(now()),{month:'long',day:'numeric'})}. Every Sunday at 5:00 pm, ask me for the new one, and don't repeat an old week's plan.\n\n${people().map(p=>`${p.name}\nThis week: ${txt('week',p.id)||'not chosen yet'}${cur(p.id)?'\nHabit: '+sent(cur(p.id)):''}`).join('\n\n')}`]};
 function share(k='today'){q=form=null;show(`<div class="hd"><span></span>${X}</div><h2 id="dt">Send to WhatsApp</h2><div class="act" style="justify-content:flex-start;margin-top:14px">${Object.entries(MSG).map(([i,m])=>`<button class="lnk" data-a="msg" data-id="${i}" aria-pressed="${i===k}" style="${i===k?'':'text-decoration:none'}">${m[0]}</button>`).join('')}</div><p class="s" style="margin:8px 0 12px">${k==='muse'?'Send this to your own Muse chat, then forward its messages to the family group. Muse can’t post in groups itself. It’s for adults, so a parent should set it up.':'WhatsApp opens with this ready. Pick your family group, then press send.'}</p><label>Message<textarea id="wat" rows="7">${esc(MSG[k][1]())}</textarea></label><div class="act" style="margin-top:14px"><button class="lnk" data-a="copy">Copy</button><a class="btn" style="text-decoration:none" id="wago" target="_blank" rel="noopener">Open WhatsApp</a></div>`);link()}
 const link=()=>$('wago').href='https://wa.me/?text='+encodeURIComponent($('wat').value);
 $('sheet').addEventListener('input',e=>{if(e.target.id==='wat')link()});
 
 const ACT={tab(b){go(b.dataset.id)},who(b){pick(b.dataset.id)},ask(b){F?ask([b.dataset.id]):state==='ok'&&perForm()},
- day(b){const d=b.dataset.d;setAim(d,{done:!did(d)})},aim(b){const k=b.dataset.id;setAim(key[k](),{done:!aim(k)?.done})},
+ day(b){const d=b.dataset.d;if(d===now()&&!did(d)&&!txt('day'))return ask(['day']);setAim(d,{done:!did(d)})},aim(b){const k=b.dataset.id;setAim(key[k](),{done:!aim(k)?.done})},
  hab(b){const{id,d}=b.dataset;save('practice/'+id,'update',{done:{[d]:!S.practice[id].done?.[d]}})},
  newhab(){habForm()},edithab(b){habForm(b.dataset.id)},delhab(){gone(['practice/'+form.id],'Habit deleted')},
- async nowhab(){const{id,who}=form;if(await save('practice/'+id,'update',{...hv(),ex:false,order:Math.min(...habs(who).map(h=>h.order||0))-1})){$('dlg').close();draw()}},
- new(){perForm()},editper(b){perForm(b.dataset.id)},delper(){const{id}=form;gone(['people/'+id,...L('aims').filter(a=>a.who===id).map(a=>'aims/'+a.id),...habs(id).map(h=>'practice/'+h.id)],'Profile deleted')},
+ async nowhab(){const{id,who}=form;if(named(hv())&&await save('practice/'+id,'update',{...hv(),ex:false,order:Math.min(...habs(who).map(h=>h.order||0))-1})){$('dlg').close();draw()}},
+ new(){perForm()},editper(b){perForm(b.dataset.id)},delper(){const{id}=form;gone([...L('aims').filter(a=>a.who===id).map(a=>'aims/'+a.id),...habs(id).map(h=>'practice/'+h.id),'people/'+id],'Profile deleted')},
  skip:step,help,use(b){$('ans').value=b.textContent;$('ans').focus()},close(){$('dlg').close()},setup,clear:clearEx,share(){share()},msg(b){share(b.dataset.id)},
  async copy(){try{await navigator.clipboard.writeText($('wat').value);toast('Copied')}catch{$('wat').select();toast('Couldn’t copy. The message is selected, so copy it by hand.')}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a]?.(b)});
