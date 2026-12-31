@@ -61,7 +61,7 @@ main{max-width:720px;margin:auto;padding:0 16px}
 .stp .ck{width:44px;height:44px;--me:#fff}
 .lead{text-align:center;color:var(--dim);max-width:34em;margin:22px auto 0}
 
-.dots{display:grid;justify-items:center;gap:6px;margin:30px auto 0}
+.dots{display:grid;justify-items:center;gap:6px;margin:22px auto 0}
 .dots div{display:flex;gap:6px}
 .dots i{width:min(25px,calc((100vw - 92px)/11));aspect-ratio:1;border-radius:50%;background:var(--b0)}
 .dots i.f{background:var(--me)}.dots i.n{box-shadow:0 0 0 3px var(--me)}
@@ -89,11 +89,12 @@ dialog::backdrop{background:#04222bbf}@media(min-width:620px){dialog{margin:auto
 .from{background:light-dark(#e2f2f3,#17596b);border-radius:14px;padding:11px 15px;margin-top:14px}
 label{display:grid;gap:5px;font-weight:700}
 input,textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:2px solid light-dark(#7ba4ad,#5d97a3);background:light-dark(#fff,#0a3643);font-weight:500;font-size:17px;resize:vertical}
-.act{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.sh .btn:not(.q){background:light-dark(#0a4f60,#ffd166);color:light-dark(#fff,#0a3340)}
+.act{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.act .btn{margin-left:auto}.sh .btn:not(.q){background:light-dark(#0a4f60,#ffd166);color:light-dark(#fff,#0a3340)}
 .sug{display:grid;gap:8px}.sug button{text-align:start;padding:11px 15px;border-radius:14px;background:light-dark(#fff0d1,#5a4a24);font-weight:500;min-height:48px}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bottom:8px}.sw{display:flex;flex-wrap:wrap;gap:8px}.sw label{width:48px;height:48px;border-radius:50%;background:var(--c);position:relative;box-shadow:inset 0 0 0 1px #0003}.sw input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}.sw label:has(:checked){box-shadow:0 0 0 3px light-dark(#fff,#0f4453),0 0 0 6px light-dark(#0a3340,#fff)}.sw label:has(:focus-visible){outline:3px solid var(--sun);outline-offset:6px}
 .sh .row{display:flex;width:100%;min-height:54px;align-items:center;gap:12px;font-weight:700;border-bottom:1px solid light-dark(#cfe2e5,#266073);text-align:start}.sh .row svg:first-child{width:26px;height:24px}.sh h3{margin:26px 0 4px;font-size:19px}.sh p.s,.sh li{font-size:15.5px;color:var(--dim)}.sh ul{padding-left:20px;margin:6px 0 0}.sh li{margin-bottom:6px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#0a3340;border:0;border-radius:24px;padding:6px 8px 6px 20px;min-height:48px;display:flex;align-items:center;gap:8px;z-index:9;font-weight:700;width:max-content;max-width:calc(100vw - 32px);margin:0}#toast span{padding-right:12px}
+#warn{font-weight:700;background:light-dark(#fff0d1,#5a4a24);border-radius:14px;padding:10px 14px}dialog #toast{background:light-dark(#0a3340,#fff);color:light-dark(#fff,#0a3340)}
 #note{background:var(--sun);color:#0a3340;text-align:center;padding:10px 16px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -166,7 +167,7 @@ function draw(){
  put('nav',TABS.map(([k,n,d])=>`<button data-a="tab" data-id="${k}"${k===tab?' aria-current="page"':''}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join(''));
  put('who',ps.map(p=>`<button class="p" data-a="who" data-id="${esc(p.id)}" aria-pressed="${p.id===F}" aria-label="${esc(p.name)}${did(t,p.id)?', done today':''}">${tri(did(t,p.id)?1:0,'currentColor')}${esc(p.name)}</button>`).join(''));
  document.querySelector('nav').hidden=!up;$('who').style.visibility=ask1?'hidden':'';fade();
- if(!up){head('',state==='load'?'Opening your planner…':state==='off'?'Your planner can’t be reached':ps.length?'Who are you?':'Start with why',state==='load'?'':state==='off'?'Sign in to Claude, then open this page again.':ps.length?'This phone will remember.':'Purpose sets your priority. Priority sets your day.',state==='ok'&&!ps.length?'<button class="btn dk" data-a="new">Add the first person</button>':'');put('main',state==='ok'&&ps.length?`<div class="fam pickme">${ps.map(p=>`<button data-a="who" data-id="${esc(p.id)}">${tri(1,col(p.id))}${esc(p.name)}</button>`).join('')}</div><div class="mid"><button class="lnk" data-a="new">I’m not here yet</button></div>`:triangle());return}
+ if(!up){head('',state==='load'?'Opening your planner…':state==='off'?'Your planner can’t be reached':ps.length?'Who are you?':'Start with why',state==='load'?'':state==='off'?'Sign in to Claude, then open this page again.':ps.length?'This device will remember.':'Purpose sets your priority. Priority sets your day.',state==='ok'&&!ps.length?'<button class="btn dk" data-a="new">Add the first person</button>':'');put('main',state==='ok'&&ps.length?`<div class="fam pickme">${ps.map(p=>`<button data-a="who" data-id="${esc(p.id)}">${tri(1,col(p.id))}${esc(p.name)}</button>`).join('')}</div><div class="mid"><button class="lnk" data-a="new">I’m not here yet</button></div>`:triangle());return}
  ({today,plan,habit,progress})[tab]();
 }
 function triangle(){
@@ -197,7 +198,7 @@ function habit(){
  for(let r=11;r;r--){rows.unshift(`<div>${[...Array(r)].map(()=>{const i=k++;return`<i class="${i<n?'f':i===n?'n':''}"></i>`}).join('')}</div>`)}
  const prev=h&&Object.keys(h.done||{}).filter(d=>h.done[d]&&d<t).sort().pop(),gap=prev?Math.round((D(t)-D(prev))/864e5)-1:0;
  const line=!h?'':h.done?.[t]?(n>=FULL?'It moves to your built habits tomorrow.':'That’s one more vote for who you’re becoming.'):gap===1?'You missed yesterday, and that’s fine. Just don’t miss twice.':gap>1?'Welcome back. Start small today and you’re moving again.':'';
- put('main',(h?`${line?`<p class="lead">${line}</p>`:''}${h.tiny&&!h.done?.[t]?`<p class="lead"${line?' style="margin-top:4px"':''}>Hard day? This counts too: ${esc(h.tiny)}.</p>`:''}<div class="dots" role="img" aria-label="${n} of ${FULL} days">${rows.join('')}</div><p class="big" style="text-align:center;margin-top:18px">${n>=FULL?'66 days. This one is yours.':`${n} of ${FULL} days`}</p>${wk7(d=>!!h.done?.[d],'hab',h.id)}<div class="mid"><button class="lnk" data-a="edithab" data-id="${esc(h.id)}">Change this habit</button></div>`:'')
+ put('main',(h?`<p class="big" style="text-align:center;margin-top:18px">${n>=FULL?'66 days. This one is yours.':`${n} of ${FULL} days`}</p>${line?`<p class="lead" style="margin-top:4px">${line}</p>`:''}${h.tiny&&!h.done?.[t]?`<p class="lead" style="margin-top:4px">Hard day? This counts too: ${esc(h.tiny)}.</p>`:''}<div class="dots" role="img" aria-label="${n} of ${FULL} days">${rows.join('')}</div>${wk7(d=>!!h.done?.[d],'hab',h.id)}<div class="mid"><button class="lnk" data-a="edithab" data-id="${esc(h.id)}">Change this habit</button></div>`:'')
  +(next.length?`<h2>Up next</h2><div class="list">${next.map(x=>`<button data-a="edithab" data-id="${esc(x.id)}">${esc(x.be||x.name)}</button>`).join('')}</div>`:'')
  +(built.length?`<h2>Built</h2><div class="list">${built.map(x=>`<button data-a="edithab" data-id="${esc(x.id)}">${esc(x.be||x.name)}<span style="width:26px">${tri(1,'var(--me)')}</span></button>`).join('')}</div>`:'')
  +(h?'<div class="mid"><button class="lnk" data-a="newhab">Add a habit for later</button></div>':''));
@@ -218,12 +219,12 @@ function save(path,verb,data){if(!db){toast('Not saved. Your planner can’t be 
  const p=(chain[path]||Promise.resolve()).catch(()=>{}).then(()=>db.doc(path)[verb](...(data?[data]:[])));chain[path]=p;
  return p.then(()=>true,e=>{toast(e?.code==='invalid_argument'?'Not saved. You need Editor access to change this.':'Not saved. Check your connection and try again.');return false})}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function toast(m,undo){const t=$('toast');delete t.dataset.keep;t.textContent='';const s=document.createElement('span');s.textContent=m;t.append(s);if(undo){const b=document.createElement('button');b.className='lnk';b.textContent='Undo';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;($('dlg').open?$('dlg'):document.body).append(t);clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?7000:4000)}
+function toast(m,undo){const f=$('dlg').open&&!undo&&document.querySelector('#sheet form');if(f){let w=$('warn');if(!w){w=document.createElement('p');w.id='warn';w.setAttribute('role','alert');f.insertBefore(w,f.querySelector('.act'))}w.textContent=m;w.scrollIntoView({block:'nearest'});return}const t=$('toast');t.textContent='';const s=document.createElement('span');s.textContent=m;t.append(s);if(undo){const b=document.createElement('button');b.className='lnk';b.textContent='Undo';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;($('dlg').open?$('dlg'):document.body).append(t);clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?7000:4000)}
 const setAim=(k,v,p=F)=>{const id=p+'_'+k,o=S.aims[id];return o?save('aims/'+id,'update',v):save('aims/'+id,'set',{who:p,key:k,text:'',done:false,...(S.people[p]?.ex?{ex:true}:{}),...v})};
 
 /* sheets */
 const X='<button class="x" type="button" data-a="close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-let dirty=false,hold=0;const EDIT='-edit',keep=()=>{toast('Not saved yet. Save it, or tap the X to leave it.');$('toast').dataset.keep=1};
+let dirty=false,hold=0;const EDIT='-edit',keep=()=>toast('Not saved yet. Save it, or tap the X to leave it.');
 const show=h=>{dirty=false;$('sheet').innerHTML=h;if(!$('dlg').open){$('dlg').showModal();if(!location.hash.endsWith(EDIT))location.hash=tab+EDIT}$('dlg').scrollTop=0};
 function ask(keys,i=0,v,time){const k=keys[i],a=aim(k),b=below(k),[h,s,eg]=ASK[k];form=null;q={keys,i,who:F,key:key[k]()};const many=keys.length>1;
  show(`<div class="hd"><span>${many?`Question ${i+1} of ${keys.length}`:lab[k]()}</span>${X}</div><h2 id="dt">${h}</h2><p class="s" style="margin-top:8px">${s}</p>${b?`<p class="from"><b>${lab[b]()}:</b> ${esc(txt(b))}</p>`:''}
@@ -248,7 +249,7 @@ $('sheet').addEventListener('submit',async e=>{e.preventDefault();const b=e.targ
  if(e.target.id==='habf'){const f=form,o=S.practice[f.id];ok=named(hv())&&await save('practice/'+f.id,o?'update':'set',{...(o?{}:{who:f.who,done:{},order:Math.max(0,...habs(f.who).map(h=>h.order||0))+1}),...hv(),ex:false});if(ok&&form===f)$('dlg').close()}
  if(e.target.id==='perf'){const f=form,o=S.people[f.id],v=pv();ok=named(v)&&await save('people/'+f.id,o?'update':'set',{...(o?{}:{order:people().length}),...v,ex:false});if(ok&&form===f){if(o)$('dlg').close();else{S.people={[f.id]:{order:99,...v},...S.people};pick(f.id);ask(['purpose','year','week','day'])}}}
  b.disabled=false});
-$('dlg').addEventListener('close',()=>{if($('toast').dataset.keep)$('toast').hidden=true;if($('dlg').open)return;q=form=null;dirty=false;if(location.hash.endsWith(EDIT))history.back();document.body.append($('toast'))});
+$('dlg').addEventListener('close',()=>{if($('dlg').open)return;q=form=null;dirty=false;if(location.hash.endsWith(EDIT))history.back();document.body.append($('toast'))});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))dirty?keep():$('dlg').close()});
 $('dlg').addEventListener('cancel',e=>{if(dirty){e.preventDefault();keep()}});
 const named=v=>!!v.name||(toast(form?.t==='hab'?'Fill in “I will…” first.':'Add a name first.'),false);
@@ -270,15 +271,16 @@ const link=()=>$('wago').href='https://wa.me/?text='+encodeURIComponent($('wat')
 $('sheet').addEventListener('input',e=>{if(e.target.id==='wat')link();else dirty=true});
 
 const sure=(b,m)=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=m;return false};
+const ONCE=['day','hab','aim','delhab','delper','clear'];let tapped='',tapAt=0;
 const ACT={tab(b){go(b.dataset.id)},who(b){pick(b.dataset.id)},ask(b){F?ask([b.dataset.id]):state==='ok'&&perForm()},
- day(b){const d=b.dataset.d;if(d===now()&&!did(d)&&!txt('day'))return ask(['day']);if(!did(d))hold=Date.now()+700;setAim(d,{done:!did(d)})},aim(b){const k=b.dataset.id;setAim(key[k](),{done:!aim(k)?.done})},
+ day(b){const d=b.dataset.d;if(d===now()&&!did(d)&&!txt('day'))return ask(['day']);if(!did(d))hold=performance.now()+700;setAim(d,{done:!did(d)})},aim(b){const k=b.dataset.id;setAim(key[k](),{done:!aim(k)?.done})},
  hab(b){const{id,d}=b.dataset;save('practice/'+id,'update',{done:{[d]:!S.practice[id].done?.[d]}})},
  newhab(){habForm()},edithab(b){habForm(b.dataset.id)},delhab(b){if(sure(b,'Tap again to delete it and its days'))gone(['practice/'+form.id],'Habit deleted')},
  async nowhab(){const{id,who}=form;if(named(hv())&&await save('practice/'+id,'update',{...hv(),ex:false,order:Math.min(...habs(who).map(h=>h.order||0))-1})){$('dlg').close();draw()}},
- new(){perForm()},editper(b){perForm(b.dataset.id)},delper(b){const{id}=form;if(sure(b,`Tap again to delete everything for ${S.people[id].name}`))gone([...L('aims').filter(a=>a.who===id).map(a=>'aims/'+a.id),...habs(id).map(h=>'practice/'+h.id),'people/'+id],'Profile deleted')},
+ new(){perForm()},editper(b){perForm(b.dataset.id)},delper(b){const{id}=form;if(sure(b,'Tap again to delete everything'))gone([...L('aims').filter(a=>a.who===id).map(a=>'aims/'+a.id),...habs(id).map(h=>'practice/'+h.id),'people/'+id],'Profile deleted')},
  skip:step,help,use(b){dirty=true;$('ans').value=b.textContent;$('ans').focus()},close(){$('dlg').close()},setup,clear:clearEx,share(){share()},msg(b){share(b.dataset.id)},
  async copy(){try{await navigator.clipboard.writeText($('wat').value);toast('Copied')}catch{$('wat').select();toast('Couldn’t copy. The message is selected, so copy it by hand.')}}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!(Date.now()<hold&&b.closest('#acts')))ACT[b.dataset.a]?.(b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const s=sig(b)||b.dataset.a,twice=ONCE.includes(b.dataset.a)&&s===tapped&&e.timeStamp-tapAt<600;if(twice||e.timeStamp<hold&&b.closest('#acts'))return;tapped=s;tapAt=e.timeStamp;ACT[b.dataset.a]?.(b)});
 function go(t,quiet){t=TABS.some(x=>x[0]===t)?t:'today';if(t!==tab)scrollTo(0,0);tab=t;if(!quiet&&location.hash.slice(1)!==tab)location.hash=tab;draw()}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.endsWith(EDIT)){if(!$('dlg').open)history.back();return}if($('dlg').open){if(dirty){location.hash=tab+EDIT;return keep()}$('dlg').close()}go(h||'today',1)});
 let lt;const later=()=>{clearTimeout(lt);lt=setTimeout(draw,0)};
