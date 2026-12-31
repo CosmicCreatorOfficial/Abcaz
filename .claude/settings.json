@@ -2,5 +2,20 @@
   "env": {
     "HYPERFRAMES_NO_TELEMETRY": "1",
     "DO_NOT_TRACK": "1"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Artifact|mcp__.*__(publish_files|publish_version|edit_version)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/ux-review/gate.js\"",
+            "timeout": 15,
+            "statusMessage": "Checking for UI/UX approval"
+          }
+        ]
+      }
+    ]
   }
 }
