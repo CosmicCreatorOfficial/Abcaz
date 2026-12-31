@@ -1,0 +1,198 @@
+// The blocky character: parts, joints, clothes, hats and props. Units are studs. Faces +z, its left is +x.
+import * as THREE from 'three';
+import { rng } from './util.js';
+
+const D = Math.PI / 180;
+export const JOINTS = ['torso', 'neck', 'shoulderL', 'elbowL', 'wristL', 'shoulderR', 'elbowR', 'wristR', 'hipL', 'kneeL', 'ankleL', 'hipR', 'kneeR', 'ankleR'];
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
+function paint(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+// Skin a stack of rounded-square rings [y, width, depth, xShift, zShift] into one smooth solid. n: 2 = round, 8 = boxy.
+function loft(rings, material, n = 5, seg = 40, lid = true) {
+  const pos = [], uv = [], idx = [], y0 = rings[0][0], y1 = rings.at(-1)[0], sg = v => Math.sign(v) * Math.abs(v) ** (2 / n);
+  rings.forEach(([y, w, d, x = 0, z = 0]) => {
+    for (let i = 0; i <= seg; i++) {
+      const a = i / seg * Math.PI * 2;
+      pos.push(x + sg(Math.sin(a)) * w / 2, y, z + sg(Math.cos(a)) * d / 2); uv.push(i / seg, (y - y0) / (y1 - y0));
+    }
+  });
+  const S = seg + 1;
+  for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < seg; i++) { const a = r * S + i, b = a + S; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  if (lid) for (const [r, flip] of [[0, 1], [rings.length - 1, 0]]) {
+    const [y, , , x = 0, z = 0] = rings[r], c = pos.length / 3; pos.push(x, y, z); uv.push(.5, r ? 1 : 0);
+    for (let i = 0; i < seg; i++) { const a = r * S + i; flip ? idx.push(c, a + 1, a) : idx.push(c, a, a + 1); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, material);
+}
+
+const cloth = (base, dark, light, seed = 1) => (c, w, h) => { // woven, washed-out fabric
+  const r = rng(seed); c.fillStyle = base; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) {
+    const x = r() * w, y = r() * h, R = (0.05 + r() * .16) * w, g = c.createRadialGradient(x, y, 0, x, y, R);
+    g.addColorStop(0, r() < .5 ? light : dark); g.addColorStop(1, 'transparent'); c.globalAlpha = .16; c.fillStyle = g; c.fillRect(x - R, y - R, 2 * R, 2 * R);
+  }
+  c.globalAlpha = .13;
+  for (let i = 0; i < w * 3; i++) { c.fillStyle = r() < .5 ? light : dark; c.fillRect(r() * w, r() * h, 1, 4 + r() * 22); c.fillRect(r() * w, r() * h, 3 + r() * 14, 1); }
+  c.globalAlpha = 1;
+};
+
+const FACES = {
+  smile(c, w) { // eyes and a lopsided grin
+    c.fillStyle = c.strokeStyle = '#17181c'; c.lineCap = 'round';
+    for (const x of [.36, .64]) { c.beginPath(); c.ellipse(x * w, .42 * w, .035 * w, .075 * w, 0, 0, 7); c.fill(); }
+    c.lineWidth = .026 * w; c.beginPath(); c.moveTo(.33 * w, .62 * w); c.bezierCurveTo(.4 * w, .82 * w, .6 * w, .84 * w, .68 * w, .62 * w); c.stroke();
+    c.beginPath(); c.moveTo(.56 * w, .765 * w); c.quadraticCurveTo(.64 * w, .8 * w, .655 * w, .7 * w); c.lineTo(.68 * w, .64 * w); c.fill();
+  },
+  shock(c, w) {
+    c.fillStyle = '#17181c'; for (const x of [.34, .66]) { c.beginPath(); c.arc(x * w, .42 * w, .06 * w, 0, 7); c.fill(); }
+    c.beginPath(); c.ellipse(.5 * w, .74 * w, .08 * w, .11 * w, 0, 0, 7); c.fill();
+  },
+  none() {},
+};
+
+function torso(o, dim) {
+  const [w, h, d] = dim, skin = o.skin, J = o.jacket, tee = o.shirt ?? '#ffffff';
+  const fabric = J && cloth(J.color, J.dark, J.light, 3);
+  const front = paint(512, 512, (c, W, H) => {
+    c.fillStyle = tee; c.fillRect(0, 0, W, H);
+    if (!J) { print(c, W, H, 0); return; }
+    const jk = document.createElement('canvas'); jk.width = W; jk.height = H; const k = jk.getContext('2d'); fabric(k, W, H);
+    k.strokeStyle = J.seam; k.lineWidth = 5; k.beginPath(); k.moveTo(0, .55 * H); k.lineTo(.3 * W, .6 * H); k.moveTo(W, .55 * H); k.lineTo(.8 * W, .64 * H); k.lineTo(.62 * W, .6 * H); k.stroke();
+    k.globalAlpha = .6; k.strokeStyle = J.light; k.lineWidth = 3; k.strokeRect(.7 * W, .2 * H, .22 * W, .2 * H); k.strokeRect(-9, .9 * H, W + 18, 90); k.globalAlpha = 1;
+    k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.moveTo(.24 * W, -5); k.lineTo(.3 * W, H + 5); k.lineTo(.64 * W, H + 5); k.lineTo(.62 * W, .2 * H); k.lineTo(.66 * W, -5); k.fill();
+    c.shadowColor = '#23436a88'; c.shadowBlur = 14; c.drawImage(jk, 0, 0); c.shadowBlur = 0;
+    c.fillStyle = '#e9c21c'; c.beginPath(); c.arc(.9 * W, .12 * H, 17, 0, 7); c.fill();
+    print(c, W, H, 1);
+  });
+  function print(c, W, H) {
+    if (!o.print) return; c.save(); c.fillStyle = o.printColor ?? '#23262d'; c.translate(.5 * W, .17 * H); c.textAlign = 'center';
+    c.font = '700 86px "Arial Narrow","Liberation Sans Narrow",Impact,sans-serif'; o.print.forEach((l, i) => { c.save(); c.translate((i * .16) * W, (i * .27 + .06) * H); c.scale(.72, 1.15); c.fillText(l, 0, 0); c.restore(); }); c.restore();
+  }
+  const side = J ? mat('#fff', { map: paint(256, 256, (c, W, H) => { fabric(c, W, H); c.strokeStyle = J.seam; c.lineWidth = 3; c.strokeRect(-5, .56 * H, W + 10, 4); }) }) : mat(tee);
+  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, J ? side : mat(tee), side, mat('#fff', { map: front }), side]);
+  m.position.y = h / 2; g.add(m);
+  const collar = loft([[h - .02, .95, .78], [h + .12, .84, .74], [h + .2, .7, .62]], mat(skin), 3); g.add(collar);
+  return g;
+}
+
+function hat(o, s) { // cowboy hat, woven straw with a beaded band. Origin: top of the head.
+  const g = new THREE.Group(), r = rng(8);
+  const straw = paint(1024, 512, (c, w, h) => {
+    c.fillStyle = o.color; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) { // round straw beads on a loose grid
+      const x = (i % 50 + r() * .55 + (Math.floor(i / 50) % 2) * .5) * w / 50, y = (Math.floor(i / 50) + r() * .5) * h / 28, n = Math.sin(x * .013 + Math.sin(y * .02) * 2) * Math.cos(y * .017); c.fillStyle = n > .15 ? o.spots[0] : r() < .5 ? o.spots[1] : o.spots[2];
+      c.beginPath(); c.ellipse(x, y, 7 + r() * 2.6, 6.4 + r() * 2.2, r() * 3, 0, 7); c.fill();
+    }
+  });
+  const M = mat('#fff', { map: straw, side: THREE.DoubleSide, roughness: .9 }), W = s * 1.06, L = s * 1.18;
+  const weave = straw.clone(); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(1.6, .8); M.map = weave; const flat = new THREE.MeshStandardMaterial({ map: straw, side: THREE.DoubleSide, roughness: .9 });
+  const crown = loft([[0, W, L], [.25, W * .97, L * .98], [.6, W * .9, L * .94], [.84, W * .82, L * .88], [.93, W * .72, L * .8]], M, 3, 56, false), lid = loft([[.93, W * .72, L * .8], [.92, W * .52, L * .64], [.76, W * .16, L * .5]], flat, 3, 56);
+  for (let p = lid.geometry.attributes.position, u = lid.geometry.attributes.uv, i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * .4, p.getZ(i) * .8); // straight weave on top
+  g.add(lid);
+  g.add(crown);
+  const p = [], uv = [], ix = [], A = 72, R = 9; // brim: flat ring whose sides curl up and whose front and back dip
+  for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) {
+    const a = i / A * Math.PI * 2, k = j / R, sx = Math.sin(a), cz = Math.cos(a), rx = W / 2 * .97 + k * .46, rz = L / 2 * .97 + k * (cz > 0 ? .78 : .55);
+    p.push(sx * rx, .02 + k ** 1.8 * (sx * sx * .4 - cz * cz * .13), cz * rz); uv.push(i / A * 2, k * .6);
+  }
+  for (let j = 0; j < R; j++) for (let i = 0; i < A; i++) { const a = j * (A + 1) + i, b = a + A + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setIndex(ix); bg.computeVertexNormals();
+  straw.wrapS = straw.wrapT = THREE.RepeatWrapping;
+  const top = new THREE.Mesh(bg, mat('#fff', { map: straw, roughness: .9, side: THREE.FrontSide })), under = new THREE.Mesh(bg, mat(o.under, { side: THREE.BackSide, roughness: 1 }));
+  g.add(top, under);
+  const beads = paint(1024, 64, (c, w, h) => { c.fillStyle = '#20303a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { c.fillStyle = o.beads[i % o.beads.length]; c.beginPath(); c.roundRect(i * 25.6 + 2, 3, 21, 17, 6); c.fill(); c.beginPath(); c.roundRect(i * 25.6 + 2, 46, 21, 16, 6); c.fill(); c.fillStyle = i % 2 ? '#b9d7ea' : '#8fb9d8'; c.beginPath(); c.ellipse(i * 25.6 + 12, 33, 14, 12, 0, 0, 7); c.fill(); } });
+  g.add(loft([[.04, W * 1.03, L * 1.03], [.24, W * 1.0, L * 1.01]], mat('#fff', { map: beads }), 3, 56));
+  g.rotation.set(...(o.tilt ?? [0, 0, 0]).map(v => v * D)); g.position.y = o.y ?? -.2;
+  return g;
+}
+
+export const PROPS = {
+  mug: o => {
+    const g = new THREE.Group(), c = mat(o.color ?? '#f4f6f8', { side: THREE.DoubleSide, roughness: .4 });
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(.3, .28, .62, 40, 1, true), c), base = new THREE.Mesh(new THREE.CircleGeometry(.28, 40), c); base.rotation.x = Math.PI / 2; base.position.y = -.31;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.29, .018, 10, 40), c); rim.rotation.x = Math.PI / 2; rim.position.y = .31;
+    const drink = new THREE.Mesh(new THREE.CircleGeometry(.285, 40), new THREE.MeshBasicMaterial({ color: o.drink ?? '#08c22f' })); drink.rotation.x = -Math.PI / 2; drink.position.y = .235;
+    g.add(wall, base, rim, drink); return g;
+  },
+  keyboard: () => { // slab with keys, worn on the back
+    const g = new THREE.Group(), b = new THREE.Mesh(new THREE.BoxGeometry(.85, 2.7, .12), mat('#dfe3e8')); g.add(b);
+    const dark = mat('#4a4f59'); for (const x of [-.27, 0, .27]) { const s = new THREE.Mesh(new THREE.BoxGeometry(.1, 2.3, .05), dark); s.position.set(x, 0, -.08); g.add(s); }
+    const e = new THREE.Mesh(new THREE.BoxGeometry(.87, .5, .17), mat('#f3f5f7')); e.position.y = -1.1; g.add(e); return g;
+  },
+};
+
+export function makeActor(o) {
+  const S = { head: 1.2, neck: .15, torsoW: 1.7, torsoH: 1.85, torsoD: 1.15, leg: 2.35, arm: .74, armLen: .82, hand: 1.08, ...o.size };
+  const skin = mat(o.skin, { roughness: .6 }), J = o.jacket;
+  const sleeve = J ? mat('#fff', { map: paint(512, 256, cloth(J.color, J.dark, J.light, 5)) }) : mat(o.sleeves ?? o.shirt ?? o.skin);
+  const jeans = mat('#fff', { map: paint(512, 512, cloth(o.pants, '#050506', '#4a4c52', 11)) });
+  const shoe = mat(o.shoes, { roughness: .45 }), sole = mat('#e8ecee');
+  const node = (parent, name, x, y, z) => { const n = new THREE.Group(); n.name = name; n.position.set(x, y, z); parent.add(n); return n; };
+  const root = new THREE.Group(), hips = node(root, 'root', 0, S.leg, 0), box = {}, j = {};
+  j.torso = node(hips, 'torso', 0, 0, 0); j.torso.add(torso(o, [S.torsoW, S.torsoH, S.torsoD])); box.torso = [j.torso, [0, S.torsoH / 2, 0], [S.torsoW, S.torsoH, S.torsoD]];
+  j.neck = node(j.torso, 'neck', 0, S.torsoH + S.neck, 0);
+  const H = S.head, faceTex = Object.fromEntries(Object.entries(FACES).map(([k, f]) => [k, paint(512, 512, (c, w) => { c.fillStyle = o.skin; c.fillRect(0, 0, w, w); f(c, w); })]));
+  const faceM = mat('#fff', { map: faceTex[o.face ?? 'smile'], roughness: .6 }), hh = o.hat ? H - .26 : H, head = new THREE.Mesh(new THREE.BoxGeometry(H, hh, H), [skin, skin, skin, skin, faceM, skin]);
+  for (let u = head.geometry.attributes.uv, i = 0; i < u.count; i++) u.setY(i, u.getY(i) * hh / H); // corners stay under the hat
+  head.position.y = hh / 2; j.neck.add(head); box.head = [j.neck, [0, H / 2, 0], [H, H, H]];
+  if (o.hat) { const h = hat(o.hat, H); h.position.y += H; j.neck.add(h); }
+  const a = S.arm, L = S.armLen;
+  for (const [s, k] of [['L', 1], ['R', -1]]) {
+    const sh = j['shoulder' + s] = node(j.torso, 'shoulder' + s, k * (S.torsoW / 2 + a * .3), S.torsoH - .4, 0);
+    sh.add(loft([[-L - .12, a * .84, a * .9], [-L * .6, a * .96, a * 1.02], [-.15, a * 1.0, a * 1.06], [.08, a * .92, a * 1.0, -k * .05], [.24, a * .66, a * .78, -k * .13], [.31, a * .3, a * .36, -k * .2]], sleeve, 3));
+    const el = j['elbow' + s] = node(sh, 'elbow' + s, 0, -L, 0);
+    el.add(loft([[-.5, a * .84, a * .9], [-.46, a * .92, a * .98], [-.2, a * .9, a * .96], [.12, a * .84, a * .9], [.3, a * .5, a * .55]], sleeve, 3.4)); el.add(loft([[-.72, a * .62, a * .66], [-.4, a * .74, a * .8]], skin, 3));
+    const wr = j['wrist' + s] = node(el, 'wrist' + s, 0, -.62, 0); wr.scale.setScalar(S.hand);
+    wr.add(loft([[-.62, a * .3, a * .6, k * .02, .02], [-.5, a * .5, a * .92], [-.2, a * .62, a * 1.02], [.02, a * .6, a * .7]], skin, 3));
+    for (let i = 0; i < 4; i++) { const f = loft([[-.32, .13, .17, 0, .01], [-.27, .18, .22], [0, .2, .24]], skin, 2.4, 18); f.position.set(-k * .04, -.52, -.3 + i * .195); f.rotation.z = -k * (o.holds?.['hand' + s] ? 1.35 : .45); wr.add(f); }
+    const th = loft([[-.42, .12, .13], [-.34, .17, .18], [0, .2, .22]], skin, 2.4, 18); const grip = o.holds?.['hand' + s]; th.position.set(-k * .05, grip ? .15 : -.14, grip ? .12 : .33); th.rotation.set(grip ? 0 : -.5, 0, -k * (grip ? 1.25 : .25)); wr.add(th);
+    box['hand' + s] = [wr, [0, -.4, 0], [.5, .8, .85]]; box['arm' + s] = [sh, [0, -L / 2, 0], [a, L, a]]; box['fore' + s] = [el, [0, -.33, 0], [a, .66, a]];
+    const T = S.leg * .47, lw = S.torsoW / 2 - .06;
+    const hp = j['hip' + s] = node(hips, 'hip' + s, k * S.torsoW * .26, 0, 0);
+    hp.add(loft([[-T - .15, lw * .8, lw * .84], [-T * .6, lw * .86, lw * .9], [0, lw * .98, .95], [.1, lw * .8, .8]], jeans, 4));
+    const kn = j['knee' + s] = node(hp, 'knee' + s, 0, -T, 0), C = S.leg - T - .28;
+    kn.add(loft([[-C - .06, lw * .8, lw * .92], [-C * .5, lw * .78, lw * .84], [.05, lw * .8, lw * .84], [.22, lw * .5, lw * .55]], jeans, 4));
+    const an = j['ankle' + s] = node(kn, 'ankle' + s, 0, -C, 0);
+    an.add(loft([[-.28, .74, 1.16, 0, .19], [-.2, .8, 1.24, 0, .19], [-.15, .8, 1.24, 0, .19]], sole, 2.8), loft([[-.16, .77, 1.19, 0, .18], [-.02, .76, 1.06, 0, .12], [.12, .72, .86, 0, .02], [.2, .66, .72, 0, -.01]], shoe, 2.8));
+    box['foot' + s] = [an, [0, -.13, .19], [.8, .3, 1.24]]; box['shin' + s] = [kn, [0, -C / 2, 0], [lw * .8, C, lw * .84]]; box['thigh' + s] = [hp, [0, -T / 2, 0], [lw * .9, T, lw * .9]];
+  }
+  for (const [where, p] of Object.entries(o.holds ?? {})) {
+    const g = PROPS[p.prop](p); g.position.set(...(p.at ?? [0, 0, 0])); g.rotation.set(...(p.turn ?? [0, 0, 0]).map(v => v * D)); g.scale.setScalar(p.scale ?? 1);
+    ({ handL: j.wristL, handR: j.wristR, back: j.torso, head: j.neck })[where].add(g); box[p.prop] = [g, [0, 0, 0], [.6, .62, .6]];
+  }
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paint(128, 128, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, '#111a32e6'); g.addColorStop(.45, '#111a329a'); g.addColorStop(1, '#131c3300'); c.fillStyle = g; c.fillRect(0, 0, w, w); }) }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = .012;
+  root.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+  root.add(blob);
+  const e = new THREE.Euler(), quat = v => new THREE.Quaternion().setFromEuler(e.set(...v.map(x => x * D), 'YXZ'));
+  return {
+    root, joints: j, box,
+    ground() { // soft contact shadow under whatever part of the body is low
+      root.updateMatrixWorld(true); const lo = [9, 9], hi = [-9, -9], v = new THREE.Vector3();
+      for (const p of ['footL', 'footR', 'shinL', 'shinR', 'handL', 'handR']) { box[p][0].getWorldPosition(v); root.worldToLocal(v); if (v.y < 1) { lo[0] = Math.min(lo[0], v.x); hi[0] = Math.max(hi[0], v.x); lo[1] = Math.min(lo[1], v.z); hi[1] = Math.max(hi[1], v.z); } }
+      blob.visible = hi[0] >= lo[0]; blob.position.x = (lo[0] + hi[0]) / 2; blob.position.z = (lo[1] + hi[1]) / 2; blob.scale.set(hi[0] - lo[0] + 1.7, hi[1] - lo[1] + 1.9, 1);
+    },
+    face(name) { faceM.map = faceTex[name]; },
+    // Blend pose a into b by k. A pose: {move:[x,y,z], turn:[deg], <joint>:[deg]}. Anything left out is at rest.
+    pose(a, b = a, k = 0) {
+      const v = (p, n) => p[n] ?? [0, 0, 0], ma = v(a, 'move'), mb = v(b, 'move');
+      hips.position.set(ma[0] + (mb[0] - ma[0]) * k, S.leg + ma[1] + (mb[1] - ma[1]) * k, ma[2] + (mb[2] - ma[2]) * k);
+      hips.quaternion.copy(quat(v(a, 'turn'))).slerp(quat(v(b, 'turn')), k);
+      for (const n of JOINTS) j[n].quaternion.copy(quat(v(a, n))).slerp(quat(v(b, n)), k);
+    },
+    // World position of a landmark such as "head:+-+": part, then the x, y, z side of its box (0 = middle).
+    landmark(id) {
+      const [part, s] = id.split(':'), [n, c, d] = box[part], k = [...s].map(ch => ch === '+' ? .5 : ch === '-' ? -.5 : 0);
+      root.updateMatrixWorld(true); return n.localToWorld(new THREE.Vector3(c[0] + k[0] * d[0], c[1] + k[1] * d[1], c[2] + k[2] * d[2]));
+    },
+  };
+}

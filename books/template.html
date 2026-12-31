@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="claude:search" content="{{search}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+{{look}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1:focus{outline:0}h1,h2,h3{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(25px,3.2vw,34px)}h3{font-size:19px;line-height:1.25}
+p{margin:0 0 .85em;max-width:66ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+button,.btn{font:700 16px/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;min-height:46px;padding:12px 20px;border:2px solid var(--main);border-radius:6px;background:var(--main);color:var(--on-main);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+a{color:var(--link)}:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.hero{background:var(--hero);color:var(--hero-ink);overflow:hidden;position:relative;padding-bottom:0}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero .say{padding-bottom:clamp(28px,4vw,56px)}.hero .by{font-weight:700;margin:12px 0 16px}.hero p{font-size:18px}
+.hero svg{display:block;width:114%;height:auto;margin-bottom:-6px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.minute{background:var(--main);color:var(--on-main)}
+.minute .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(18px,4vw,56px)}
+.minute ol{margin:0;padding-left:1.4em;font-size:18px}.minute li{margin-bottom:.55em;padding-left:.3em;max-width:62ch}.minute li::marker{font-weight:700}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:20px}
+.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;width:min(320px,100%)}.bar i{display:block;height:100%;background:var(--main);transition:width .3s}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;list-style:none;margin:0;padding:0}
+.list a{display:grid;grid-template-columns:52px minmax(0,1fr);height:100%;color:inherit;text-decoration:none;background:var(--soft);border-radius:8px;overflow:hidden}
+.list b{display:grid;place-items:center;font:400 20px "Alfa Slab One",Rockwell,serif;border-right:3px dashed var(--bg)}
+.list .done b{background:var(--good);color:var(--on-good)}.list span{padding:14px 16px;font-size:15.5px;line-height:1.45}.list h3{margin-bottom:5px}.list strong{display:block;margin-top:6px;color:var(--good)}#again{margin-top:14px}.end{background:var(--soft);padding-bottom:0}.end .in{max-width:760px;text-align:center;padding-bottom:clamp(28px,4vw,56px)}.end p{margin:12px auto 20px}.end div div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.list a:hover h3{text-decoration:underline}
+.lesson{max-width:760px;margin:auto}.lesson nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:15px;margin-bottom:26px}
+.idea{background:var(--hero);color:var(--hero-ink);font-size:21px;line-height:1.4;font-weight:700;padding:20px 24px;border-radius:8px;margin:20px 0 26px;max-width:none}
+.lesson>p,.body p{font-size:18px}
+.box{background:var(--soft);border-radius:8px;padding:20px 24px;margin:24px 0}.box p:last-child{margin:0}.box h3{margin-bottom:8px}
+blockquote{margin:28px 0;padding:0;font:italic 22px/1.45 "Atkinson Hyperlegible",Verdana,sans-serif}blockquote footer{font:400 15px/1.4 "Atkinson Hyperlegible",Verdana,sans-serif;margin-top:6px}
+.check{border:2px solid var(--link)}.check h3{color:var(--link)}
+.opts{display:grid;gap:10px;margin:14px 0}.opts button{background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left;font-size:17px;line-height:1.4}
+.opts button:hover:not(:disabled){border-color:var(--ink)}.opts button:disabled{cursor:default}.opts .right{border-color:var(--good);background:var(--good);color:var(--on-good);font-weight:700}.opts .wrong{border-color:var(--main);border-style:dashed}
+.next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px}
+.all{list-style:none;margin:20px 0 0;padding:0;columns:2;column-gap:44px}.all li{break-inside:avoid;margin-bottom:18px}.all a{font-weight:700}
+.foot{background:var(--soft);font-size:15px}[hidden]{display:none!important}
+@media(max-width:820px){.hero .in,.minute .in{grid-template-columns:minmax(0,1fr)}.hero .say{padding-bottom:0}.hero svg{width:100%;max-width:520px;margin:0 auto -6px}.all{columns:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<main id="home">
+<header class="band hero"><div class="in"><div class="say"><h1>{{title}}</h1><p class="by">{{byline}}</p><p>{{hook}}</p><div class="acts"><a class="btn" id="go" href="#{{first}}">Start lesson 1</a><a class="btn ghost" href="#ideas">All {{count}} ideas on one page</a></div></div>{{cover}}</div></header>
+<section class="band minute"><div class="in"><h2>The whole book in one minute</h2><ol>{{minute}}</ol></div></section>
+<section class="band"><div class="in"><div class="head"><h2>{{count}} short lessons</h2><div><p id="prog" style="margin:0 0 6px"></p><div class="bar"><i id="fill"></i></div></div></div><ol class="list" id="list"></ol></div></section>
+</main>
+<main id="lesson" class="band" hidden></main>
+<main id="end" class="band end" hidden><div class="in"><h1 tabindex="-1">You finished the book</h1><p id="score"></p><div><a class="btn" href="#home">See all lessons</a><a class="btn ghost" href="#ideas">Review every idea</a><button class="btn ghost" id="reset">Start over</button></div></div></main>
+<main id="ideas-page" class="band" hidden><div class="in"><p><a href="#home">Back to the book</a></p><h1>Every idea, one page</h1><ul class="all" id="all"></ul></div></main>
+<footer class="band foot"><div class="in"><p>{{complete}}</p><p style="margin:0">{{source}} The boxes called “Reality check” are ours, not the author’s. This is for learning and is not financial, legal or medical advice.</p></div></footer>
+<script type="application/json" id="data">{{data}}</script>
+<script>{
+const L=JSON.parse(document.getElementById('data').textContent),KEY='lessons:{{slug}}',$=i=>document.getElementById(i),N=L.length;
+const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let S={done:{},quiz:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const link=i=>'#lesson-'+(i+1);
+const home=()=>{
+  const d=L.filter(l=>S.done[l.id]).length,right=L.filter(l=>S.quiz[l.id]===l.quiz.answer).length,n=L.findIndex(l=>!S.done[l.id]);
+  $('prog').textContent=d?d+' of '+N+' done, '+right+' quiz '+(right===1?'answer':'answers')+' right':'About '+Math.round(L.reduce((s,l)=>s+l.min,0))+' minutes in all';
+  $('fill').style.width=d/N*100+'%';
+  $('go').href=link(Math.max(n,0));$('go').textContent=!d?'Start lesson 1':n<0?'Read it again':'Carry on with lesson '+(n+1);
+  $('list').innerHTML=L.map((l,i)=>`<li><a href="${link(i)}" class="${S.done[l.id]?'done':''}"><b>${i+1}</b><span><h3>${e(l.title)}</h3>${e(l.idea)}${S.done[l.id]?' <strong>Done</strong>':''}</span></a></li>`).join('');
+};
+$('all').innerHTML=L.map((l,i)=>`<li><a href="${link(i)}">${i+1}. ${e(l.title)}</a><br>${e(l.idea)}</li>`).join('');
+const quiz=l=>{
+  const p=S.quiz[l.id],done=p!=null;
+  $('quiz').innerHTML=`<h3>Quick question</h3><p id="qq">${e(l.quiz.q)}</p><div class="opts" role="group" aria-labelledby="qq">${l.quiz.options.map((o,k)=>`<button data-k="${k}" ${done?'disabled':''} class="${done&&k===l.quiz.answer?'right':done&&k===p?'wrong':''}">${e(o)}${done&&k===l.quiz.answer?' (right answer)':done&&k===p?' (your answer)':''}</button>`).join('')}</div><div role="status">${done?`<p><strong>${p===l.quiz.answer?'Yes.':'Not quite.'}</strong> ${e(l.quiz.why)}</p>`:''}</div>${done?'<button class="btn ghost" id="again">Try again</button>':''}`;
+};
+const show=i=>{
+  const l=L[i],m=$('lesson');
+  m.innerHTML=`<article class="lesson"><nav aria-label="Lesson"><a href="#home">Back to the book</a><span>Lesson ${i+1} of ${N}, about ${l.min<1.5?'1 minute':Math.round(l.min)+' minutes'}</span></nav>
+<h1 tabindex="-1">${e(l.title)}</h1><p class="idea">${e(l.idea)}</p><div class="body">${l.body.map(t=>`<p>${e(t)}</p>`).join('')}</div>
+${l.story?`<section class="box"><h3>The story</h3><p>${e(l.story)}</p></section>`:''}${l.quote?`<blockquote>“${e(l.quote)}”<footer>${e(l.by||'{{author}}')}</footer></blockquote>`:''}
+${l.today?`<section class="box check"><h3>Reality check</h3><p>${e(l.today)}</p></section>`:''}<section class="box"><h3>Try it today</h3><p>${e(l.try_it)}</p></section><section class="box" id="quiz"></section>
+<div class="next">${i?`<a class="btn ghost" href="${link(i-1)}">Previous</a>`:'<span></span>'}<a class="btn" id="fin" href="${i<N-1?link(i+1):'#finished'}">${i<N-1?'Done, next lesson':'Finish the book'}</a></div></article>`;
+  quiz(l);
+  $('quiz').onclick=v=>{const b=v.target.closest('button');if(!b)return;if(b.id==='again')delete S.quiz[l.id];else S.quiz[l.id]=+b.dataset.k;save();quiz(l);($('again')||$('quiz').querySelector('button')).focus({preventScroll:true})};
+  $('fin').onclick=()=>{S.done[l.id]=1;save()};
+};
+const NAME=document.title;let from=null;
+const finish=()=>{const right=L.filter(l=>S.quiz[l.id]===l.quiz.answer).length,open=N-L.filter(l=>S.done[l.id]).length;
+  $('score').textContent='You got '+right+' of '+N+' quick questions right.'+(open?' You skipped '+open+(open===1?' lesson':' lessons')+' on the way.':' Pick one “Try it today” task and do it now.')};
+$('reset').onclick=()=>{S={done:{},quiz:{}};save();from=null;location.hash='#home'};
+let first=true;
+const route=()=>{
+  const h=location.hash.slice(1),i=/^lesson-(\d+)$/.test(h)?+h.slice(7)-1:-1,on=L[i]?'lesson':h==='ideas'?'ideas-page':h==='finished'?'end':'home';
+  for(const p of['home','lesson','end','ideas-page'])$(p).hidden=p!==on;
+  if(on==='lesson')show(i);else if(on==='home')home();else if(on==='end')finish();
+  document.title=on==='lesson'?(i+1)+'. '+L[i].title:NAME;
+  const card=on==='home'&&from!=null&&$('list').children[from]?.firstChild; // back to the card you left
+  if(card){card.scrollIntoView({block:'center',behavior:'instant'});card.focus({preventScroll:true})}
+  else if(!first||on!=='home'){scrollTo({top:0,behavior:'instant'});if(on==='lesson'||on==='end')$(on).querySelector('h1').focus({preventScroll:true})}
+  from=on==='lesson'?i:null;first=false;
+};
+addEventListener('hashchange',route);
+addEventListener('keydown',v=>{const m=location.hash.match(/^#lesson-(\d+)$/);if(!m||v.altKey||v.ctrlKey||v.metaKey||v.shiftKey)return;const i=+m[1]-1+(v.key==='ArrowRight'?1:v.key==='ArrowLeft'?-1:0);if(i!==+m[1]-1&&L[i])location.hash=link(i)});
+route();
+}</script></body></html>

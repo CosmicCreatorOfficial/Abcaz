@@ -17,6 +17,7 @@ description: Make or edit any video in this project from a script, an idea, a ra
 | A simple cut, trim, caption or audio fix | `ffmpeg-skill` |
 | Numbers or a CSV | `chart-animation` |
 | 3D scenes | `threejs-*` inside a HyperFrames project |
+| A Roblox-style or blocky 3D animation to copy or make | `video/blocky/`: read its README.md, then write only the JSON. Never build the 3D from scratch |
 | A link | `yt-dlp` first, then a row above. Only videos the person owns or may reuse |
 | A video whose style they like | Study its frames and write an original video in that style with `hyperframes`. `reverse-any-video` needs a paid HyperFrames plan; MotionClone needs Windows and ChatGPT |
 | Something none of these cover | Search `~/.video-tools/repos/awesome-list/data/skills.json`; ask before installing anything from it |
@@ -27,4 +28,5 @@ description: Make or edit any video in this project from a script, an idea, a ra
    - `python3 ~/.claude/skills/ffmpeg-skill/scripts/loudness.py in.mp4 -I -14 -o out.mp4`
    - `python3 ~/.claude/skills/ffmpeg-skill/scripts/check.py out.mp4 --platform reels`
    - Look at a contact sheet of frames. Fix cut-off or overlapping text and blank moments.
-7. Send the MP4. Never post or schedule it without a clear yes.
+7. Run the `quality-checker` agent on the MP4 and fix what it blocks.
+8. Send the MP4. Never post or schedule it without a clear yes.

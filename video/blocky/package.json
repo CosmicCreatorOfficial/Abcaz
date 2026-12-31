@@ -1,0 +1,1 @@
+{ "name": "blocky", "private": true, "type": "module", "description": "JSON in, blocky 3D animation out", "dependencies": { "three": "0.180.0" } }

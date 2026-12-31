@@ -1,0 +1,2291 @@
+{
+  "title": "The Art of Money Getting; or, Golden Rules for Making Money",
+  "author": "P. T. Barnum",
+  "year": 1880,
+  "source": "Project Gutenberg eBook #8581 (public domain), complete text",
+  "thesis": "Anyone in good health can make money; keeping it is the hard part. Lasting wealth comes from spending less than you earn, choosing work that suits you, giving it your whole effort, and dealing honestly with everyone.",
+  "sections": [
+    {
+      "id": "s01",
+      "title": "[Untitled opening, part 1: economy]",
+      "gist": "Making money is easy in America but keeping it is hard, so real economy means always spending less than you earn, not penny-pinching or showing off.",
+      "points": [
+        {
+          "id": "s01.p1",
+          "kind": "claim",
+          "weight": "must",
+          "point": "In the United States, a healthy person willing to take any respectable work for the time being can find well-paid employment.",
+          "quote": "it is not at all difficult for persons in good health to make money",
+          "flag": "Outdated: describes a 19th-century US with \"more land than people\" and uncrowded trades; ignores the barriers many people faced."
+        },
+        {
+          "id": "s01.p2",
+          "kind": "rule",
+          "weight": "should",
+          "point": "To become financially independent, set your mind on it and use the proper means, as you would for any other goal.",
+          "quote": "have only to set their minds upon it, and adopt the proper means"
+        },
+        {
+          "id": "s01.p3",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Making money is the easy part; keeping it is the most difficult thing in the world.",
+          "quote": "it is the most difficult thing in the world to keep it"
+        },
+        {
+          "id": "s01.p4",
+          "kind": "rule",
+          "weight": "must",
+          "point": "The road to wealth is simply to spend less than you earn.",
+          "quote": "It consists simply in expending less than we earn"
+        },
+        {
+          "id": "s01.p5",
+          "kind": "quote",
+          "weight": "should",
+          "point": "Barnum quotes Benjamin Franklin saying the road to wealth is as plain as the road to the mill.",
+          "quote": "as plain as the road to the mill",
+          "flag": "Loose quotation: Franklin's published wording is \"as plain as the way to market\"."
+        },
+        {
+          "id": "s01.p6",
+          "kind": "example",
+          "weight": "should",
+          "point": "Dickens's Mr. Micawber: on an income of twenty pounds, spending twenty pounds and sixpence makes you the most miserable of men, while spending nineteen pounds and sixpence makes you the happiest.",
+          "quote": "spend but nineteen pounds and sixpence is to be the happiest of mortals",
+          "flag": "Loose quotation: in David Copperfield the happy figure is nineteen pounds, nineteen shillings and sixpence."
+        },
+        {
+          "id": "s01.p7",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Misunderstanding economy causes perhaps more failures than almost any other mistake; many people think they understand it and do not.",
+          "quote": "many people think they understand economy when they really do not"
+        },
+        {
+          "id": "s01.p8",
+          "kind": "definition",
+          "weight": "must",
+          "point": "Economy is not meanness: saving cheese-parings and candle-ends or shaving two pence off the laundress's bill is not what it means.",
+          "quote": "Economy is not meanness"
+        },
+        {
+          "id": "s01.p9",
+          "kind": "reason",
+          "weight": "must",
+          "point": "False economists save in only one direction, then feel entitled to squander in others.",
+          "quote": "this class of persons let their economy apply in only one direction"
+        },
+        {
+          "id": "s01.p10",
+          "kind": "story",
+          "weight": "should",
+          "point": "A farmer's wife allows only one candle, so nobody can read in the evening. She saves five, six or ten dollars, but the information lost would far outweigh a ton of candles.",
+          "quote": "the information which might be derived from having the extra light would, of course, far outweigh a ton of candles"
+        },
+        {
+          "id": "s01.p11",
+          "kind": "story",
+          "weight": "should",
+          "point": "Feeling thrifty about candles, the same woman spends twenty or thirty dollars in the village on ribbons and frills, many of them unnecessary.",
+          "quote": "spend twenty or thirty dollars for ribbons and furbelows"
+        },
+        {
+          "id": "s01.p12",
+          "kind": "example",
+          "weight": "should",
+          "point": "Businessmen save old envelopes and scraps of paper, worth five or ten dollars a year, then feel free to waste time, give expensive parties and drive their carriages.",
+          "quote": "You find good businessmen who save all the old envelopes and scraps"
+        },
+        {
+          "id": "s01.p13",
+          "kind": "quote",
+          "weight": "should",
+          "point": "Franklin's name for this fault is saving at the spigot and wasting at the bung-hole: guarding the trickle while the barrel empties.",
+          "quote": "saving at the spigot and wasting at the bung-hole"
+        },
+        {
+          "id": "s01.p14",
+          "kind": "quote",
+          "weight": "color",
+          "point": "The magazine Punch compares such people to a man who bought a penny herring for dinner and hired a coach and four to take it home.",
+          "quote": "bought a penny herring for his family's dinner and then hired a coach and four to take it home"
+        },
+        {
+          "id": "s01.p15",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Barnum never knew anyone to succeed by this false kind of economy.",
+          "quote": "I never knew a man to succeed by practising this kind of economy"
+        },
+        {
+          "id": "s01.p16",
+          "kind": "definition",
+          "weight": "must",
+          "point": "True economy means always making income exceed outgo.",
+          "quote": "True economy consists in always making the income exceed the out-go"
+        },
+        {
+          "id": "s01.p17",
+          "kind": "rule",
+          "weight": "should",
+          "point": "To keep that margin, wear old clothes a little longer, skip the new gloves, mend the old dress and eat plainer food if need be.",
+          "quote": "Wear the old clothes a little longer if necessary; dispense with the new pair of gloves"
+        },
+        {
+          "id": "s01.p18",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "The one exception to always having a margin is an unforeseen accident.",
+          "quote": "unless some unforeseen accident occurs, there will be a margin in favor of the income"
+        },
+        {
+          "id": "s01.p19",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Put small savings out at interest, a penny here and a dollar there, and let them accumulate.",
+          "quote": "A penny here, and a dollar there, placed at interest, goes on accumulating"
+        },
+        {
+          "id": "s01.p20",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Economy takes some training, but once you are used to it, rational saving gives more satisfaction than irrational spending.",
+          "quote": "there is more satisfaction in rational saving than in irrational spending"
+        },
+        {
+          "id": "s01.p21",
+          "kind": "rule",
+          "weight": "must",
+          "point": "If you earn well but have no surplus at year's end, write down every item you spend and post it daily or weekly in two columns: \"necessaries\" (or \"comforts\") and \"luxuries\".",
+          "quote": "take a few sheets of paper and form them into a book and mark down every item of expenditure"
+        },
+        {
+          "id": "s01.p22",
+          "kind": "number",
+          "weight": "should",
+          "point": "In that spending book, the luxuries column will come out double, treble and frequently ten times the necessaries column.",
+          "quote": "the latter column will be double, treble, and frequently ten times greater than the former",
+          "flag": "Barnum's impression, not measured data."
+        },
+        {
+          "id": "s01.p23",
+          "kind": "claim",
+          "weight": "should",
+          "point": "The real comforts of life cost only a small part of what most of us can earn.",
+          "quote": "The real comforts of life cost but a small portion of what most of us can earn"
+        },
+        {
+          "id": "s01.p24",
+          "kind": "claim",
+          "weight": "must",
+          "point": "What ruins people is spending to impress others.",
+          "quote": "it is the eyes of others and not our own eyes which ruin us"
+        },
+        {
+          "id": "s01.p25",
+          "kind": "quote",
+          "weight": "color",
+          "point": "Franklin says that if everyone in the world but him were blind, he would not care about fine clothes or furniture.",
+          "quote": "If all the world were blind except myself I should not care for fine clothes or furniture"
+        },
+        {
+          "id": "s01.p26",
+          "kind": "claim",
+          "weight": "color",
+          "point": "Fear of gossip, of \"what Mrs. Grundy may say\", keeps many worthy families working to the bone.",
+          "quote": "keeps the noses of many worthy families to the grindstone"
+        },
+        {
+          "id": "s01.p27",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Being born \"free and equal\" is true in one sense, but we are not all born equally rich and never will be.",
+          "quote": "we are not all born equally rich, and we never shall be"
+        },
+        {
+          "id": "s01.p28",
+          "kind": "example",
+          "weight": "should",
+          "point": "A man earning one thousand dollars a year hires a horse and buggy to prove he is as good as an old acquaintance who now earns fifty thousand.",
+          "quote": "I will go and hire one and ride this afternoon on the same road that he does"
+        },
+        {
+          "id": "s01.p29",
+          "kind": "rule",
+          "weight": "must",
+          "point": "You prove you are as good as a richer person by behaving as well, not by pretending to be as rich.",
+          "quote": "you have only to behave as well as he does"
+        },
+        {
+          "id": "s01.p30",
+          "kind": "reason",
+          "weight": "should",
+          "point": "Putting on airs wastes time and money, makes your family scrimp at home, and in the end deceives nobody.",
+          "quote": "that you may keep up \"appearances,\" and, after all, deceive nobody"
+        },
+        {
+          "id": "s01.p31",
+          "kind": "example",
+          "weight": "color",
+          "point": "Mrs. Smith, jealous of a neighbor's thousand-dollar camel's hair shawl, makes her husband buy an imitation and sits beside her in church to look her equal.",
+          "quote": "she will sit in a pew right next to her neighbor in church",
+          "flag": "Dated gender stereotype."
+        },
+        {
+          "id": "s01.p32",
+          "kind": "claim",
+          "weight": "should",
+          "point": "In a country that believes in majority rule, people still let a handful of self-styled aristocrats set a false standard, and keep themselves poor trying to reach it.",
+          "quote": "in endeavoring to rise to that standard, we constantly keep ourselves poor"
+        },
+        {
+          "id": "s01.p33",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Be a law unto yourself: regulate spending by income and lay up something for a rainy day.",
+          "quote": "we will regulate our out-go by our income, and lay up something for a rainy day"
+        },
+        {
+          "id": "s01.p34",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Like causes produce like effects: people who spend right up to their means, with no thought of a setback, can never become financially independent.",
+          "quote": "You cannot accumulate a fortune by taking the road that leads to poverty"
+        },
+        {
+          "id": "s01.p35",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Cutting back is hard at first for people used to indulging every whim: a smaller house, cheaper furniture and clothes, fewer servants and less entertainment feel like great self-denial.",
+          "quote": "will find it hard, at first, to cut down their various unnecessary expenses"
+        },
+        {
+          "id": "s01.p36",
+          "kind": "rule",
+          "weight": "should",
+          "point": "Start a \"nest-egg\", a small sum at interest or judiciously invested in land; adding to it becomes a surprising pleasure and builds economical habits.",
+          "quote": "surprised at the pleasure to be derived from constantly adding to their little \"pile,\""
+        },
+        {
+          "id": "s01.p37",
+          "kind": "example",
+          "weight": "should",
+          "point": "Simple pleasures beat costly ones: water over champagne, a brisk walk over a fine coach, an evening of family reading or games over a fifty- or five-hundred-dollar party.",
+          "quote": "a cold bath and a brisk walk will prove more exhilarating than a ride in the finest coach"
+        },
+        {
+          "id": "s01.p38",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Thousands stay poor, and tens of thousands become poor after earning enough for life, because they plan their living on too large a scale.",
+          "quote": "in consequence of laying their plans of living on too broad a platform"
+        },
+        {
+          "id": "s01.p39",
+          "kind": "number",
+          "weight": "should",
+          "point": "Some families spend twenty thousand dollars a year or more and could scarcely live on less; others often get more solid enjoyment from a twentieth of that.",
+          "quote": "others secure more solid enjoyment frequently on a twentieth part of that amount"
+        },
+        {
+          "id": "s01.p40",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Prosperity, especially sudden prosperity, is a harder test than adversity.",
+          "quote": "Prosperity is a more severe ordeal than adversity, especially sudden prosperity"
+        },
+        {
+          "id": "s01.p41",
+          "kind": "quote",
+          "weight": "color",
+          "point": "A proverb Barnum calls old and true: easy come, easy go.",
+          "quote": "Easy come, easy go"
+        },
+        {
+          "id": "s01.p42",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Pride and vanity eat away any fortune, small or great.",
+          "quote": "the undying canker-worm which gnaws the very vitals of a man's worldly possessions"
+        },
+        {
+          "id": "s01.p43",
+          "kind": "reason",
+          "weight": "must",
+          "point": "As people begin to prosper they start buying luxuries, until expenses swallow their income and keeping up appearances ruins them.",
+          "quote": "in a short time their expenses swallow up their income"
+        },
+        {
+          "id": "s01.p44",
+          "kind": "story",
+          "weight": "should",
+          "point": "A newly prosperous gentleman's wife wanted an elegant sofa. It needed matching chairs, sideboards, carpets and tables, and finally a new house to suit the furniture: thirty thousand dollars in all.",
+          "quote": "summing up an outlay of thirty thousand dollars, caused by that single sofa"
+        },
+        {
+          "id": "s01.p45",
+          "kind": "number",
+          "weight": "should",
+          "point": "The sofa also led to running costs of eleven thousand dollars a year. Ten years earlier the family had lived in more real comfort, with less care, on as many hundreds.",
+          "quote": "we lived with much more real comfort, because with much less care, on as many hundreds"
+        },
+        {
+          "id": "s01.p46",
+          "kind": "story",
+          "weight": "should",
+          "point": "The owner says the sofa would have bankrupted him but for exceptional prosperity and his checking the urge to \"cut a dash\".",
+          "quote": "that sofa would have brought me to inevitable bankruptcy"
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "title": "[Untitled opening, part 2: health]",
+      "gist": "Good health is the foundation of success and happiness, so obey nature's laws and give up tobacco and drink.",
+      "points": [
+        {
+          "id": "s02.p1",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Good health is the foundation of success in life and the basis of happiness.",
+          "quote": "The foundation of success in life is good health"
+        },
+        {
+          "id": "s02.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "A sick person cannot easily build a fortune, because sickness takes away ambition, incentive and force.",
+          "quote": "He has no ambition; no incentive; no force"
+        },
+        {
+          "id": "s02.p3",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "Some people have bad health they cannot help and should not be expected to accumulate wealth, but a great many in poor health need not be so.",
+          "quote": "there are a great many in poor health who need not be so",
+          "flag": "Dated and sweeping: many people with illness or disability do build wealth."
+        },
+        {
+          "id": "s02.p4",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Study the laws of health, which are the laws of nature; the closer you keep to them, the healthier you are.",
+          "quote": "The nearer we keep to the laws of nature, the nearer we are to good health",
+          "flag": "Outdated framing: \"natural\" is not a reliable guide to what is healthy."
+        },
+        {
+          "id": "s02.p5",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Ignorance of nature's laws is no excuse: breaking them always brings the penalty.",
+          "quote": "their infraction always brings the penalty"
+        },
+        {
+          "id": "s02.p6",
+          "kind": "example",
+          "weight": "color",
+          "point": "A child who puts a finger in a flame without knowing better still gets burned.",
+          "quote": "A child may thrust its finger into the flames without knowing it will burn"
+        },
+        {
+          "id": "s02.p7",
+          "kind": "example",
+          "weight": "should",
+          "point": "Ancestors who knew little about ventilation slept shut up in seven-by-nine-foot bedrooms, and were probably saved by a crack in the window or door.",
+          "quote": "Probably some big crack in the window, or in the door, let in a little fresh air",
+          "flag": "Outdated science: ordinary rooms are not airtight, so suffocation was not the real risk, though fresh air does matter."
+        },
+        {
+          "id": "s02.p8",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Many people knowingly break nature's laws, against their better impulses, for the sake of fashion.",
+          "quote": "Many persons knowingly violate the laws of nature against their better impulses, for the sake of fashion"
+        },
+        {
+          "id": "s02.p9",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Tobacco is a poisonous, unnatural habit that people train themselves to love, until it takes hold of them.",
+          "quote": "They have got hold of a poisonous, filthy weed, or rather that takes a firm hold of them"
+        },
+        {
+          "id": "s02.p10",
+          "kind": "reason",
+          "weight": "should",
+          "point": "An artificial appetite is dangerous because it feeds on itself and grows stronger than natural desire.",
+          "quote": "an artificial habit is stronger than nature"
+        },
+        {
+          "id": "s02.p11",
+          "kind": "example",
+          "weight": "color",
+          "point": "An old tobacco-chewer would give up roast beef more easily than tobacco.",
+          "quote": "He can give up roast beef easier than give up the weed"
+        },
+        {
+          "id": "s02.p12",
+          "kind": "example",
+          "weight": "color",
+          "point": "Chewers spit tobacco juice on carpets and floors and sometimes on their wives, who must often wish them out of the house.",
+          "quote": "married men who run about spitting tobacco juice on the carpet"
+        },
+        {
+          "id": "s02.p13",
+          "kind": "story",
+          "weight": "should",
+          "point": "Little Tommy and Johnny try uncle John's pipe to feel like men. It tastes bitter and makes Johnny ill, but they persist until they are hooked.",
+          "quote": "become the victims of acquired tastes"
+        },
+        {
+          "id": "s02.p14",
+          "kind": "story",
+          "weight": "should",
+          "point": "Barnum once smoked ten or fifteen cigars a day, and had not smoked for fourteen years when he wrote this.",
+          "quote": "having gone so far as to smoke ten or fifteen cigars a day"
+        },
+        {
+          "id": "s02.p15",
+          "kind": "claim",
+          "weight": "should",
+          "point": "The more you smoke, the more you crave: each cigar only excites the desire for the next.",
+          "quote": "the last cigar smoked simply excites the desire for another"
+        },
+        {
+          "id": "s02.p16",
+          "kind": "example",
+          "weight": "color",
+          "point": "A chewer takes the tobacco out of his mouth to drink, which Barnum says proves the appetite for rum is even stronger.",
+          "quote": "the appetite for rum is even stronger than that for tobacco",
+          "flag": "Doubtful reasoning: a joke, not evidence."
+        },
+        {
+          "id": "s02.p17",
+          "kind": "example",
+          "weight": "color",
+          "point": "Offered the finest imported fruit, a chewer refuses because his mouth is full of tobacco, which has dulled his taste for fruit.",
+          "quote": "No, I thank you, I have got tobacco in my mouth"
+        },
+        {
+          "id": "s02.p18",
+          "kind": "story",
+          "weight": "should",
+          "point": "Barnum smoked until he trembled, blood rushed to his head and palpitations made him fear heart disease; his doctor told him to stop, and he did.",
+          "quote": "I had a palpitation of the heart which I thought was heart disease"
+        },
+        {
+          "id": "s02.p19",
+          "kind": "reason",
+          "weight": "should",
+          "point": "Smoking cost Barnum his health and a great deal of money, and set a bad example.",
+          "quote": "I was not only injuring my health and spending a great deal of money, but I was setting a bad example"
+        },
+        {
+          "id": "s02.p20",
+          "kind": "quote",
+          "weight": "color",
+          "point": "No young man ever looked as fine behind a cigar or pipe as he thought he did.",
+          "quote": "No young man in the world ever looked so beautiful, as he thought he did, behind a fifteen cent cigar"
+        },
+        {
+          "id": "s02.p21",
+          "kind": "claim",
+          "weight": "must",
+          "point": "The warning against tobacco applies with tenfold force to alcohol.",
+          "quote": "These remarks apply with tenfold force to the use of intoxicating drinks",
+          "flag": "Outdated comparison: today smoking is known to be at least as deadly as alcohol."
+        },
+        {
+          "id": "s02.p22",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Making money needs a clear brain, for planning ahead and examining every detail; drink muddles the brain and warps judgment, whatever a person's intelligence.",
+          "quote": "To make money, requires a clear brain"
+        },
+        {
+          "id": "s02.p23",
+          "kind": "example",
+          "weight": "should",
+          "point": "Drink costs business in three ways: opportunities pass during a \"social glass\", foolish bargains are made while feeling rich, and important chances are put off forever.",
+          "quote": "How many foolish bargains have been made under the influence"
+        },
+        {
+          "id": "s02.p24",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Barnum calls alcohol an unmitigated evil, the parent of nearly every other evil in the country.",
+          "quote": "It is the parent of nearly every other evil in our country",
+          "flag": "Sweeping temperance-era claim."
+        },
+        {
+          "id": "s02.p25",
+          "kind": "example",
+          "weight": "color",
+          "point": "Barnum compares drinking to opium smoking by \"the Chinese\" and says drink destroys a businessman's success just as much.",
+          "quote": "quite as destructive to the success of the business man as the latter",
+          "flag": "Offensive ethnic stereotype."
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "title": "DON'T MISTAKE YOUR VOCATION",
+      "gist": "Choose work that suits your natural tastes and talents, because you cannot succeed in work you were not made for.",
+      "points": [
+        {
+          "id": "s03.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "The safest plan for a young person starting out is to choose the work most congenial to their tastes.",
+          "quote": "select the vocation which is most congenial to his tastes"
+        },
+        {
+          "id": "s03.p2",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Parents and guardians are often careless about this.",
+          "quote": "Parents and guardians are often quite too negligent in regard to this"
+        },
+        {
+          "id": "s03.p3",
+          "kind": "example",
+          "weight": "should",
+          "point": "A father assigns his five sons to be clergyman, lawyer, doctor, farmer and goldsmith, choosing Sammy's trade because it looks genteel and ignoring his inclinations.",
+          "quote": "regardless of Sam's natural inclinations, or genius"
+        },
+        {
+          "id": "s03.p4",
+          "kind": "reason",
+          "weight": "must",
+          "point": "People are born with different aptitudes, as varied as their faces.",
+          "quote": "There is as much diversity in our brains as in our countenances"
+        },
+        {
+          "id": "s03.p5",
+          "kind": "example",
+          "weight": "should",
+          "point": "Among a dozen ten-year-old boys, two or three will be whittling devices or working with locks. They are natural mechanics; the others have different aptitudes.",
+          "quote": "you will soon observe two or three are \"whittling\" out some ingenious device"
+        },
+        {
+          "id": "s03.p6",
+          "kind": "story",
+          "weight": "should",
+          "point": "Barnum had no mechanical gift: he could not whittle a cider tap that did not leak, make a usable pen or understand a steam engine.",
+          "quote": "I never had ingenuity enough to whittle a cider tap so it would not leak"
+        },
+        {
+          "id": "s03.p7",
+          "kind": "example",
+          "weight": "should",
+          "point": "Force such a boy into watchmaking and after five or seven years he might reassemble a watch, but he would work uphill all his life and seize every excuse to idle.",
+          "quote": "all through life he would be working up hill and seizing every excuse for leaving his work"
+        },
+        {
+          "id": "s03.p8",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Unless you enter the work nature intended and that best suits your particular genius, you cannot succeed.",
+          "quote": "Unless a man enters upon the vocation intended for him by nature, and best suited to his peculiar genius, he cannot succeed",
+          "flag": "Overstated: skill and interest can also be developed by practice."
+        },
+        {
+          "id": "s03.p9",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Barnum believes the majority do find their right vocation.",
+          "quote": "the majority of persons do find their right vocation"
+        },
+        {
+          "id": "s03.p10",
+          "kind": "example",
+          "weight": "color",
+          "point": "Misplaced people exist at every level: the \"learned blacksmith\" should have taught languages, while some lawyers, doctors and clergymen were better fitted for the anvil.",
+          "quote": "better fitted by nature for the anvil or the lapstone"
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "title": "SELECT THE RIGHT LOCATION",
+      "gist": "Even the right work fails in the wrong place, so go where there are customers and room for you.",
+      "points": [
+        {
+          "id": "s04.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "After finding the right vocation, choose the proper location with care.",
+          "quote": "After securing the right vocation, you must be careful to select the proper location"
+        },
+        {
+          "id": "s04.p2",
+          "kind": "example",
+          "weight": "should",
+          "point": "You could run a hotel like clockwork for five hundred guests a day, but in a small village with no railroad or public travel the location would ruin you.",
+          "quote": "the location would be your ruin"
+        },
+        {
+          "id": "s04.p3",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Do not start a business where there are already enough to meet all the demand.",
+          "quote": "do not commence business where there are already enough to meet all demands in the same occupation"
+        },
+        {
+          "id": "s04.p4",
+          "kind": "story",
+          "weight": "should",
+          "point": "In London in 1858 Barnum visited a Holborn \"penny show\" and met the sharpest showman he had ever seen.",
+          "quote": "he proved to be the sharpest man in that line I had ever met"
+        },
+        {
+          "id": "s04.p5",
+          "kind": "story",
+          "weight": "color",
+          "point": "Challenged that his wax Henry VIII was thin although the king was famously stout, the showman said Barnum would be lean too if he had sat there as long.",
+          "quote": "you would be lean and lank yourself if you sat there as long as he has"
+        },
+        {
+          "id": "s04.p6",
+          "kind": "story",
+          "weight": "color",
+          "point": "As Barnum left, beaten in argument, the showman pointed him out to the street crowd as proof of his respectable visitors.",
+          "quote": "I beg to draw your attention to the respectable character of my visitors"
+        },
+        {
+          "id": "s04.p7",
+          "kind": "story",
+          "weight": "should",
+          "point": "Barnum told him he was an excellent showman in a bad location, and offered him two years' work in America, after which he could go out on his own.",
+          "quote": "you are an excellent showman, but you have selected a bad location"
+        },
+        {
+          "id": "s04.p8",
+          "kind": "story",
+          "weight": "should",
+          "point": "The showman worked two years in Barnum's New York Museum, then ran a traveling show out of New Orleans, and became worth sixty thousand dollars.",
+          "quote": "To-day he is worth sixty thousand dollars"
+        },
+        {
+          "id": "s04.p9",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Barnum credits the showman's fortune simply to having both the right vocation and the proper location.",
+          "quote": "simply because he selected the right vocation and also secured the proper location"
+        },
+        {
+          "id": "s04.p10",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "A proverb says that three moves are as bad as a fire, but if you are already in the fire, it hardly matters how soon or how often you move.",
+          "quote": "when a man is in the fire, it matters but little how soon or how often he removes"
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "title": "AVOID DEBT",
+      "gist": "Never borrow for things you eat, drink or wear, because interest works against you day and night; make it work for you instead.",
+      "points": [
+        {
+          "id": "s05.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Young people starting out should avoid running into debt.",
+          "quote": "Young men starting in life should avoid running into debt"
+        },
+        {
+          "id": "s05.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Scarcely anything drags a person down like debt: it is slavish and robs you of self-respect.",
+          "quote": "Debt robs a man of his self-respect, and makes him almost despise himself"
+        },
+        {
+          "id": "s05.p3",
+          "kind": "example",
+          "weight": "should",
+          "point": "A young man boasts of getting a suit on credit as if it were a gift. If he pays and borrows again, he forms a habit that keeps him poor for life.",
+          "quote": "he is adopting a habit which will keep him in poverty through life"
+        },
+        {
+          "id": "s05.p4",
+          "kind": "definition",
+          "weight": "should",
+          "point": "Paying for what you have already eaten up or worn out is \"working for a dead horse\": you labor with nothing to show for it.",
+          "quote": "this is properly termed \"working for a dead horse.\""
+        },
+        {
+          "id": "s05.p5",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "This warning does not cover merchants trading on credit, or people who buy on credit to resell at a profit.",
+          "quote": "I do not speak of merchants buying and selling on credit"
+        },
+        {
+          "id": "s05.p6",
+          "kind": "quote",
+          "weight": "should",
+          "point": "An old Quaker told his farmer son never to borrow, but if he must, to borrow for manure, because that helps pay the debt back.",
+          "quote": "if thee gets trusted for anything, let it be for 'manure,' because that will help thee pay it back again"
+        },
+        {
+          "id": "s05.p7",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "A small debt to buy country land, as Mr. Beecher advised young men, may be safe to a limited extent.",
+          "quote": "This may be safe to a limited extent",
+          "flag": "Dated money advice: land debt can still be risky and depends on terms and income."
+        },
+        {
+          "id": "s05.p8",
+          "kind": "quote",
+          "weight": "color",
+          "point": "Beecher says that debt for land plus marriage will keep a young man straight, or nothing will.",
+          "quote": "these two things will keep him straight, or nothing will"
+        },
+        {
+          "id": "s05.p9",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Do not go into debt for what you eat, drink and wear.",
+          "quote": "getting in debt for what you eat and drink and wear is to be avoided"
+        },
+        {
+          "id": "s05.p10",
+          "kind": "reason",
+          "weight": "should",
+          "point": "Store credit leads families to buy many things they could have done without.",
+          "quote": "purchase many things which might have been dispensed with"
+        },
+        {
+          "id": "s05.p11",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Do not assume a creditor will overlook a late payment; nobody has a better memory than a creditor.",
+          "quote": "There is no class of people in the world, who have such good memories as creditors"
+        },
+        {
+          "id": "s05.p12",
+          "kind": "reason",
+          "weight": "should",
+          "point": "If you cannot pay when due, you break your promise, probably lie about it, or borrow elsewhere and sink deeper.",
+          "quote": "that only involves you the deeper"
+        },
+        {
+          "id": "s05.p13",
+          "kind": "story",
+          "weight": "color",
+          "point": "A boss jokes that his slow apprentice Horatio must have met a snail, since he could never have overtaken one. A creditor, though, will always catch you.",
+          "quote": "You must have met him then, for I am sure you never overtook one"
+        },
+        {
+          "id": "s05.p14",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Once you sign an interest-bearing note, the creditor wakes up richer each morning and you poorer, because interest builds while you both sleep.",
+          "quote": "you grow poorer while you are sleeping, for the interest is accumulating against you"
+        },
+        {
+          "id": "s05.p15",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Money is like fire: an excellent servant but a terrible master.",
+          "quote": "it is a very excellent servant but a terrible master"
+        },
+        {
+          "id": "s05.p16",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Make money work for you: well secured and at interest, nothing works so faithfully, night and day.",
+          "quote": "There is nothing animate or inanimate that will work so faithfully as money when placed at interest, well secured",
+          "flag": "Dated money advice: returns after inflation and tax can be small, and no investment is free of risk."
+        },
+        {
+          "id": "s05.p17",
+          "kind": "example",
+          "weight": "should",
+          "point": "Strict Connecticut Puritans woke on Monday considerably richer than on Saturday night, because their money at interest had worked all Sunday, according to law.",
+          "quote": "their money placed at interest had worked faithfully for them all day Sunday, according to law"
+        },
+        {
+          "id": "s05.p18",
+          "kind": "claim",
+          "weight": "must",
+          "point": "If you let interest work against you, you have no chance of financial success.",
+          "quote": "if you do there is no chance for success in life so far as money is concerned"
+        },
+        {
+          "id": "s05.p19",
+          "kind": "example",
+          "weight": "color",
+          "point": "Connecticut's old Puritan laws were so strict, it was said, that a man was fined for kissing his wife on Sunday.",
+          "quote": "they fined a man for kissing his wife on Sunday",
+          "flag": "Hearsay: repeated by Barnum as a saying, not a documented law."
+        },
+        {
+          "id": "s05.p20",
+          "kind": "quote",
+          "weight": "must",
+          "point": "John Randolph of Virginia told Congress he had found the philosopher's stone: pay as you go.",
+          "quote": "I have discovered the philosopher's stone: pay as you go"
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "title": "PERSEVERE",
+      "gist": "Once you are on the right path, keep going with self-reliance, because hesitation loses the prize.",
+      "points": [
+        {
+          "id": "s06.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "When you are on the right path, you must persevere.",
+          "quote": "When a man is in the right path, he must persevere"
+        },
+        {
+          "id": "s06.p2",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Some people are \"born tired\", lazy and without self-reliance, but these qualities can be cultivated.",
+          "quote": "But they can cultivate these qualities"
+        },
+        {
+          "id": "s06.p3",
+          "kind": "quote",
+          "weight": "should",
+          "point": "Davy Crockett's motto: be sure you are right, then go ahead.",
+          "quote": "Be sure you are right, then go ahead"
+        },
+        {
+          "id": "s06.p4",
+          "kind": "rule",
+          "weight": "should",
+          "point": "Cultivate \"go-aheaditiveness\": do not let the \"blues\" make you slacken in the struggle for independence.",
+          "quote": "this determination not to let the \"horrors\" or the \"blues\" take possession of you",
+          "flag": "Dated: treats low mood as a matter of will; depression is a health condition."
+        },
+        {
+          "id": "s06.p5",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Many people almost reach their goal, then lose faith in themselves, ease off and lose the prize forever.",
+          "quote": "How many have almost reached the goal of their ambition"
+        },
+        {
+          "id": "s06.p6",
+          "kind": "quote",
+          "weight": "color",
+          "point": "Shakespeare: there is a tide in human affairs that leads to fortune if taken at the flood.",
+          "quote": "There is a tide in the affairs of men, Which, taken at the flood, leads on to fortune"
+        },
+        {
+          "id": "s06.p7",
+          "kind": "reason",
+          "weight": "should",
+          "point": "If you hesitate, someone bolder will reach out and take the prize.",
+          "quote": "If you hesitate, some bolder hand will stretch out before you and get the prize"
+        },
+        {
+          "id": "s06.p8",
+          "kind": "quote",
+          "weight": "color",
+          "point": "Solomon: a slack hand makes you poor and a diligent hand makes you rich.",
+          "quote": "the hand of the diligent maketh rich"
+        },
+        {
+          "id": "s06.p9",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Perseverance is sometimes another word for self-reliance: until you can rely on yourself, do not expect to succeed.",
+          "quote": "Until you can get so that you can rely upon yourself, you need not expect to succeed"
+        },
+        {
+          "id": "s06.p10",
+          "kind": "reason",
+          "weight": "should",
+          "point": "Gloomy people borrow trouble, ask everyone for advice and are blown about by each opinion.",
+          "quote": "they will be governed by one wind and blown by another, and cannot rely upon themselves"
+        },
+        {
+          "id": "s06.p11",
+          "kind": "example",
+          "weight": "should",
+          "point": "Barnum knew people who killed themselves over money losses, and others who got through worse losses by perseverance and faith that they were doing right.",
+          "quote": "have bridged them over by simple perseverance",
+          "flag": "Sensitive: mentions suicide, and implies it is a failure of perseverance. Handle with care."
+        },
+        {
+          "id": "s06.p12",
+          "kind": "example",
+          "weight": "should",
+          "point": "Of two equally trained and gifted generals, the one who halts to reflect when he hears of enemy cannon is ruined; the one who presses on with determination triumphs.",
+          "quote": "He wants time to reflect; his hesitation is his ruin"
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "title": "WHATEVER YOU DO, DO IT WITH ALL YOUR MIGHT",
+      "gist": "Work thoroughly and without delay, and do your own part before trusting to Providence or luck.",
+      "points": [
+        {
+          "id": "s07.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Work with all your might, early and late if necessary, leaving no stone unturned.",
+          "quote": "Work at it, if necessary, early and late, in season and out of season"
+        },
+        {
+          "id": "s07.p2",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Never put off for even an hour what can be done just as well now.",
+          "quote": "never deferring for a single hour that which can be done just as well now"
+        },
+        {
+          "id": "s07.p3",
+          "kind": "quote",
+          "weight": "should",
+          "point": "Proverb: whatever is worth doing at all is worth doing well.",
+          "quote": "Whatever is worth doing at all, is worth doing well"
+        },
+        {
+          "id": "s07.p4",
+          "kind": "reason",
+          "weight": "must",
+          "point": "One person makes a fortune by doing his business thoroughly while his neighbor stays poor for life by half doing it.",
+          "quote": "his neighbor remains poor for life, because he only half does it"
+        },
+        {
+          "id": "s07.p5",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Ambition, energy, industry and perseverance are indispensable for success in business.",
+          "quote": "Ambition, energy, industry, perseverance, are indispensable requisites for success in business"
+        },
+        {
+          "id": "s07.p6",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Fortune favors the brave and never helps those who do not help themselves.",
+          "quote": "Fortune always favors the brave, and never helps a man who does not help himself"
+        },
+        {
+          "id": "s07.p7",
+          "kind": "example",
+          "weight": "should",
+          "point": "People who wait, like Mr. Micawber, for something to \"turn up\" usually find the poorhouse or the jail, because idleness breeds bad habits.",
+          "quote": "To such men one of two things usually \"turns up:\" the poorhouse or the jail",
+          "flag": "Harsh and dated view of poverty as idleness."
+        },
+        {
+          "id": "s07.p8",
+          "kind": "story",
+          "weight": "should",
+          "point": "A penniless spendthrift tells a rich man that all the world's money should be divided equally. Told that people like him would spend it in two months, he answers: divide again.",
+          "quote": "Oh! divide again; keep dividing, of course"
+        },
+        {
+          "id": "s07.p9",
+          "kind": "story",
+          "weight": "color",
+          "point": "A London pauper thrown out of a cheap boarding-house for not paying his bill was carrying his plan to pay off England's national debt without a penny.",
+          "quote": "his plan for paying off the national debt of England without the aid of a penny"
+        },
+        {
+          "id": "s07.p10",
+          "kind": "quote",
+          "weight": "color",
+          "point": "Cromwell: do not only trust in Providence, but keep the powder dry.",
+          "quote": "not only trust in Providence, but keep the powder dry"
+        },
+        {
+          "id": "s07.p11",
+          "kind": "story",
+          "weight": "should",
+          "point": "Mahomet heard a tired follower say he would loose his camel and trust it to God. He replied: tie your camel, and trust it to God.",
+          "quote": "tie thy camel, and trust it to God",
+          "flag": "\"Mahomet\" is an old spelling; use \"Muhammad\"."
+        },
+        {
+          "id": "s07.p12",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Do all you can for yourself, then trust to Providence or luck for the rest.",
+          "quote": "Do all you can for yourselves, and then trust to Providence, or luck, or whatever you please to call it"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "title": "DEPEND UPON YOUR OWN PERSONAL EXERTIONS.",
+      "gist": "Know your business through your own work and experience, combine caution with boldness, and do not count on luck.",
+      "points": [
+        {
+          "id": "s08.p1",
+          "kind": "claim",
+          "weight": "must",
+          "point": "An owner's eye is often worth more than the hands of a dozen employees.",
+          "quote": "The eye of the employer is often worth more than the hands of a dozen employees"
+        },
+        {
+          "id": "s08.p2",
+          "kind": "reason",
+          "weight": "should",
+          "point": "An agent cannot be as faithful to an employer as to himself; even the best employees overlook important points an owner would catch.",
+          "quote": "an agent cannot be so faithful to his employer as to himself"
+        },
+        {
+          "id": "s08.p3",
+          "kind": "rule",
+          "weight": "must",
+          "point": "You must understand your business to succeed, and you only learn it thoroughly through personal application and experience.",
+          "quote": "nobody can understand his business thoroughly unless he learns it by personal application and experience"
+        },
+        {
+          "id": "s08.p4",
+          "kind": "claim",
+          "weight": "should",
+          "point": "You will make mistakes nearly every day, and they help you if you heed them.",
+          "quote": "these very mistakes are helps to him in the way of experiences if he but heeds them"
+        },
+        {
+          "id": "s08.p5",
+          "kind": "story",
+          "weight": "should",
+          "point": "A Yankee tin-peddler cheated on the quality of his goods said there was a little information to be gained every day, and he would never be cheated that way again.",
+          "quote": "I will never be cheated in that way again"
+        },
+        {
+          "id": "s08.p6",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Bought experience is the best kind, as long as it does not cost too much.",
+          "quote": "it is the best kind if not purchased at too dear a rate"
+        },
+        {
+          "id": "s08.p7",
+          "kind": "example",
+          "weight": "should",
+          "point": "The French naturalist Cuvier knew his field so well that from a single bone, or part of one, he could draw an animal he had never seen described.",
+          "quote": "he would be able to draw a picture of the object from which the bone had been taken",
+          "flag": "Exaggerated legend."
+        },
+        {
+          "id": "s08.p8",
+          "kind": "story",
+          "weight": "should",
+          "point": "Students hid one of their number in a cow skin, who cried that he was the devil and would eat Cuvier. Seeing split hooves, Cuvier knew it was a plant-eater and felt perfectly safe.",
+          "quote": "Divided hoof; graminivorous! It cannot be done",
+          "flag": "Probably legend. Also, not every split-hoofed animal eats only plants: pigs eat meat."
+        },
+        {
+          "id": "s08.p9",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Perfect knowledge of your business is an absolute necessity for success.",
+          "quote": "a perfect knowledge of your business is an absolute necessity in order to insure success"
+        },
+        {
+          "id": "s08.p10",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Rothschild's maxim \"Be cautious and bold\" means: be cautious in laying plans and bold in carrying them out.",
+          "quote": "exercise your caution in laying your plans, but be bold in carrying them out"
+        },
+        {
+          "id": "s08.p11",
+          "kind": "reason",
+          "weight": "must",
+          "point": "All caution never dares to take hold and succeed; all boldness is reckless and must eventually fail.",
+          "quote": "a man who is all boldness, is merely reckless, and must eventually fail"
+        },
+        {
+          "id": "s08.p12",
+          "kind": "example",
+          "weight": "should",
+          "point": "A speculator may make fifty or one hundred thousand dollars on stocks in one go, but without caution it is mere chance, and he will lose tomorrow what he gains today.",
+          "quote": "what he gains to-day he will lose to-morrow"
+        },
+        {
+          "id": "s08.p13",
+          "kind": "rule",
+          "weight": "should",
+          "point": "A second Rothschild maxim: have nothing to do with an unlucky man or place, meaning one that never succeeds.",
+          "quote": "Never have anything to do with an unlucky man or place",
+          "flag": "Harsh and doubtful: repeated failure can come from circumstances, not character."
+        },
+        {
+          "id": "s08.p14",
+          "kind": "reason",
+          "weight": "should",
+          "point": "If an apparently honest, intelligent person fails at everything, some hidden fault must be the cause, even if you cannot find it.",
+          "quote": "it is on account of some fault or infirmity that you may not be able to discover",
+          "flag": "Doubtful: assumes failure is always the person's own fault."
+        },
+        {
+          "id": "s08.p15",
+          "kind": "claim",
+          "weight": "must",
+          "point": "There is no such thing as luck: results have causes, and proper methods bring success.",
+          "quote": "There is no such thing in the world as luck",
+          "flag": "Overstated: chance and starting advantages matter. It also sits oddly with his earlier advice to trust \"Providence, or luck\" for the rest."
+        },
+        {
+          "id": "s08.p16",
+          "kind": "example",
+          "weight": "color",
+          "point": "A person may find a purse of gold in the street once, but never day after day, and as far as luck goes is as likely to lose it as to find it.",
+          "quote": "he is as liable to lose it as to find it"
+        },
+        {
+          "id": "s08.p17",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "When someone fails there are reasons for it, although he may not be able to see them.",
+          "quote": "If he does not succeed, there are reasons for it"
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "title": "USE THE BEST TOOLS",
+      "gist": "Your people are your most important tools, so hire those who think, keep them with fair raises, and let go of anyone who thinks he cannot be spared.",
+      "points": [
+        {
+          "id": "s09.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Take care to hire the best; no tool deserves more care than \"living tools\", your employees.",
+          "quote": "there is no tool you should be so particular about as living tools",
+          "flag": "Dated language: calls employees \"tools\"."
+        },
+        {
+          "id": "s09.p2",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Keep a good employee rather than keep changing.",
+          "quote": "If you get a good one, it is better to keep him, than keep changing"
+        },
+        {
+          "id": "s09.p3",
+          "kind": "reason",
+          "weight": "must",
+          "point": "A good employee learns something every day, so he is worth more to you this year than last.",
+          "quote": "He is worth more to you this year than last"
+        },
+        {
+          "id": "s09.p4",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Hold on to such employees provided their habits are good and they stay faithful.",
+          "quote": "provided his habits are good, and he continues faithful"
+        },
+        {
+          "id": "s09.p5",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "If an employee demands an exorbitant raise because he thinks you cannot do without him, let him go.",
+          "quote": "If, as he gets more valuable, he demands an exorbitant increase of salary"
+        },
+        {
+          "id": "s09.p6",
+          "kind": "reason",
+          "weight": "should",
+          "point": "Barnum always discharges such an employee, first to show he can be replaced, and second because someone who thinks himself invaluable is good for nothing.",
+          "quote": "he is good for nothing if he thinks he is invaluable and cannot be spared"
+        },
+        {
+          "id": "s09.p7",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Look for brains: \"hands\" are not worth much without \"heads\".",
+          "quote": "\"hands\" are not worth a great deal without \"heads.\""
+        },
+        {
+          "id": "s09.p8",
+          "kind": "story",
+          "weight": "should",
+          "point": "Beecher's illustration: applicants offer one finger that thinks, then two, then all fingers and thumbs. The employer hires the one who says he thinks all over.",
+          "quote": "I have a brain that thinks; I think all over"
+        },
+        {
+          "id": "s09.p9",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Keep people with brains and experience by giving reasonable raises from time to time; it is better for them and for you.",
+          "quote": "it is better for them, as well as yourself, to keep them, at reasonable advances in their salaries"
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "title": "DON'T GET ABOVE YOUR BUSINESS",
+      "gist": "Start by working at your trade and earning your own first money, since borrowed or inherited money is soon lost; then aim to be the best at whatever honest work you do.",
+      "points": [
+        {
+          "id": "s10.p1",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Many young people finish their training and then sit idle, too proud to be a \"hireling\" and wanting their own business at once.",
+          "quote": "I have learned my business, but I am not going to be a hireling"
+        },
+        {
+          "id": "s10.p2",
+          "kind": "example",
+          "weight": "color",
+          "point": "One such young man plans to start with money from a wealthy old aunt who will die soon, or a loan from some rich old man.",
+          "quote": "I have a wealthy old aunt, and she will die pretty soon"
+        },
+        {
+          "id": "s10.p3",
+          "kind": "claim",
+          "weight": "must",
+          "point": "There is no greater mistake than for a young person to believe he will succeed with borrowed money.",
+          "quote": "There is no greater mistake than when a young man believes he will succeed with borrowed money",
+          "flag": "Money advice stated too absolutely: many businesses today start with loans or investors."
+        },
+        {
+          "id": "s10.p4",
+          "kind": "quote",
+          "weight": "should",
+          "point": "Astor said his first thousand dollars were harder to accumulate than all the millions that followed.",
+          "quote": "it was more difficult for him to accumulate his first thousand dollars, than all the succeeding millions"
+        },
+        {
+          "id": "s10.p5",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Money is good for nothing unless you know its value by experience, because nothing is worth anything unless it costs effort.",
+          "quote": "Money is good for nothing unless you know the value of it by experience"
+        },
+        {
+          "id": "s10.p6",
+          "kind": "example",
+          "weight": "should",
+          "point": "Give a boy twenty thousand dollars and put him in business, and he will probably lose every dollar within a year.",
+          "quote": "he will lose every dollar of it before he is a year older",
+          "flag": "Barnum's guess, not data."
+        },
+        {
+          "id": "s10.p7",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Without self-denial, economy, patience and perseverance, and starting with money you did not earn, success is not sure.",
+          "quote": "commencing with capital which you have not earned, you are not sure to succeed in accumulating"
+        },
+        {
+          "id": "s10.p8",
+          "kind": "rule",
+          "weight": "should",
+          "point": "Do not wait for an inheritance, for \"dead men's shoes\"; be up and doing.",
+          "quote": "should be up and doing"
+        },
+        {
+          "id": "s10.p9",
+          "kind": "number",
+          "weight": "should",
+          "point": "Barnum says nine out of ten rich men of his day started as poor boys, with determination, industry, perseverance, economy and good habits.",
+          "quote": "Nine out of ten of the rich men of our country to-day, started out in life as poor boys",
+          "flag": "Doubtful: no evidence given, and historians find that most rich Americans of the time came from comfortable families."
+        },
+        {
+          "id": "s10.p10",
+          "kind": "rule",
+          "weight": "must",
+          "point": "The best way to a fortune is to go on gradually, make your own money and save it.",
+          "quote": "They went on gradually, made their own money and saved it"
+        },
+        {
+          "id": "s10.p11",
+          "kind": "example",
+          "weight": "should",
+          "point": "Stephen Girard began as a poor cabin boy and died worth nine million dollars.",
+          "quote": "died worth nine million dollars",
+          "flag": "Figures and \"poor boy\" origins are Barnum's and not verified."
+        },
+        {
+          "id": "s10.p12",
+          "kind": "example",
+          "weight": "color",
+          "point": "A. T. Stewart was a poor Irish boy who came to pay taxes on an income of a million and a half dollars a year.",
+          "quote": "he paid taxes on a million and a half dollars of income, per year",
+          "flag": "Figures and \"poor boy\" origins are Barnum's and not verified."
+        },
+        {
+          "id": "s10.p13",
+          "kind": "example",
+          "weight": "should",
+          "point": "John Jacob Astor was a poor farmer boy who died worth twenty millions.",
+          "quote": "John Jacob Astor was a poor farmer boy, and died worth twenty millions",
+          "flag": "Doubtful: Astor's father is usually described as a butcher."
+        },
+        {
+          "id": "s10.p14",
+          "kind": "example",
+          "weight": "should",
+          "point": "Cornelius Vanderbilt began by rowing a boat between Staten Island and New York, gave the government a million-dollar steamship and died worth fifty million.",
+          "quote": "Cornelius Vanderbilt began life rowing a boat from Staten Island to New York",
+          "flag": "Doubtful figure: his estate is usually put near one hundred million dollars."
+        },
+        {
+          "id": "s10.p15",
+          "kind": "claim",
+          "weight": "should",
+          "point": "A proverb denies any royal road to learning or wealth, but Barnum says there is one to both: steady daily growth.",
+          "quote": "But I think there is a royal road to both"
+        },
+        {
+          "id": "s10.p16",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Study the rules and, above all, study human nature; growing experience will let you add more principal every day until you are independent.",
+          "quote": "above all things, study human nature"
+        },
+        {
+          "id": "s10.p17",
+          "kind": "claim",
+          "weight": "must",
+          "point": "As a rule, poor boys get rich and rich boys get poor.",
+          "quote": "the poor boys get rich and the rich boys get poor",
+          "flag": "Doubtful as a general rule: research shows family wealth strongly predicts children's wealth."
+        },
+        {
+          "id": "s10.p18",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Older sons who helped earn the family fortune know what money is worth and add to it; younger children who are simply told they are rich do not.",
+          "quote": "His eldest sons, who have helped him earn his fortune, know by experience the value of money"
+        },
+        {
+          "id": "s10.p19",
+          "kind": "story",
+          "weight": "should",
+          "point": "A young heir, told a dozen times a day that he will never have to work, grows arrogant, buys friends with parties at college, vandalizes property, hits the police and happily pays the fines.",
+          "quote": "He knows nothing of the real value of money, having never earned any"
+        },
+        {
+          "id": "s10.p20",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Young people loaded with other people's money almost surely lose all they inherit, and pick up habits that usually ruin their health, purse and character.",
+          "quote": "Young men loaded down with other people's money are almost sure to lose all they inherit",
+          "flag": "Overstated: no evidence given."
+        },
+        {
+          "id": "s10.p21",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Fortunes cycle through the generations: the poor learn by experience and grow rich, their children raised in luxury grow poor, and a later generation rises again.",
+          "quote": "the poor of to-day are rich in the next generation, or the third",
+          "flag": "Doubtful as a general rule."
+        },
+        {
+          "id": "s10.p22",
+          "kind": "rule",
+          "weight": "should",
+          "point": "Avoid the rocks on which others were wrecked by listening to their experience.",
+          "quote": "happy is he who by listening to the experience of others avoids the rocks and shoals"
+        },
+        {
+          "id": "s10.p23",
+          "kind": "claim",
+          "weight": "must",
+          "point": "In England the business makes the man; in America the man makes the business, so any legitimate work can be done by a gentleman.",
+          "quote": "In this Republican country, the man makes the business",
+          "flag": "Dated generalization about class in both countries."
+        },
+        {
+          "id": "s10.p24",
+          "kind": "story",
+          "weight": "should",
+          "point": "When Barnum presented General Tom Thumb to Queen Victoria, the Duke of Wellington, told the father was a carpenter, answered that he had heard he was a gentleman.",
+          "quote": "Oh! I had heard he was a gentleman"
+        },
+        {
+          "id": "s10.p25",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Any legitimate business is a double blessing: it supports the person doing it and helps others, as farmer, merchant and tailor serve one another.",
+          "quote": "it helps the man engaged in it, and also helps others"
+        },
+        {
+          "id": "s10.p26",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Your great ambition should be to excel everyone else in the same occupation.",
+          "quote": "The great ambition should be to excel all others engaged in the same occupation"
+        },
+        {
+          "id": "s10.p27",
+          "kind": "story",
+          "weight": "should",
+          "point": "A student asked an old lawyer if his profession was full. He replied that the basement was crowded but there was plenty of room upstairs.",
+          "quote": "The basement is much crowded, but there is plenty of room up-stairs"
+        },
+        {
+          "id": "s10.p28",
+          "kind": "reason",
+          "weight": "must",
+          "point": "No trade is overcrowded at the top: the most honest and skilled person in any line is always sought and always busy.",
+          "quote": "No profession, trade, or calling, is overcrowded in the upper story"
+        },
+        {
+          "id": "s10.p29",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Americans are too superficial: they try to get rich quickly instead of doing their business thoroughly.",
+          "quote": "they are striving to get rich quickly"
+        },
+        {
+          "id": "s10.p30",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "Excelling brings customers and wealth on condition that your habits are good and your integrity is beyond doubt.",
+          "quote": "if his habits are good and his integrity undoubted, cannot fail to secure abundant patronage"
+        },
+        {
+          "id": "s10.p31",
+          "kind": "quote",
+          "weight": "color",
+          "point": "Barnum's motto for this is \"Excelsior\": live by it and there is no such word as fail.",
+          "quote": "by living up to it there is no such word as fail"
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "title": "LEARN SOMETHING USEFUL",
+      "gist": "Teach every child a useful trade as protection against lost fortunes.",
+      "points": [
+        {
+          "id": "s11.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Make every son or daughter learn a useful trade or profession.",
+          "quote": "Every man should make his son or daughter learn some useful trade or profession"
+        },
+        {
+          "id": "s11.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Fortunes change, rich today and poor tomorrow, so a trade gives you something solid to fall back on.",
+          "quote": "they may have something tangible to fall back upon"
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "title": "LET HOPE PREDOMINATE, BUT BE NOT TOO VISIONARY",
+      "gist": "Be hopeful, but do not chase every project as if it were certain to succeed.",
+      "points": [
+        {
+          "id": "s12.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Let hope lead, but do not be too visionary.",
+          "quote": "LET HOPE PREDOMINATE, BUT BE NOT TOO VISIONARY"
+        },
+        {
+          "id": "s12.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Visionary people stay poor because every project looks certain to succeed, so they keep changing from one business to another.",
+          "quote": "Every project looks to them like certain success, and therefore they keep changing from one business to another"
+        },
+        {
+          "id": "s12.p3",
+          "kind": "quote",
+          "weight": "should",
+          "point": "Do not count your chickens before they are hatched; it is an old error that does not improve with age.",
+          "quote": "it does not seem to improve by age"
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "title": "DO NOT SCATTER YOUR POWERS",
+      "gist": "Put your whole attention on one business until it succeeds or experience tells you to stop.",
+      "points": [
+        {
+          "id": "s13.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Engage in one kind of business only and stick to it faithfully until you succeed.",
+          "quote": "Engage in one kind of business only, and stick to it faithfully until you succeed"
+        },
+        {
+          "id": "s13.p2",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "The exception: drop it if your experience shows you should.",
+          "quote": "or until your experience shows that you should abandon it"
+        },
+        {
+          "id": "s13.p3",
+          "kind": "example",
+          "weight": "should",
+          "point": "Constant hammering on one nail will generally drive it home at last.",
+          "quote": "A constant hammering on one nail will generally drive it home at last"
+        },
+        {
+          "id": "s13.p4",
+          "kind": "reason",
+          "weight": "must",
+          "point": "A mind fixed on one object keeps suggesting valuable improvements that a mind split among a dozen subjects would miss.",
+          "quote": "his mind will constantly be suggesting improvements of value"
+        },
+        {
+          "id": "s13.p5",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Many fortunes slip away because someone has too many occupations, too many irons in the fire, at once.",
+          "quote": "he was engaged in too many occupations at a time"
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "title": "BE SYSTEMATIC",
+      "gist": "Order and punctuality double your output, but system must serve results rather than replace good sense.",
+      "points": [
+        {
+          "id": "s14.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Do business by rule: a time and place for everything, work done promptly, one thing at a time, and appointments always kept on time.",
+          "quote": "having a time and place for everything, doing his work promptly"
+        },
+        {
+          "id": "s14.p2",
+          "kind": "number",
+          "weight": "should",
+          "point": "A systematic person accomplishes twice as much, with half the trouble, as a careless one.",
+          "quote": "will accomplish twice as much and with half the trouble",
+          "flag": "Rhetorical, not measured."
+        },
+        {
+          "id": "s14.p3",
+          "kind": "reason",
+          "weight": "must",
+          "point": "System brings leisure; someone who half does one thing and then half does another is never finished.",
+          "quote": "will never know when his day's work is done, for it never will be done"
+        },
+        {
+          "id": "s14.p4",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "These rules have a limit: keep the happy medium, because it is possible to be too systematic.",
+          "quote": "there is such a thing as being too systematic"
+        },
+        {
+          "id": "s14.p5",
+          "kind": "example",
+          "weight": "should",
+          "point": "Some people put things away so carefully that they can never find them again.",
+          "quote": "put away things so carefully that they can never find them again"
+        },
+        {
+          "id": "s14.p6",
+          "kind": "example",
+          "weight": "color",
+          "point": "Too much system is like Washington red tape or Dickens's \"Circumlocution Office\": all theory and no result.",
+          "quote": "all theory and no result"
+        },
+        {
+          "id": "s14.p7",
+          "kind": "story",
+          "weight": "should",
+          "point": "At New York's Astor House, then undoubtedly the country's best hotel, a midnight bell brought sixty servants with water buckets into the hall within two minutes: a fire drill to show guests how safe the system made them.",
+          "quote": "we do everything systematically"
+        },
+        {
+          "id": "s14.p8",
+          "kind": "story",
+          "weight": "should",
+          "point": "One waiter short of its full number although it had fifty, the hotel put Pat the boot-cleaner in an apron and told him to serve soup first, then ask what the guests wanted next.",
+          "quote": "There must be another waiter, I am one waiter short",
+          "flag": "The Irish worker is an ethnic stereotype, with mock dialect; retell without it."
+        },
+        {
+          "id": "s14.p9",
+          "kind": "story",
+          "weight": "should",
+          "point": "When a guest left his soup and asked for fish, Pat refused to bring it until the soup was eaten, because the system said soup first.",
+          "quote": "Not till ye have ate yer supe",
+          "flag": "Irish stereotype in mock dialect; retell without it."
+        },
+        {
+          "id": "s14.p10",
+          "kind": "story",
+          "weight": "color",
+          "point": "An aside: an Irish pilot claims to know every rock in the channel, hits one, and says that is one of them.",
+          "quote": "Sure and I knows every rock in the channel",
+          "flag": "Irish stereotype in mock dialect."
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "title": "READ THE NEWSPAPERS",
+      "gist": "Follow trustworthy news so your business is not left behind.",
+      "points": [
+        {
+          "id": "s15.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Always take a trustworthy newspaper to keep fully informed about the world.",
+          "quote": "Always take a trustworthy newspaper",
+          "flag": "Dated medium: the idea now covers any trustworthy news or trade source."
+        },
+        {
+          "id": "s15.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Important inventions and improvements are being made in every trade, so whoever ignores the news will soon be left behind.",
+          "quote": "will soon find himself and his business left out in the cold"
+        },
+        {
+          "id": "s15.p3",
+          "kind": "claim",
+          "weight": "color",
+          "point": "Someone without a newspaper is cut off from his species.",
+          "quote": "He who is without a newspaper is cut off from his species"
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "title": "BEWARE OF \"OUTSIDE OPERATIONS\"",
+      "gist": "Do not risk a fortune made in a business you know on speculation you do not understand.",
+      "points": [
+        {
+          "id": "s16.p1",
+          "kind": "claim",
+          "weight": "must",
+          "point": "People who have made fortunes often lose them through drink, gambling and other bad habits, and frequently through \"outside operations\".",
+          "quote": "Frequently it occurs because a man has been engaged in \"outside operations,\" of some sort"
+        },
+        {
+          "id": "s16.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Flattered by friends that he is born lucky, a rich man forgets that economical habits, upright conduct and personal attention to a business he understood made his success.",
+          "quote": "a personal attention to a business which he understood, caused his success in life"
+        },
+        {
+          "id": "s16.p3",
+          "kind": "story",
+          "weight": "should",
+          "point": "A lucky-feeling man puts twenty thousand dollars into a scheme to get back sixty, then ten thousand more, then twenty thousand more, until the bubble bursts and he loses everything.",
+          "quote": "before the time comes around to realize, the bubble bursts, he loses all he is possessed of"
+        },
+        {
+          "id": "s16.p4",
+          "kind": "claim",
+          "weight": "must",
+          "point": "However successful you are in your own business, turning to one you do not understand leaves you like Samson without his hair: your strength is gone.",
+          "quote": "he is like Samson when shorn of his locks his strength has departed"
+        },
+        {
+          "id": "s16.p5",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "If you have plenty of money, do invest something in things that promise success and will probably benefit mankind.",
+          "quote": "he ought to invest something in everything that appears to promise success, and that will probably benefit mankind",
+          "flag": "Money advice of its time: not a substitute for a considered investment plan."
+        },
+        {
+          "id": "s16.p6",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Keep such investments moderate, and never risk an honestly earned fortune on things you have no experience in.",
+          "quote": "let the sums thus invested be moderate in amount"
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "title": "DON'T INDORSE WITHOUT SECURITY",
+      "gist": "Never guarantee anyone's debt without good security beyond what you can afford to lose, because easy money can ruin you both.",
+      "points": [
+        {
+          "id": "s17.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Never endorse a note or stand as guarantor for anyone, even your father or brother, beyond what you can afford to lose, without good security.",
+          "quote": "to a greater extent than he can afford to lose and care nothing about, without taking good security",
+          "flag": "Legal and money advice: the principle holds for co-signing today, but the law on guarantees has changed."
+        },
+        {
+          "id": "s17.p2",
+          "kind": "story",
+          "weight": "should",
+          "point": "A friend worth twenty thousand dollars asks you to endorse a five-thousand-dollar note. It goes well, you do it again, and you come to believe it is perfectly safe.",
+          "quote": "you have already fixed the impression in your mind that it is perfectly safe to indorse his notes without security"
+        },
+        {
+          "id": "s17.p3",
+          "kind": "story",
+          "weight": "should",
+          "point": "The friend then speculates outside his business with a ten-thousand-dollar note, needs another to cover it and loses it all, but does not tell you he has speculated.",
+          "quote": "Does the loser tell his friend, the endorser, that he has lost half of his fortune? Not at all"
+        },
+        {
+          "id": "s17.p4",
+          "kind": "story",
+          "weight": "should",
+          "point": "Seized by speculation, he \"looks for his money where he loses it\" and gets your signature at every loss, until all his property and all yours is gone.",
+          "quote": "Finally you discover your friend has lost all of his property and all of yours"
+        },
+        {
+          "id": "s17.p5",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Endorsing without security ruins the borrower too: money that comes too easily tempts people out of their proper business into risky speculation.",
+          "quote": "it tempts them to hazardous speculations, if nothing more"
+        },
+        {
+          "id": "s17.p6",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Asking for ample security from the start would have protected both of you.",
+          "quote": "I will accommodate you, but I never indorse without taking ample security"
+        },
+        {
+          "id": "s17.p7",
+          "kind": "quote",
+          "weight": "color",
+          "point": "Solomon: he that hates suretyship (guaranteeing others' debts) is sure.",
+          "quote": "he that hateth suretiship is sure"
+        },
+        {
+          "id": "s17.p8",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Let a young person starting out learn the value of money by earning it; only then help a little with starting a business.",
+          "quote": "let him understand the value of money by earning it"
+        },
+        {
+          "id": "s17.p9",
+          "kind": "reason",
+          "weight": "must",
+          "point": "People who get money too easily cannot usually succeed: the first dollars must come by hard knocks and sacrifice to be appreciated.",
+          "quote": "You must get the first dollars by hard knocks"
+        },
+        {
+          "id": "s17.p10",
+          "kind": "caveat",
+          "weight": "color",
+          "point": "We seldom hear of the losers in speculation, only the winners.",
+          "quote": "we seldom hear of the losers"
+        }
+      ]
+    },
+    {
+      "id": "s18",
+      "title": "ADVERTISE YOUR BUSINESS",
+      "gist": "If you have a genuinely good product, tell the public persistently, then keep customers by treating them well.",
+      "points": [
+        {
+          "id": "s18.p1",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Everyone who trades with the public depends on it for support, from lawyers to showmen.",
+          "quote": "We all depend, more or less, upon the public for our support"
+        },
+        {
+          "id": "s18.p2",
+          "kind": "rule",
+          "weight": "must",
+          "point": "First make sure your goods are valuable, genuine and satisfying.",
+          "quote": "must be careful that their goods are valuable; that they are genuine, and will give satisfaction"
+        },
+        {
+          "id": "s18.p3",
+          "kind": "rule",
+          "weight": "must",
+          "point": "When you have something that customers will feel is worth their money, let it be known.",
+          "quote": "let the fact be known that you have got it"
+        },
+        {
+          "id": "s18.p4",
+          "kind": "reason",
+          "weight": "must",
+          "point": "However good an article is, it earns nothing if nobody knows about it.",
+          "quote": "if a man has ever so good an article for sale, and nobody knows it, it will bring him no return"
+        },
+        {
+          "id": "s18.p5",
+          "kind": "reason",
+          "weight": "should",
+          "point": "Newspapers reach whole families in editions of five thousand to two hundred thousand, so people read your ad while you work or sleep.",
+          "quote": "Many, perhaps, read it while you are asleep",
+          "flag": "Dated medium: newspaper advertising no longer has this reach."
+        },
+        {
+          "id": "s18.p6",
+          "kind": "claim",
+          "weight": "must",
+          "point": "First sow, then reap: advertising is the sowing and must come before the return.",
+          "quote": "The whole philosophy of life is, first \"sow,\" then \"reap.\""
+        },
+        {
+          "id": "s18.p7",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "Advertising a fake or poor article sells it once; then buyers call you a swindler and the business dies.",
+          "quote": "they will denounce you as an impostor and swindler"
+        },
+        {
+          "id": "s18.p8",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Few businesses can live on chance customers; you need people to come back and buy again.",
+          "quote": "You all need to have your customers return and purchase again"
+        },
+        {
+          "id": "s18.p9",
+          "kind": "claim",
+          "weight": "should",
+          "point": "The public is wiser than many imagine, and everyone looks for the most for their money.",
+          "quote": "the public is wiser than many imagine"
+        },
+        {
+          "id": "s18.p10",
+          "kind": "story",
+          "weight": "should",
+          "point": "A man said advertising failed for him. He had run a weekly newspaper ad three times for a dollar and a half. Barnum answered that with advertising, as with learning, a little is dangerous.",
+          "quote": "I put it in a weekly newspaper three times, and paid a dollar and a half for it"
+        },
+        {
+          "id": "s18.p11",
+          "kind": "number",
+          "weight": "must",
+          "point": "A French writer's seven insertions: a reader misses the first ad, sees the second, reads the third, looks at the price on the fourth, tells his wife on the fifth, is ready to buy on the sixth, and buys on the seventh.",
+          "quote": "the seventh insertion, he purchases",
+          "flag": "A rule of thumb from an unnamed writer, not research."
+        },
+        {
+          "id": "s18.p12",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Keep advertising until the public knows who you are and what you sell, or all the money already spent is lost.",
+          "quote": "must keep it up until the public know who and what he is"
+        },
+        {
+          "id": "s18.p13",
+          "kind": "story",
+          "weight": "color",
+          "point": "A tipsy man asks for ten cents to \"save a dollar\": his only dollar has not quite made him drunk, and ten cents more of whiskey would keep it from being wasted.",
+          "quote": "in this manner I should save the dollar already expended"
+        },
+        {
+          "id": "s18.p14",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Some people have a genius for a striking ad, unusual sign or curious window display that catches attention at first sight, which is a great advantage.",
+          "quote": "one that will arrest the attention of the reader at first sight"
+        },
+        {
+          "id": "s18.p15",
+          "kind": "story",
+          "weight": "should",
+          "point": "A store sign read \"Don't read the other side\", so everyone did. The owner made his money by attracting people that way and then treating customers well.",
+          "quote": "first attracting the public to his business in that way and then using his customers well afterwards"
+        },
+        {
+          "id": "s18.p16",
+          "kind": "story",
+          "weight": "must",
+          "point": "Genin the hatter paid two hundred and twenty-five dollars at auction for the first Jenny Lind concert ticket because he knew it would be a good advertisement.",
+          "quote": "because he knew it would be a good advertisement for him"
+        },
+        {
+          "id": "s18.p17",
+          "kind": "number",
+          "weight": "color",
+          "point": "Tickets auctioned for Jenny Lind's first concert brought in about twenty thousand dollars.",
+          "quote": "amounted to about twenty thousand dollars"
+        },
+        {
+          "id": "s18.p18",
+          "kind": "story",
+          "weight": "should",
+          "point": "News of the ticket spread from Maine to Texas to five or ten million readers, and people checked their heads for Genin hats. In Iowa a worn-out one sold for nine dollars and fifty cents.",
+          "quote": "it was sold as a keepsake for nine dollars and fifty cents",
+          "flag": "Barnum promoted Lind's tour, so he is not a neutral witness."
+        },
+        {
+          "id": "s18.p19",
+          "kind": "number",
+          "weight": "should",
+          "point": "Genin sold ten thousand extra hats a year for the first six years.",
+          "quote": "He sold ten thousand extra hats per annum, the first six years",
+          "flag": "Barnum's figure, unverified."
+        },
+        {
+          "id": "s18.p20",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Curiosity probably brought in nine-tenths of Genin's buyers, but a good article worth the money made many of them regular customers.",
+          "quote": "as he made a good article, they came again"
+        },
+        {
+          "id": "s18.p21",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "Not everyone should advertise as Genin did, and not everyone must use newspapers or print at all, though print is indispensable in most cases.",
+          "quote": "Nor do I say that everybody must advertise in a newspaper"
+        },
+        {
+          "id": "s18.p22",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Doctors, clergymen, and sometimes lawyers and others, can reach the public better in some other way, but they still must be known.",
+          "quote": "it is obvious, they must be known in some way",
+          "flag": "Dated: rules on advertising by doctors and lawyers have changed."
+        },
+        {
+          "id": "s18.p23",
+          "kind": "claim",
+          "weight": "should",
+          "point": "If you do not advertise your goods somehow, some day the sheriff will probably do it for you, at a forced sale.",
+          "quote": "the chances are that some day the sheriff will do it for him"
+        }
+      ]
+    },
+    {
+      "id": "s19",
+      "title": "BE POLITE AND KIND TO YOUR CUSTOMERS",
+      "gist": "Courtesy and fair value are the best investment, because customers who are treated well come back.",
+      "points": [
+        {
+          "id": "s19.p1",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Politeness and civility are the best capital ever invested in business.",
+          "quote": "Politeness and civility are the best capital ever invested in business"
+        },
+        {
+          "id": "s19.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Large stores, gilt signs and flashy ads are useless if you or your employees treat customers abruptly.",
+          "quote": "will all prove unavailing if you or your employees treat your patrons abruptly"
+        },
+        {
+          "id": "s19.p3",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Like begets like: the kinder and more liberal you are, the more generously people buy from you.",
+          "quote": "the more kind and liberal a man is, the more generous will be the patronage bestowed upon him"
+        },
+        {
+          "id": "s19.p4",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Give the most goods of matching quality for the least money, while still keeping a profit for yourself; this usually succeeds best in the long run.",
+          "quote": "still reserving for himself a profit"
+        },
+        {
+          "id": "s19.p5",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Apply the golden rule to customers: treat them as you want to be treated, and they will do better by you.",
+          "quote": "As ye would that men should do to you, do ye also to them"
+        },
+        {
+          "id": "s19.p6",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "If you drive sharp bargains as if you will never see customers again, you never will.",
+          "quote": "They will never see them again as customers"
+        },
+        {
+          "id": "s19.p7",
+          "kind": "quote",
+          "weight": "color",
+          "point": "People do not like to pay and get kicked too.",
+          "quote": "People don't like to pay and get kicked also"
+        },
+        {
+          "id": "s19.p8",
+          "kind": "story",
+          "weight": "should",
+          "point": "A Museum usher wanted to whip a visitor who said he was no gentleman. Barnum stopped him: the man would never return and would take his friends elsewhere.",
+          "quote": "you will not convince him you are a gentleman by whipping him"
+        },
+        {
+          "id": "s19.p9",
+          "kind": "rule",
+          "weight": "must",
+          "point": "The person who pays may be rude; the one who is paid must put up with it.",
+          "quote": "he is the man who pays, while we receive, and you must, therefore, put up with his bad manners",
+          "flag": "Dated: employers today have a duty to protect staff from abuse by customers."
+        },
+        {
+          "id": "s19.p10",
+          "kind": "story",
+          "weight": "color",
+          "point": "The usher laughed and agreed, but said he would not object to a raise if he was to be abused for Barnum's benefit.",
+          "quote": "he should not object to an increase of salary"
+        }
+      ]
+    },
+    {
+      "id": "s20",
+      "title": "BE CHARITABLE",
+      "gist": "Give from the heart, and mostly to people who are helping themselves, because it is right and also good business.",
+      "points": [
+        {
+          "id": "s20.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Be charitable, because it is a duty and a pleasure.",
+          "quote": "men should be charitable, because it is a duty and a pleasure"
+        },
+        {
+          "id": "s20.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Even as mere policy, the generous person draws customers while the miser is avoided.",
+          "quote": "the liberal man will command patronage, while the sordid, uncharitable miser will be avoided"
+        },
+        {
+          "id": "s20.p3",
+          "kind": "quote",
+          "weight": "should",
+          "point": "Solomon: some scatter and yet increase; others hold back more than is right and grow poor.",
+          "quote": "There is that scattereth and yet increaseth"
+        },
+        {
+          "id": "s20.p4",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "The only true charity comes from the heart.",
+          "quote": "the only true charity is that which is from the heart"
+        },
+        {
+          "id": "s20.p5",
+          "kind": "rule",
+          "weight": "must",
+          "point": "The best charity helps those willing to help themselves: seek them out and assist them quietly.",
+          "quote": "The best kind of charity is to help those who are willing to help themselves"
+        },
+        {
+          "id": "s20.p6",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Do not give indiscriminately without asking whether the person deserves it.",
+          "quote": "Promiscuous almsgiving, without inquiring into the worthiness of the applicant, is bad in every sense",
+          "flag": "Dated \"worthy poor\" view of charity."
+        },
+        {
+          "id": "s20.p7",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "Do not offer the hungry a prayer instead of a potato.",
+          "quote": "giving a prayer instead of a potato, and a benediction instead of bread, to the hungry"
+        },
+        {
+          "id": "s20.p8",
+          "kind": "reason",
+          "weight": "color",
+          "point": "It is easier to make Christians of people with full stomachs than with empty ones.",
+          "quote": "It is easier to make Christians with full stomachs than empty"
+        }
+      ]
+    },
+    {
+      "id": "s21",
+      "title": "DON'T BLAB",
+      "gist": "Keep your business affairs to yourself, in letters as well as in talk.",
+      "points": [
+        {
+          "id": "s21.p1",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Do not tell your business secrets: keep quiet about your profits, hopes, expectations and intentions.",
+          "quote": "Say nothing about your profits, your hopes, your expectations, your intentions"
+        },
+        {
+          "id": "s21.p2",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Telling neighbors how you made your money gains nothing and often loses much.",
+          "quote": "Nothing is gained by this, and ofttimes much is lost"
+        },
+        {
+          "id": "s21.p3",
+          "kind": "rule",
+          "weight": "should",
+          "point": "The rule covers letters too: business people must write them, but should be careful what they put in them.",
+          "quote": "they should be careful what they put in them"
+        },
+        {
+          "id": "s21.p4",
+          "kind": "quote",
+          "weight": "color",
+          "point": "Goethe's Mephistopheles: never write a letter, and never destroy one.",
+          "quote": "Never write a letter nor destroy one"
+        },
+        {
+          "id": "s21.p5",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "If you are losing money, be especially careful not to tell, or you will lose your reputation.",
+          "quote": "If you are losing money, be specially cautious and not tell of it",
+          "flag": "Legal risk today: hiding losses from lenders, investors or partners can be fraud."
+        }
+      ]
+    },
+    {
+      "id": "s22",
+      "title": "PRESERVE YOUR INTEGRITY",
+      "gist": "Honesty is the foundation of all success, and money is good when honestly made and used to help humanity.",
+      "points": [
+        {
+          "id": "s22.p1",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Integrity is more precious than diamonds or rubies.",
+          "quote": "It is more precious than diamonds or rubies"
+        },
+        {
+          "id": "s22.p2",
+          "kind": "story",
+          "weight": "should",
+          "point": "An old miser told his sons to get money, honestly if they could, but to get it. Barnum calls this wicked and the essence of stupidity.",
+          "quote": "Get money; get it honestly if you can, but get money"
+        },
+        {
+          "id": "s22.p3",
+          "kind": "reason",
+          "weight": "must",
+          "point": "Making money dishonestly is the hardest thing in life: you are soon found out, and then nearly every road to success closes forever.",
+          "quote": "no man can be dishonest, without soon being found out",
+          "flag": "Overstated: dishonesty is not always found out."
+        },
+        {
+          "id": "s22.p4",
+          "kind": "example",
+          "weight": "color",
+          "point": "Prisons are full of people who tried to get money dishonestly.",
+          "quote": "our prisons are full of men who attempted to follow this advice"
+        },
+        {
+          "id": "s22.p5",
+          "kind": "reason",
+          "weight": "should",
+          "point": "However polite and pleasant you are, nobody dares deal with you if they suspect \"false weights and measures\".",
+          "quote": "none of us dare to deal with him if we suspect \"false weights and measures.\""
+        },
+        {
+          "id": "s22.p6",
+          "kind": "claim",
+          "weight": "must",
+          "point": "Strict honesty is the foundation of all success, financial and otherwise.",
+          "quote": "Strict honesty, not only lies at the foundation of all success in life"
+        },
+        {
+          "id": "s22.p7",
+          "kind": "reason",
+          "weight": "should",
+          "point": "Integrity brings a peace and joy that no money, houses or lands can buy.",
+          "quote": "a peace and joy which cannot be attained without it"
+        },
+        {
+          "id": "s22.p8",
+          "kind": "reason",
+          "weight": "must",
+          "point": "A person known to be strictly honest can be poor yet have the whole community's purses at his disposal, because people trust him to repay.",
+          "quote": "he has the purses of all the community at his disposal"
+        },
+        {
+          "id": "s22.p9",
+          "kind": "quote",
+          "weight": "should",
+          "point": "Even from pure self-interest, Franklin's maxim holds: honesty is the best policy.",
+          "quote": "honesty is the best policy",
+          "flag": "The proverb is older than Franklin."
+        },
+        {
+          "id": "s22.p10",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "Getting rich is not always the same as being successful.",
+          "quote": "To get rich, is not always equivalent to being successful"
+        },
+        {
+          "id": "s22.p11",
+          "kind": "claim",
+          "weight": "should",
+          "point": "There are many \"rich poor men\", while honest people with little money are richer and happier than anyone who breaks the higher laws of his being.",
+          "quote": "There are many rich poor men"
+        },
+        {
+          "id": "s22.p12",
+          "kind": "caveat",
+          "weight": "must",
+          "point": "The excessive love of money may be the root of all evil, but money itself is not: properly used, it blesses others and widens human happiness.",
+          "quote": "The inordinate love of money, no doubt, may be and is \"the root of all evil,\""
+        },
+        {
+          "id": "s22.p13",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Wanting wealth is praiseworthy provided you accept its responsibilities and use it as a friend to humanity.",
+          "quote": "provided the possessor of it accepts its responsibilities, and uses it as a friend to humanity"
+        },
+        {
+          "id": "s22.p14",
+          "kind": "claim",
+          "weight": "should",
+          "point": "The history of commerce is the history of civilization: where trade flourished most, art and science bore the noblest fruits.",
+          "quote": "wherever trade has flourished most, there, too, have art and science produced the noblest fruits",
+          "flag": "One-sided: leaves out the exploitation and slavery bound up with much historical trade."
+        },
+        {
+          "id": "s22.p15",
+          "kind": "claim",
+          "weight": "should",
+          "point": "Money-getters are, as a rule, benefactors, and we largely owe them our schools, colleges, academies and churches.",
+          "quote": "as a general thing, money-getters are the benefactors of our race",
+          "flag": "Self-serving generalization by a rich businessman."
+        },
+        {
+          "id": "s22.p16",
+          "kind": "caveat",
+          "weight": "should",
+          "point": "Misers who hoard for hoarding's sake exist, but they are exceptions, like hypocrites in religion or demagogues in politics.",
+          "quote": "there are occasionally misers among money-getters"
+        },
+        {
+          "id": "s22.p17",
+          "kind": "reason",
+          "weight": "color",
+          "point": "America has no laws of primogeniture (all to the eldest son), so a miser's hoard will in time be scattered for everyone's benefit.",
+          "quote": "the hoarded dust will be scattered for the benefit of mankind"
+        },
+        {
+          "id": "s22.p18",
+          "kind": "rule",
+          "weight": "must",
+          "point": "Barnum's closing advice to all men and women: make money honestly, and not otherwise.",
+          "quote": "make money honestly, and not otherwise"
+        },
+        {
+          "id": "s22.p19",
+          "kind": "quote",
+          "weight": "should",
+          "point": "The book ends with Shakespeare: whoever wants (lacks) money, means and content is without three good friends.",
+          "quote": "He that wants money, means, and content, is without three good friends"
+        }
+      ]
+    }
+  ]
+}

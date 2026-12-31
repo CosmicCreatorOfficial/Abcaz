@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>blocky</title>
+<style>body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">import{load}from'./engine.js';window.blocky=await load(await(await fetch(new URLSearchParams(location.search).get('scene'))).json());window.ready=true</script>
