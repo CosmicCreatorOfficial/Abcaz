@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { makeActor, JOINTS } from './rig.js';
 import { OVERLAYS, POST } from './fx.js';
 import { rng, EASE, clamp } from './util.js';
+import { buildStory, caption } from './story.js';
 
 const D = Math.PI / 180, lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
@@ -23,24 +24,27 @@ export async function load(S) {
   const [W, H] = S.size, renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(W, H); document.body.appendChild(renderer.domElement);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W / H, .1, 2000), w = S.world;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W / H, .1, 2000), story = !!S.shots, w = S.world ?? { sky: { top: '#fff', horizon: '#fff', spread: 32 } };
+  S.fx ??= []; S.sounds ??= [];
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { a: { value: new THREE.Color(w.sky.top) }, b: { value: new THREE.Color(w.sky.horizon) }, k: { value: Math.sin(w.sky.spread * D) } },
     vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'varying vec3 p;uniform vec3 a,b;uniform float k;void main(){gl_FragColor=vec4(mix(b,a,clamp(normalize(p).y/k,0.,1.)),1.);\n#include <colorspace_fragment>\n}' }));
-  scene.add(sky, baseplate(w.floor)); scene.fog = new THREE.Fog(w.fog.color, w.fog.from, w.fog.to);
+  scene.add(sky); const actors = {}; let apply;
+  if (story) apply = await buildStory(S, scene, sky); else {
+  scene.add(baseplate(w.floor)); scene.fog = new THREE.Fog(w.fog.color, w.fog.from, w.fog.to);
   const sun = new THREE.DirectionalLight(w.sun.color, w.sun.power); sun.position.set(...w.sun.from).multiplyScalar(20); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 60 }); sun.shadow.radius = w.sun.soft ?? 5; sun.shadow.normalBias = .03;
   scene.add(sun, new THREE.HemisphereLight(w.ambient.sky, w.ambient.ground, w.ambient.power));
   if (w.fill) { const l = new THREE.DirectionalLight(w.fill.color, w.fill.power); l.position.set(...w.fill.from); scene.add(l); }
-  const actors = {};
   for (const [id, o] of Object.entries(S.actors)) { const a = actors[id] = makeActor(o); a.root.position.set(...(o.at ?? [0, 0, 0])); a.root.rotation.y = (o.facing ?? 0) * D; scene.add(a.root); }
+  }
 
   // post pass
   const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType }), wide = rt.clone(), ov = document.createElement('canvas'); ov.width = W; ov.height = H;
   wide.setSize(Math.round(W * 1.6), Math.round(H * 1.6)); // while shaking, film a wider picture so its edges never show
   const ctx = ov.getContext('2d'), ovT = new THREE.CanvasTexture(ov); ovT.premultiplyAlpha = false;
-  const U = { pic: { value: rt.texture }, over: { value: ovT }, A: { value: new THREE.Vector4() }, B: { value: new THREE.Vector4() }, split: { value: new THREE.Vector3() }, asp: { value: W / H }, margin: { value: 1 }, soft: { value: 0 } };
+  const U = { pic: { value: rt.texture }, over: { value: ovT }, A: { value: new THREE.Vector4() }, B: { value: new THREE.Vector4() }, split: { value: new THREE.Vector3() }, asp: { value: W / H }, grade: { value: S.grade ?? 0 }, margin: { value: 1 }, soft: { value: 0 } };
   const post = new THREE.Scene(); post.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: U, ...POST, depthTest: false }))); const flat = new THREE.Camera();
 
   const poseOf = p => typeof p === 'string' ? S.poses[p] ?? {} : p;
@@ -58,6 +62,7 @@ export async function load(S) {
     return m;
   }
   function seek(t) {
+    if (story) { apply(t, cam); sky.position.copy(cam.position); } else {
     const cut = S.camera.filter(k => k.t <= t + 1e-6).at(-1), next = S.camera.find(k => k.t > t + 1e-6);
     setCamera(next?.glide ? mixCam(cut, next, EASE[next.ease ?? 'inOut']((t - cut.t) / (next.t - cut.t))) : cut);
     for (const [id, a] of Object.entries(actors)) {
@@ -66,12 +71,14 @@ export async function load(S) {
       a.pose(from, to, k); a.ground();
       if (S.actors[id].breathe) { const b = Math.sin(t * 2.2) * S.actors[id].breathe; a.joints.torso.rotateX(b * .012); a.joints.neck.rotateX(-b * .014); }
     }
+    }
     const frame = Math.round(t * S.fps); ctx.clearRect(0, 0, W, H); const on = active(t); let split = 0, tint = 0, soft = 0;
     for (const f of on) {
       const k = (t - f.t) / f.dur;
       if (OVERLAYS[f.type]) OVERLAYS[f.type](ctx, W, H, k, { ...f, frame });
       if (f.type === 'split') { split += (f.by ?? .02) * (f.steady ? 1 : [.5, 1.5, .95][frame % 3]); tint = f.tint ?? .5; } if (f.type === 'soft') soft = f.by ?? .006;
     }
+    if (S.words) caption(ctx, W, H, t, S.words);
     ovT.needsUpdate = true; U.split.value.set(split, tint, 0); U.soft.value = soft;
     U.A.value.set(...shake(t - .5 / S.fps)); U.B.value.set(...shake(t + .5 / S.fps));
     const M = S.fx.some(f => f.type === 'shake' && t > f.t - .1 && t < f.t + f.dur + .1) ? 1.7 : 1, buf = M > 1 ? wide : rt;

@@ -44,6 +44,20 @@ It prints how many pixels each point is off. Under 10 on average looks right.
 
 New props and faces go in `rig.js`, effects in `fx.js`, sounds in `sound.mjs`. Fast flashing can trigger seizures: say so before the video if you post one.
 
+## Stories with many shots
+
+Give the scene a `shots` list and it becomes a story: each shot has a `set`, a `cam` and a `cast`. Example: `scenes/doll-lady/` (38 shots, 59 seconds).
+
+1. `script.json`: `[who, line, pause after]`. Write and fix the jokes here first.
+2. `voice.py MODEL VOICES` speaks it on this machine with Kokoro (`kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases) and writes `vo/lines.json`. Whisper with `--word_timestamps True` gives `vo/all.json` for the captions.
+3. `make_scene.py 720x1280` turns the timing into `scene.json`, so a changed line moves every shot after it.
+4. `WIDTH=230 COLS=9 node still.mjs scene.json sheet.png TIMES` shows every shot in one picture. Only then render.
+
+- Sets (`sets.js`): `street classroom yard bedroom woods tower laundry tabletop`. Hide a named part with `hide`; parts starting with `_` stay hidden until `show`.
+- Cast: `{at, turn, pose, face, faces, do, to, wait, over}`. Poses and moves (`walk spin wind shake dance talk`) are in `story.js`. `in` puts one actor in another's hand.
+- Faces: `happy flat bored worry shout sleep evil glee fine`. Hair: `messy curly long beanie bun`. `doll: true` makes a burlap doll.
+- Render time is about 6 to 10 minutes for a minute of 1080x1920. Run nothing heavy beside it.
+
 ## What it cannot do
 
 Faces that talk, cloth, hair, realistic people, or a character whose exact look comes from a downloaded Roblox model. For those use Roblox Studio with Moon Animator 2, or Blender.

@@ -64,7 +64,7 @@ export const OVERLAYS = {
 // Final pass: shake with real motion blur, colour split and softness.
 export const POST = {
   vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `varying vec2 v;uniform sampler2D pic,over;uniform vec4 A,B;uniform float margin;uniform vec3 split;uniform float asp,soft;
+  fragmentShader: `varying vec2 v;uniform sampler2D pic,over;uniform vec4 A,B;uniform float margin,grade;uniform vec3 split;uniform float asp,soft;
   vec2 warp(vec2 p,vec4 m){p=p-.5;p.x*=asp;float s=sin(m.z),c=cos(m.z);p=mat2(c,-s,s,c)*p/m.w;p.x/=asp;return p+.5+m.xy;}
   vec3 one(vec2 p){vec4 o=texture2D(over,p)*step(abs(p.x-.5),.5)*step(abs(p.y-.5),.5);vec3 c=clamp(texture2D(pic,.5+(p-.5)/margin).rgb,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));return mix(c,o.rgb,o.a);}
   vec3 pick(vec2 p){if(split.x==0.)return one(p);return vec3(one(p-vec2(split.x,0.)).r,one(p).g,one(p+vec2(split.x,0.)).b);}
@@ -72,5 +72,7 @@ export const POST = {
     bool still=A==B&&soft==0.;int n=still?1:20;
     for(int i=0;i<20;i++){if(i>=n)break;float k=(float(i)+.5)/20.,a=float(i)*2.4;s+=pick(warp(v+soft*sqrt(k)*vec2(cos(a)/asp,sin(a)),mix(A,B,still?1.:k)));}
     vec3 c=s/float(n);if(split.y>0.){float g=dot(c,vec3(.33));c=mix(c,mix(vec3(g),c,1.6)*.92,split.y);}
+    if(grade>0.){vec3 b=vec3(0.);for(int i=0;i<12;i++){float a=float(i)*2.4,d=.006+.0022*float(i);b+=clamp(texture2D(pic,v+d*vec2(cos(a)/asp,sin(a))).rgb-.8,0.,1.);}
+    float g=dot(c,vec3(.3,.59,.11));vec2 q=v-.5;vec3 e=clamp(mix(vec3(g),c,1.16)+min(b,vec3(4.))*.07,0.,1.);e=mix(e,e*e*(3.-2.*e),.35)*(1.-dot(q,q)*.75);c=mix(c,e,grade);vec4 o=texture2D(over,v);c=mix(c,o.rgb,o.a);}
     gl_FragColor=vec4(c,1.);}`,
 };
