@@ -115,7 +115,7 @@ const contrast = async ({ png, texts, scale }) => {
       if (opt.init) await page.addInitScript({ path: opt.init });
       try {
         await page.goto(url, { waitUntil: 'load', timeout: 20000 }); await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' }).catch(() => { }); await page.waitForTimeout(600);
-        for (const c of st.clicks) { await page.locator(c).first().click(); await page.waitForTimeout(250); }
+        for (const c of st.clicks) { await page.locator(c).first().click(); await page.waitForTimeout(550); /* pages may ignore taps just after a change */ }
         const r = await page.evaluate(inspect, touch); r.issues.forEach(i => note(i, view, st.name)); (stats[st.name] ||= {})[view] = r.stats;
         const f = path.join(out, `${st.name.replace(/\W+/g, '-')}--${view}.png`); await page.screenshot({ path: f }); (shots[st.name] ||= []).push([view, f, w, h]);
         const tag = await page.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}svg text{fill:transparent!important}::placeholder{color:transparent!important}' });

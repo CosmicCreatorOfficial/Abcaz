@@ -154,7 +154,7 @@ const goals=(p=F)=>{const l=L('practice').filter(h=>h.who===p).sort((a,b)=>(a.or
  if(old&&!l.some(g=>g.from27)){const a=l.find(g=>!g.goal);if(a){a.goal=old;a.adopt=1}else l.unshift({id:p+'_g',who:p,goal:old,name:'',done:{},adopt:1,order:-1,virtual:1})}
  return l.map(g=>({...g,goal:g.goal||g.be||g.name||'My goal'}))};
 const main=(p=F)=>goals(p)[0],byId=(id,p=F)=>goals(p).find(g=>g.id===id);
-const saveGoal=async(p,id,v)=>{const g=byId(id,p),x=g?.adopt?{goal:g.goal,from27:true}:{};had=S.practice[id],d=had?{...x,...v}:{who:p,goal:'',be:'',after:'',name:'',tiny:'',done:{},order:g?.virtual?0:Math.max(0,...goals(p).map(g=>g.order||0))+1,...(S.people[p]?.ex?{ex:true}:{}),...x,...v};
+const saveGoal=async(p,id,v)=>{const g=byId(id,p),x=g?.adopt?{goal:g.goal,from27:true}:{},had=S.practice[id],d=had?{...x,...v}:{who:p,goal:'',be:'',after:'',name:'',tiny:'',done:{},order:g?.virtual?0:Math.max(0,...goals(p).map(g=>g.order||0))+1,...(S.people[p]?.ex?{ex:true}:{}),...x,...v};
  if(!await save('practice/'+id,had?'update':'set',d))return false;S.practice={...S.practice,[id]:{...S.practice[id],...d}};return true};
 const sent=h=>(h.after?`After I ${h.after}, I will ${h.name}.`:`I will ${h.name}.`);
 
