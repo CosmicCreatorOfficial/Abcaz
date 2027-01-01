@@ -7,6 +7,7 @@ The planner in `../family-planner/index.html`, as a public site where any family
 | `build.mjs` | Turns the planner into the site (`dist/`) |
 | `cloud.js` | Saves on the device first, encrypts, and shares between the family's phones |
 | `api/family.js` | The only server code. Stores one scrambled block per family in Redis |
+| `sw.js` | Opens the site without a connection |
 | `dev.mjs` | Runs the site on this computer: `node build.mjs && node dev.mjs` |
 | `test.mjs` | Two phones, one family, start to finish: `node test.mjs` |
 
