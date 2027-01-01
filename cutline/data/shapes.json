@@ -1,0 +1,204 @@
+{
+ "oval": {
+  "name": "Oval",
+  "oneLiner": "Longer than it is wide, with a gentle taper from cheekbones to chin.",
+  "tell": "The measurements sit in the middle of the range: a little longer than wide, cheekbones just ahead of the forehead, forehead just ahead of the jaw. No corner stops your finger as you trace the outline.",
+  "goal": "Keep the balance you start with. The job is to choose a length and texture you enjoy, and to avoid hiding or stretching the outline.",
+  "goalEffects": {
+   "height": 0.1,
+   "sideWidth": 0.1,
+   "foreheadCover": -0.3,
+   "jawSoftening": 0.1,
+   "jawWidth": 0,
+   "angularity": 0
+  },
+  "rules": {
+   "do": [
+    "Pick by hair type and lifestyle first; the shape leaves the door open.",
+    "Keep most of the forehead visible, or use a light, broken fringe.",
+    "Let one feature lead, either length, texture or a clean side, and keep the rest quiet.",
+    "Keep height on top to about a third of the forehead at most."
+   ],
+   "dont": [
+    "Do not drop a heavy straight fringe to the brows; it cuts the length and hides the balance.",
+    "Do not stack tall height over skin-tight sides, which turns an oval outline into a long one.",
+    "Do not use the freedom as a reason to ignore your hair type."
+   ]
+  },
+  "partnerNote": "Most guides call this the easy one. True for shape, so spend the saved effort on texture, growth pattern and how much styling you will really do."
+ },
+ "round": {
+  "name": "Round",
+  "oneLiner": "Shorter for its width than most, with soft curves and no corners.",
+  "tell": "The outline is shorter for its width than most, and the jaw turns in one continuous curve with no corner you can put a thumb on.",
+  "goal": "Add height and vertical lines, keep the sides close, and bring in a few edges.",
+  "goalEffects": {
+   "height": 1,
+   "sideWidth": -1,
+   "foreheadCover": -0.5,
+   "jawSoftening": -0.1,
+   "jawWidth": -0.7,
+   "angularity": 0.6
+  },
+  "rules": {
+   "do": [
+    "Build height at the front and crown, 3 cm or more.",
+    "Take the sides closer than the top, with a mid or high fade or a tight scissor taper.",
+    "Use a diagonal: a side part or a swept fringe.",
+    "If you wear it long, let the lengths finish well below the chin."
+   ],
+   "dont": [
+    "Do not end the hair at the cheek or chin.",
+    "Do not wear a heavy straight fringe.",
+    "Do not let bulk build up over the ears; a tidy-up of the sides matters more than one on top.",
+    "Do not ask for the same length all over."
+   ]
+  },
+  "partnerNote": "Some people love how soft a round outline looks and want to keep it. Then ignore the lengthening rules and lean into curls, a rounded afro or a fringe on purpose."
+ },
+ "square": {
+  "name": "Square",
+  "oneLiner": "A wide-set jaw with a clear corner, and fairly straight sides.",
+  "tell": "The jaw is wide for the cheekbones and turns at a definite angle below the ear. From the front, the sides run almost straight down.",
+  "goal": "Keep the jaw as the strongest line. Add some lift or softness above it, and avoid repeating that straight line anywhere else.",
+  "goalEffects": {
+   "height": 0.4,
+   "sideWidth": -0.1,
+   "foreheadCover": -0.2,
+   "jawSoftening": 0.7,
+   "jawWidth": -0.8,
+   "angularity": -0.4
+  },
+  "rules": {
+   "do": [
+    "Choose between going short and clean, which shows the jaw, and going soft, which blurs it. Both work.",
+    "Add texture on top so the cut has some curve or movement.",
+    "Let longer hair finish above or well below the jaw.",
+    "Ask for a tapered or rounded nape; a blocked one adds another corner."
+   ],
+   "dont": [
+    "Do not end a blunt line at jaw level.",
+    "Do not cut a dead-straight fringe.",
+    "Do not square off the top and temples into a box.",
+    "Do not combine sharp corners at the temples with a hard part."
+   ]
+  },
+  "partnerNote": "Barbers love this shape for short hair. If you would rather soften it, hair in front of the ears does more than anything on top."
+ },
+ "oblong": {
+  "name": "Oblong",
+  "oneLiner": "Longer for its width than most, with fairly straight sides.",
+  "tell": "The length leads and no single width stands out. One of the three thirds, often the top or the bottom one, usually holds the extra length.",
+  "goal": "Add width at the sides, cover some forehead, and keep the top low.",
+  "goalEffects": {
+   "height": -1,
+   "sideWidth": 0.8,
+   "foreheadCover": 0.9,
+   "jawSoftening": 0.1,
+   "jawWidth": 0.5,
+   "angularity": -0.3
+  },
+  "rules": {
+   "do": [
+    "Bring hair forward; even a light fringe shortens the view by a couple of centimetres.",
+    "Keep weight at the sides, scissor cut or a low taper.",
+    "Use width at ear level: waves, curls, or a chin-length hem.",
+    "Keep the top under 3 cm of lift."
+   ],
+   "dont": [
+    "Do not wear a tall quiff, pompadour, high top or top knot.",
+    "Do not take the sides to skin with a high fade.",
+    "Do not wear long, straight, centre-parted hair without a fringe.",
+    "Do not match a long beard with short sides; the chin gets longer too."
+   ]
+  },
+  "partnerNote": "A short beard kept full at the sides and trimmed at the chin shortens the lower half as much as a fringe does the upper."
+ },
+ "heart": {
+  "name": "Heart",
+  "oneLiner": "Widest toward the forehead, tapering to the chin.",
+  "tell": "The forehead is on the wide side and the jaw on the narrow side, so the outline tapers from top to bottom. A peak in the hairline is common but it is not what defines the shape.",
+  "goal": "Break up the width at the forehead and temples and build some presence lower down, near the jaw.",
+  "goalEffects": {
+   "height": -0.4,
+   "sideWidth": -0.1,
+   "foreheadCover": 0.7,
+   "jawSoftening": 0.1,
+   "jawWidth": 0.8,
+   "angularity": -0.4
+  },
+  "rules": {
+   "do": [
+    "Use a fringe that is broken, swept or curtained.",
+    "Keep some length at the sides so the temples blend into the cut.",
+    "If you wear it longer, let the weight sit at the chin or just below.",
+    "If you grow facial hair, keep fullness along the jaw."
+   ],
+   "dont": [
+    "Do not slick everything back off the forehead.",
+    "Do not build a wide, tall top.",
+    "Do not pair skin-tight sides with a bare forehead.",
+    "Do not ask for a severe line-up at the temples."
+   ]
+  },
+  "partnerNote": "Hairline and heart shape get confused. If the temples look wide because the hairline is moving back, the plan is a hairline plan first and a shape plan second."
+ },
+ "diamond": {
+  "name": "Diamond",
+  "oneLiner": "Widest at the cheekbones, narrower at both forehead and jaw.",
+  "tell": "Cheekbones clearly lead. Put a straight edge against the side of the face and it touches only there, with daylight above at the temple and below at the jaw.",
+  "goal": "Add fullness at the forehead and around the chin, and keep the area beside the cheekbones quiet.",
+  "goalEffects": {
+   "height": -0.2,
+   "sideWidth": 0.5,
+   "foreheadCover": 0.5,
+   "jawSoftening": 0.3,
+   "jawWidth": 0.7,
+   "angularity": -0.6
+  },
+  "rules": {
+   "do": [
+    "Keep hair at the temples; scissor them and leave the clippers low.",
+    "Use a fringe with some width to it.",
+    "Let longer pieces fall in front of the ears or to the chin.",
+    "Choose a low taper over a high fade."
+   ],
+   "dont": [
+    "Do not take the sides to skin above the ear.",
+    "Do not pull everything tight and back.",
+    "Do not wear a narrow strip of height down the middle.",
+    "Do not thin out the temples."
+   ]
+  },
+  "partnerNote": "This is the shape where fade height matters most. Moving a fade down 3 cm can turn a cut that works against this outline into one that works with it."
+ },
+ "triangle": {
+  "name": "Triangle",
+  "oneLiner": "Widest toward the jaw, with narrower temples.",
+  "tell": "The jaw is on the wide side and the temples are clearly narrower, so the outline opens from top to bottom.",
+  "goal": "Build width and volume above the ears and keep the hair quiet at the jaw.",
+  "goalEffects": {
+   "height": 0.7,
+   "sideWidth": 0.7,
+   "foreheadCover": -0.1,
+   "jawSoftening": 0.5,
+   "jawWidth": -1,
+   "angularity": -0.2
+  },
+  "rules": {
+   "do": [
+    "Put volume at the temples and crown.",
+    "Leave scissor length at the sides; taper only the edges.",
+    "Use texture or curl on top for width.",
+    "If you wear it long, start layers at the cheekbone and finish below the shoulder."
+   ],
+   "dont": [
+    "Do not end the hair at the jaw.",
+    "Do not shave the sides high.",
+    "Do not flatten the top with heavy product.",
+    "Do not wear a wide, square beard."
+   ]
+  },
+  "partnerNote": "Fullness at the temples can take a few months to grow. Ask for the sides to be left alone while the nape and ears are kept clean."
+ }
+}

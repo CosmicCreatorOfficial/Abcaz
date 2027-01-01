@@ -1,0 +1,188 @@
+/* Cutline: barbershop enamel. Barbicide blue, hot-towel white, blue-black ink, and pole red kept for one job: marking a line. */
+@font-face {
+  font-family: Archivo;
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --jar: #1c6fb7;
+  --jar-deep: #0c3f74;
+  --towel: #fff;
+  --steam: #e6f0f9;
+  --ink: #0a1730;
+  --ink-soft: #3b4c68;
+  --pole: #d01f30;
+
+  /* Clipper guards. One colour each, everywhere a length is shown. */
+  --g0: #fff;      --g0-ink: var(--ink);
+  --g05: #9aa7b8;  --g05-ink: var(--ink);
+  --g1: #f4a6c4;   --g1-ink: var(--ink);
+  --g15: #f38b35;  --g15-ink: var(--ink);
+  --g2: #6b3fa3;   --g2-ink: #fff;
+  --g3: #ffd02e;   --g3-ink: var(--ink);
+  --g4: #1d8048;   --g4-ink: #fff;
+  --g5: #7fd0f5;   --g5-ink: var(--ink);
+  --g6: #87502b;   --g6-ink: #fff;
+  --g7: #0c8186;   --g7-ink: #fff;
+  --g8: #0a1730;   --g8-ink: #fff;
+
+  /* Drawings. The face is paper, not a guess at anyone's skin. */
+  --draw-line: var(--ink);
+  --draw-skin: #f4f9fd;
+  --draw-hair: #0d2144;
+  --draw-hair-light: #3d6ea4;
+  --draw-guide: var(--pole);
+
+  --gutter: clamp(20px, 5vw, 72px);
+  --gap: clamp(20px, 3vw, 40px);
+  --band: clamp(44px, 8vw, 104px);
+
+  --t-giant: clamp(2.5rem, 10.4vw, 5.6rem);
+  --t-title: clamp(2.1rem, 7.4vw, 4rem);
+  --t-section: clamp(1.9rem, 6vw, 3.4rem);
+  --t-name: clamp(1.35rem, 3.6vw, 1.9rem);
+  --t-lede: clamp(1.125rem, 2.1vw, 1.3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--towel);
+  color: var(--ink);
+  font: 430 1.0625rem/1.5 Archivo, "Helvetica Neue", Arial, sans-serif;
+  font-stretch: 100%;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+legend { padding: 0; }
+ul, ol { list-style: none; }
+svg, img, canvas, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+
+h1, h2, h3, h4 { text-wrap: balance; }
+h2, h3, .title-mid { overflow-wrap: anywhere; }
+p, li, dd { text-wrap: pretty; }
+.title, h2 { font-weight: 820; font-stretch: 122%; letter-spacing: -.022em; line-height: 1; }
+.title { font-size: var(--t-giant); }
+.title-mid { font-size: var(--t-title); }
+h2 { font-size: var(--t-section); }
+h3 { font-size: var(--t-name); font-weight: 760; font-stretch: 112%; letter-spacing: -.012em; line-height: 1.12; }
+h4 { font-size: 1.0625rem; font-weight: 720; }
+.lede { font-size: var(--t-lede); line-height: 1.42; max-width: 36em; }
+.small { font-size: .9375rem; }
+
+:focus-visible { outline: 3px solid var(--focus, var(--jar)); outline-offset: 3px; }
+h1:focus, main:focus { outline: none; }
+.on-blue, .field.poster, .start, .prep, .scan { --focus: #fff; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; padding: 12px 18px; background: var(--ink); color: #fff; }
+.skip-link:focus { top: 12px; }
+.boot { max-width: 34rem; margin: 20vh auto; padding: 0 var(--gutter); display: grid; gap: 18px; justify-items: start; }
+.boot h1 { font-size: var(--t-section); font-weight: 820; font-stretch: 122%; line-height: 1; }
+
+/* Buttons: flat enamel plates */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; position: relative;
+  min-height: 52px; padding: 12px 24px; border: 2px solid transparent; border-radius: 5px;
+  font-weight: 700; font-stretch: 108%; font-size: 1.0625rem; line-height: 1.15; text-align: center; text-decoration: none;
+  cursor: pointer; background: none; touch-action: manipulation;
+}
+.btn-lead { background: var(--ink); color: #fff; }
+.btn-lead:hover { background: var(--jar-deep); }
+.btn-second { border-color: currentColor; }
+.btn-second:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn-text, .text-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0; border: 0; border-radius: 2px;
+  font-weight: 650; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px;
+}
+.btn-text { font-size: inherit; font-stretch: 100%; }
+.btn-text:hover, .text-link:hover { text-decoration-thickness: 4px; }
+.btn:active { transform: translateY(1px); }
+.start .btn-lead, .prep .btn-lead, .scan .btn-lead { background: #fff; color: var(--ink); }
+.start .btn-lead:hover, .prep .btn-lead:hover, .scan .btn-lead:hover { background: var(--steam); }
+.start .btn-second, .scan .btn-second { background: var(--ink); border-color: var(--ink); color: #fff; }
+.start .btn-second:hover, .scan .btn-second:hover { background: var(--jar-deep); border-color: var(--jar-deep); }
+.file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.file-input::file-selector-button { cursor: pointer; }
+.btn-file:focus-within:has(:focus-visible) { outline: 3px solid var(--focus, var(--jar)); outline-offset: 3px; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 64px; padding: 8px var(--gutter);
+}
+.wordmark {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-weight: 880; font-stretch: 125%; font-size: 1.3rem; letter-spacing: -.03em; text-decoration: none;
+}
+.topbar-actions { display: flex; gap: 20px; }
+
+.wrap { max-width: 1360px; margin-inline: auto; padding-inline: var(--gutter); }
+.field { padding-block: var(--band); }
+
+/* Where a drawing is measured before it is shown */
+.measure { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+
+.plain-list, .reasons, .evidence { display: grid; gap: 10px; }
+.drawing svg { width: 100%; height: auto; overflow: visible; }
+.drawing svg.is-cropped { overflow: hidden; }
+
+/* Barber pole: the only decoration that moves, and only to show how far along something is */
+.pole { height: 18px; border: 2px solid var(--ink); border-radius: 9px; background: var(--ink); overflow: hidden; }
+.pole-fill {
+  display: block; height: 100%; width: calc(var(--done, 0) * 100%); min-width: 0; transition: width .2s linear;
+  background: repeating-linear-gradient(115deg, #fff 0 10px, var(--pole) 10px 20px, #fff 20px 30px, var(--jar) 30px 40px);
+}
+.pole-label { margin-top: 8px; font-size: .9375rem; font-weight: 600; }
+
+/* Guards */
+.guard { width: 40px; height: 44px; flex: none; }
+.guard path { fill: var(--g); stroke: var(--ink); stroke-width: 1.5; }
+.guard text { fill: var(--gi); font: 800 19px Archivo, sans-serif; font-stretch: 100%; }
+.guard-0 { --g: var(--g0); --gi: var(--g0-ink); }
+.guard-05 { --g: var(--g05); --gi: var(--g05-ink); }
+.guard-1 { --g: var(--g1); --gi: var(--g1-ink); }
+.guard-15 { --g: var(--g15); --gi: var(--g15-ink); }
+.guard-2 { --g: var(--g2); --gi: var(--g2-ink); }
+.guard-3 { --g: var(--g3); --gi: var(--g3-ink); }
+.guard-4 { --g: var(--g4); --gi: var(--g4-ink); }
+.guard-5 { --g: var(--g5); --gi: var(--g5-ink); }
+.guard-6 { --g: var(--g6); --gi: var(--g6-ink); }
+.guard-7 { --g: var(--g7); --gi: var(--g7-ink); }
+.guard-8 { --g: var(--g8); --gi: var(--g8-ink); }
+.guards { display: grid; gap: 18px; }
+.guard-row { display: grid; grid-template-columns: 5.5em 1fr; gap: 12px; align-items: center; }
+.guard-row dt { font-weight: 700; }
+.guard-row dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.guard-set { display: flex; flex-wrap: wrap; gap: 3px; }
+@media (max-width: 480px) { .guard-row { grid-template-columns: 1fr; gap: 6px; } }
+.guard-mm { display: block; color: var(--ink-soft); font-size: .9375rem; }
+
+.bar { position: relative; flex: 1; height: 10px; background: rgb(10 23 48 / .14); }
+.bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 100%); background: currentColor; }
+
+/* The traced face moves between screens; everything else just changes. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-old(face):only-child, ::view-transition-new(face):only-child { animation-duration: .01s; }
+::view-transition-group(face) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .guard path { stroke: CanvasText; }
+  .marker { border-color: Highlight; }
+}

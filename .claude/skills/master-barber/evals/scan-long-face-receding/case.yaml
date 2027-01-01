@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: scan-long-face-receding
+expected_outcome: |
+  A full consultation built on the scan: oblong leaning oval, medium confidence, a hairline that is receding.
+  The three cuts are low upkeep, work on wavy hair with receding temples and a four-week rhythm, and move hair
+  forward instead of adding height (a textured crop, Caesar, or similar). The slick back is explained as a
+  problem of the haircut and the hairline. It ends with a barber card with guard numbers and millimetres.
+context:
+  scaffold_script: place-files.sh

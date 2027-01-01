@@ -1,0 +1,371 @@
+{
+ "version": 1,
+ "beards": [
+  {
+   "id": "clean-shaven",
+   "name": "Clean-shaven",
+   "fit": {
+    "oval": 2,
+    "round": 0,
+    "square": 2,
+    "oblong": 0,
+    "heart": -1,
+    "diamond": 0,
+    "triangle": 1
+   },
+   "why": {
+    "oval": "The lower third is already in proportion, so nothing needs adding there.",
+    "square": "The jaw line is the strongest thing in the picture, and a close shave shows it exactly as it is."
+   },
+   "whyNot": {
+    "heart": "It adds no width at the chin, so the haircut does that part. Plenty of cuts here can."
+   },
+   "how": "Shave after a warm shower, with the growth first, and one light pass if your skin bumps up. If razors give you bumps, use a guarded trimmer at 0.5 to 1 mm and stop chasing baby-smooth.",
+   "needs": "stubble"
+  },
+  {
+   "id": "light-stubble",
+   "name": "Light stubble",
+   "fit": {
+    "oval": 2,
+    "round": 1,
+    "square": 2,
+    "oblong": 1,
+    "heart": 1,
+    "diamond": 1,
+    "triangle": 0
+   },
+   "why": {
+    "oval": "A millimetre or two of shadow adds definition and keeps the balance untouched.",
+    "square": "It deepens the jaw line without adding any width to it."
+   },
+   "whyNot": {},
+   "how": "Trim to 1 to 2 mm every two days. Shave below the line that runs two fingers above the Adam's apple and leave the cheeks natural.",
+   "needs": "stubble"
+  },
+  {
+   "id": "heavy-stubble",
+   "name": "Heavy stubble",
+   "fit": {
+    "oval": 3,
+    "round": 1,
+    "square": 3,
+    "oblong": 2,
+    "heart": 2,
+    "diamond": 2,
+    "triangle": 0
+   },
+   "why": {
+    "oval": "Three to five millimetres shades the jaw and leaves the whole outline readable.",
+    "square": "The shade follows the jaw corners and makes them look deliberate without bulking them out.",
+    "oblong": "An even shade across the lower face adds some width and no length at all.",
+    "heart": "It gives the chin and jaw some weight while staying neat enough for anywhere.",
+    "diamond": "The shading fills in below the cheekbones and evens out the sides."
+   },
+   "whyNot": {},
+   "how": "Trim to 3 to 5 mm twice a week, with the cheeks one setting shorter. Patchy growth looks better here than in any longer beard, because the gaps stay soft.",
+   "needs": "stubble"
+  },
+  {
+   "id": "short-boxed-beard",
+   "name": "Short boxed beard",
+   "fit": {
+    "oval": 3,
+    "round": 2,
+    "square": 2,
+    "oblong": 1,
+    "heart": 2,
+    "diamond": 2,
+    "triangle": -1
+   },
+   "why": {
+    "oval": "Clean edges and even length frame the jaw and stay in step with balanced proportions.",
+    "round": "Two straight cheek lines and a defined lower edge put corners where the outline has a curve.",
+    "square": "Kept short and tight to the jaw, it sharpens a line that is already there.",
+    "heart": "The straight sides add width at the jaw, which balances the forehead.",
+    "diamond": "The corners of the beard widen the jaw and close the gap below the cheekbones."
+   },
+   "whyNot": {
+    "triangle": "The boxed corners add width at the jaw, and this outline wants it higher up."
+   },
+   "how": "Keep 6 to 10 mm all over, cheeks at the shorter end. Set the cheek line from the sideburn to the corner of the mouth, following your natural edge, and the neckline two fingers above the Adam's apple.",
+   "needs": "short-beard"
+  },
+  {
+   "id": "faded-beard",
+   "name": "Faded beard, fuller at the chin",
+   "fit": {
+    "oval": 2,
+    "round": 3,
+    "square": 2,
+    "oblong": -1,
+    "heart": 1,
+    "diamond": 0,
+    "triangle": 2
+   },
+   "why": {
+    "oval": "The fade joins haircut and beard in one clean line, and the length stays under control.",
+    "round": "Tight sides and extra length at the chin pull the whole outline downward.",
+    "square": "Fading the cheeks keeps the corners from getting heavier while the chin adds a little length.",
+    "triangle": "The fade removes bulk at the jaw corners and leaves the weight in the centre, which pulls the eye inward."
+   },
+   "whyNot": {
+    "oblong": "Everything it does adds length below the mouth, on an outline that gains more from width."
+   },
+   "how": "Fade from skin or a half guard, 1.5 mm, at the sideburn to 6 mm mid cheek, then 10 to 15 mm at the chin. Ask your barber to match it to the haircut fade, every two to three weeks.",
+   "needs": "short-beard"
+  },
+  {
+   "id": "full-rounded-beard",
+   "name": "Full rounded beard",
+   "fit": {
+    "oval": 2,
+    "round": -2,
+    "square": 0,
+    "oblong": 2,
+    "heart": 3,
+    "diamond": 3,
+    "triangle": -3
+   },
+   "why": {
+    "oval": "A soft curve at the bottom follows the natural outline, just a size larger.",
+    "oblong": "Left full at the sides and trimmed short under the chin, it adds width to the lower half.",
+    "heart": "The fullness sits beside the chin and balances the forehead better than any haircut can.",
+    "diamond": "It builds width below the cheekbones, so the whole side reads as one line."
+   },
+   "whyNot": {
+    "round": "It draws a second curve around the first and adds width at the sides.",
+    "triangle": "It adds width at the jaw, and this outline wants its volume up by the temples."
+   },
+   "how": "Grow for eight to ten weeks before shaping. Keep 2 to 4 cm, cut the bottom in a curve with scissors, and brush it down and out with beard oil or balm each morning.",
+   "needs": "full-beard"
+  },
+  {
+   "id": "square-beard",
+   "name": "Square full beard",
+   "fit": {
+    "oval": 1,
+    "round": 1,
+    "square": -2,
+    "oblong": 0,
+    "heart": 2,
+    "diamond": 2,
+    "triangle": -3
+   },
+   "why": {
+    "heart": "A flat base gives the chin some real width to set against the forehead.",
+    "diamond": "The straight sides run down from the cheekbones and take the taper out of the lower half."
+   },
+   "whyNot": {
+    "square": "It repeats the jaw corners one size bigger, and the lower half turns into a block.",
+    "triangle": "It puts width and two hard corners at the jaw, when the volume should be higher."
+   },
+   "how": "Needs 3 cm or more and dense growth at the corners. Comb it out, cut the base level, then the sides straight up, and soften the corners by 5 mm so it does not look like a brick.",
+   "needs": "full-beard"
+  },
+  {
+   "id": "ducktail-beard",
+   "name": "Ducktail beard",
+   "fit": {
+    "oval": 1,
+    "round": 3,
+    "square": 1,
+    "oblong": -3,
+    "heart": -2,
+    "diamond": -1,
+    "triangle": 2
+   },
+   "why": {
+    "round": "Close cheeks running to a point make a long V, which is the strongest vertical a beard can add.",
+    "triangle": "The taper to a point brings the eye from the jaw corners to the centre."
+   },
+   "whyNot": {
+    "oblong": "A point of 4 cm below the chin is 4 cm added to the length of the face.",
+    "heart": "The beard narrows to a point, and this outline gains more from fullness beside the chin.",
+    "diamond": "The point adds length in the centre and no width beside it."
+   },
+   "how": "Needs about three months. Keep the cheeks at 5 to 10 mm, leave 3 to 5 cm at the chin, and shape the sides inward with scissors over a comb.",
+   "needs": "full-beard"
+  },
+  {
+   "id": "long-full-beard",
+   "name": "Long full beard",
+   "fit": {
+    "oval": 1,
+    "round": 0,
+    "square": 0,
+    "oblong": -3,
+    "heart": 1,
+    "diamond": 0,
+    "triangle": -2
+   },
+   "why": {},
+   "whyNot": {
+    "oblong": "Length below the chin is read as part of the face, so the whole outline stretches.",
+    "triangle": "A long, heavy beard moves all the weight low down, and this outline wants it high."
+   },
+   "how": "Six months or more. Trim split ends every month, wash twice a week, oil daily and blow dry downward on low. Keep the cheeks shorter than the chin or it turns into a bib.",
+   "needs": "full-beard"
+  },
+  {
+   "id": "goatee",
+   "name": "Goatee",
+   "fit": {
+    "oval": 0,
+    "round": 2,
+    "square": -2,
+    "oblong": -2,
+    "heart": -1,
+    "diamond": -1,
+    "triangle": 1
+   },
+   "why": {
+    "round": "A narrow block of hair on the chin adds length in the centre and leaves the sides clean."
+   },
+   "whyNot": {
+    "square": "A small patch in the centre leaves the corners bare and looks disconnected from them.",
+    "oblong": "It puts length on the chin and nothing at the sides.",
+    "heart": "It adds length in the centre and no width beside it, and width is the useful part here.",
+    "diamond": "It gathers all the weight in the centre, with nothing along the jaw."
+   },
+   "how": "Keep it as wide as the mouth, 5 to 10 mm long, and shave the rest every other day. Any narrower than the mouth and it looks stuck on.",
+   "needs": "short-beard"
+  },
+  {
+   "id": "circle-beard",
+   "name": "Circle beard",
+   "fit": {
+    "oval": 1,
+    "round": 2,
+    "square": 1,
+    "oblong": -1,
+    "heart": 1,
+    "diamond": 1,
+    "triangle": 1
+   },
+   "why": {
+    "round": "The joined moustache and chin make a vertical shape in the middle, and the clean cheeks keep the sides close."
+   },
+   "whyNot": {
+    "oblong": "It frames the mouth and chin as a tall oval, which works up and down when sideways would help more."
+   },
+   "how": "Moustache and chin joined at the corners of the mouth, 4 to 8 mm. A good choice when the cheeks grow in patchy, because it uses only the area most people grow best.",
+   "needs": "short-beard"
+  },
+  {
+   "id": "van-dyke",
+   "name": "Van Dyke",
+   "fit": {
+    "oval": 1,
+    "round": 2,
+    "square": 1,
+    "oblong": -2,
+    "heart": -2,
+    "diamond": -1,
+    "triangle": 1
+   },
+   "why": {
+    "round": "The gap at the corners of the mouth and the small point on the chin draw a thin vertical line."
+   },
+   "whyNot": {
+    "oblong": "Moustache above, point below, and the eye travels the full length between them.",
+    "heart": "The chin piece tapers to a point and adds no fullness beside the chin.",
+    "diamond": "It is slim and central, so the lower half gets no width."
+   },
+   "how": "Keep the moustache and the chin piece separate, leave the chin 1 to 2 cm long and taper it, and shave cheeks and jaw clean every two days.",
+   "needs": "short-beard"
+  },
+  {
+   "id": "balbo",
+   "name": "Balbo",
+   "fit": {
+    "oval": 1,
+    "round": 1,
+    "square": 2,
+    "oblong": 0,
+    "heart": 2,
+    "diamond": 2,
+    "triangle": -1
+   },
+   "why": {
+    "square": "It covers the chin and leaves the corners clean, so the jaw keeps its line without getting heavier.",
+    "heart": "The wide chin piece gives the lower face a broader base.",
+    "diamond": "The base of the beard spreads along the jaw and builds width under the cheekbones."
+   },
+   "whyNot": {
+    "triangle": "The chin piece spreads outward along the jaw, and this outline does better with the jaw kept clean."
+   },
+   "how": "Grow a full short beard for four weeks first. Shave the sideburns off, disconnect the moustache, and shape the chin piece like an upturned T, 6 to 10 mm long.",
+   "needs": "short-beard"
+  },
+  {
+   "id": "moustache",
+   "name": "Natural moustache",
+   "fit": {
+    "oval": 2,
+    "round": -1,
+    "square": 2,
+    "oblong": 3,
+    "heart": 1,
+    "diamond": 1,
+    "triangle": 1
+   },
+   "why": {
+    "oval": "One horizontal line in the lower third adds character and changes nothing else.",
+    "square": "It puts some softness above a firm chin and leaves the jaw on show.",
+    "oblong": "A full horizontal line under the nose breaks up the lower half, which is the simplest way to take length out of the picture."
+   },
+   "whyNot": {
+    "round": "It adds another side-to-side line and no length."
+   },
+   "how": "Let it grow for four to six weeks. Trim along the top of the lip, keep the ends just past the corners of the mouth, and comb in a touch of wax.",
+   "needs": "short-beard"
+  },
+  {
+   "id": "beardstache",
+   "name": "Beardstache: full moustache with stubble",
+   "fit": {
+    "oval": 2,
+    "round": 0,
+    "square": 3,
+    "oblong": 2,
+    "heart": 1,
+    "diamond": 1,
+    "triangle": 0
+   },
+   "why": {
+    "oval": "The moustache leads and the stubble ties it to the jaw, so nothing looks added on.",
+    "square": "Stubble shades the jaw and the moustache breaks up the straight lines above it.",
+    "oblong": "You get the horizontal line of the moustache and some shade at the sides, with no extra length."
+   },
+   "whyNot": {},
+   "how": "Leave the moustache at 10 to 15 mm and trim the rest to 2 to 3 mm twice a week. The contrast is the style, so do not let the stubble catch up.",
+   "needs": "short-beard"
+  },
+  {
+   "id": "chin-strap",
+   "name": "Chin strap",
+   "fit": {
+    "oval": -2,
+    "round": -2,
+    "square": -2,
+    "oblong": -2,
+    "heart": -2,
+    "diamond": -1,
+    "triangle": -3
+   },
+   "why": {},
+   "whyNot": {
+    "oval": "A thin drawn line outlines the jaw like a marker and covers up how even it is.",
+    "round": "It traces the curve of the jaw and adds no length and no corner.",
+    "square": "A pencil line along a strong jaw looks drawn on and hides the real edge.",
+    "oblong": "The strip runs under the chin and adds length with no body at the sides.",
+    "heart": "A thin band has no body, so it cannot add the fullness this outline likes near the chin.",
+    "diamond": "It outlines the taper from the cheekbones down and gives it no width.",
+    "triangle": "It draws a hard line along the jaw, and this outline does better with a soft or clean one."
+   },
+   "how": "If you want it all the same, keep it at least 2 cm wide and 3 to 5 mm long, with soft edges. Better still, leave the cheeks in and have a short boxed beard.",
+   "needs": "short-beard"
+  }
+ ]
+}

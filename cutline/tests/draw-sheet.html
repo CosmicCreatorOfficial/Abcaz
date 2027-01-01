@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutline drawing sheet</title>
+<style>
+  :root { --draw-line:#26211e; --draw-skin:#dcc3ad; --draw-hair:#2f2724; --draw-hair-light:#75604f; --draw-guide:#b4462b; }
+  body { margin:16px; font:14px/1.4 system-ui,sans-serif; background:#f3eee6; color:#26211e; }
+  form { display:flex; flex-wrap:wrap; gap:8px 16px; margin-bottom:16px; }
+  label { display:flex; gap:6px; align-items:center; }
+  h2 { font-size:18px; margin:24px 0 8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(var(--w,160px),1fr)); gap:8px; }
+  figure { margin:0; } figcaption { text-align:center; font-size:12px; }
+  figure svg { display:block; width:100%; height:auto; background:#fbf8f2; }
+</style>
+<form id="f">
+  <label>Face <select name="face"></select></label>
+  <label>Style <select name="style"></select></label>
+  <label>Beard <select name="beard"></select></label>
+  <label>Width <input name="w" type="number" value="160" min="80" max="480" step="20"></label>
+  <label><input name="guides" type="checkbox"> Guides</label>
+</form>
+<h2>Every style on this face</h2><div class="grid" id="all"></div>
+<h2>This style on every shape</h2><div class="grid" id="shapes"></div>
+<h2>Every beard on this face</h2><div class="grid" id="beards"></div>
+<h2>Measured outlines</h2><div class="grid" id="outlines" style="--w:320px"></div>
+<script type="module">
+  import { renderLook, renderOutline, shapeScan } from '../js/draw/hair.js';
+  // Serve the cutline folder and open /tests/draw-sheet.html
+  const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const SHAPES = ['oval', 'round', 'square', 'oblong', 'heart', 'diamond', 'triangle'];
+  const styles = (await json('../data/styles.json'))?.styles ?? [];
+  const beards = (await json('../data/beards.json'))?.beards ?? [];
+  const faces = { average: null };
+  for (const s of SHAPES) faces[s] = (await json(`./fixtures/scan-${s}.json`)) ?? shapeScan(s);
+  const f = document.getElementById('f');
+  const fill = (el, list) => el.append(...list.map(([v, t]) => new Option(t, v)));
+  fill(f.face, Object.keys(faces).map((k) => [k, k]));
+  fill(f.style, styles.map((s) => [s.id, s.name]));
+  fill(f.beard, [['', 'none'], ...beards.map((b) => [b.id, b.name])]);
+  const q = new URLSearchParams(location.search);
+  for (const [k, v] of q) if (f[k]) f[k].value = v;
+  const put = (id, items) => {
+    document.getElementById(id).innerHTML = items.map(([svg, cap]) => `<figure>${svg}<figcaption>${cap}</figcaption></figure>`).join('');
+  };
+  const draw = () => {
+    const scan = faces[f.face.value];
+    const st = styles.find((s) => s.id === f.style.value) ?? styles[0];
+    const o = { beard: f.beard.value || null, showGuides: f.guides.checked };
+    document.body.style.setProperty('--w', `${f.w.value}px`);
+    put('all', styles.map((s) => [renderLook(scan, s.art, { ...o, title: s.name }), s.name]));
+    put('shapes', SHAPES.map((k) => [renderLook(faces[k], st.art, { ...o, title: `${st.name}, ${k} face` }), k]));
+    put('beards', beards.map((b) => [renderLook(scan, st.art, { beard: b.id, title: b.name }), b.name]));
+    put('outlines', SHAPES.map((k) => [renderOutline(faces[k]), k]));
+    document.documentElement.dataset.ready = '1';
+  };
+  f.addEventListener('input', draw);
+  draw();
+</script>
+</html>

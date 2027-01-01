@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; media-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Cutline</title>
+<meta name="description" content="Scan your face on your own device, learn its shape, and get a barber's advice on the cuts that suit it.">
+<meta name="claude:search" content="Cutline measures your face from the camera or a photo, works out its shape, and recommends the haircuts that suit it and the ones to skip. Each cut comes with a card that tells your barber exactly what to do, and your picture never leaves your device.">
+<meta name="theme-color" content="#1c6fb7">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="css/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/screens.css">
+<script src="js/boot.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app">
+  <main id="main" class="boot"><p>Opening Cutline</p></main>
+</div>
+<div id="say" class="sr-only" role="status" aria-live="polite"></div>
+<noscript><p class="boot">Cutline needs JavaScript to measure your face on your device.</p></noscript>
+</body>
+</html>
