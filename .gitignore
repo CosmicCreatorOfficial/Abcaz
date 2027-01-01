@@ -2,3 +2,5 @@ video/projects/
 shorts/
 .hyperframes/
 ux-review/reports/
+web/node_modules/
+web/dist/

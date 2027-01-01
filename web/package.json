@@ -1,0 +1,7 @@
+{
+  "name": "family-summit",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "test": "node test.mjs" },
+  "dependencies": { "@fontsource-variable/red-hat-display": "6.0.1", "@fontsource-variable/red-hat-text": "6.0.1" }
+}
