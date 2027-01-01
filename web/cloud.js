@@ -32,7 +32,7 @@
   addEventListener('hashchange', e => { if (location.hash.startsWith('#join')) { e.stopImmediatePropagation(); location.reload(); } });
   let demo = false; try { demo = sessionStorage.demo === '1'; } catch { }
 
-  let key = demo ? '' : store.get('fam'); if (!KEY.test(key || '')) key = '';
+  let key = demo || broken ? '' : store.get('fam'); if (!KEY.test(key || '')) key = '';
   const fresh = () => ({ v: null, docs: {}, seen: {} }), me = b64(crypto.getRandomValues(new Uint8Array(6)));
   let st = fresh(), ops = [], view = {}, have = false, count = 0, keys, timer, again = false, busy = false, bad = broken ? 'It looks incomplete. Ask your family to send it again.' : '', touched = Date.now();
   const isO = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -80,7 +80,7 @@
   /* when a deleted tracker was shared again from some phone's copy, add back what only this phone still has */
   const rescue = theirs => { const mine = st.docs, add = []; for (const p of Object.keys(mine)) { if (!(p in theirs)) add.push([p, mine[p]]); else if (isO(mine[p].done)) { const d = Object.fromEntries(Object.entries(mine[p].done).filter(([k, on]) => on && theirs[p].done?.[k] === undefined)); if (Object.keys(d).length) add.push([p, { done: d }]); } else if (mine[p].done === true && !theirs[p].done) add.push([p, { done: true }]); } return add; };
   const take = async r => {
-    const { v, d } = await r.json(), b = await unlock(d); if (!member()) return left(); load(); const add = have && st.v !== null && (b.era || '') !== (st.era || '') ? rescue(b.docs) : [];
+    const { v, d } = await r.json(), b = await unlock(d); if (!member()) return left(); load(); const add = have && (st.v ?? st.after) != null && (b.era || '') !== (st.era || '') ? rescue(b.docs) : [];
     st = { v, docs: b.docs, seen: b.seen || {}, era: b.era }; keep(); load(); for (const [p, x] of add) { queue('put', p, x); load(); }
     have = true; remember(key, view['settings/look']?.name || ''); fire(); cloud.changed?.(); if (add.length) wait(500);
   };
@@ -96,7 +96,7 @@
       load(); if (!ops.length) return; const was = st.v, sent = ops, docs = view, era = st.era, after = st.after, seen = { ...st.seen }, drop = [];
       for (const t of Object.keys(seen)) if (t !== me && store.get('tab_' + t) && !sent.some(o => o.t === t)) { delete seen[t]; drop.push(t); } for (const o of sent) seen[o.t] = Math.max(o.n, seen[o.t] || 0);
       const r = await call('PUT', '', { base: was, ...(was === null && after ? { after } : {}), d: await lock({ docs, seen, era }) });
-      if (r.status === 200) { const { v } = await r.json(); if (!member()) return left(); st = { v, docs, seen, era }; keep(); for (const o of sent) store.del(o.k); for (const t of drop) store.del('tab_' + t); load(); if (v === 1 && Object.keys(docs).some(p => p.startsWith('people/'))) { queue('noop'); load(); } cloud.changed?.(); }
+      if (r.status === 200) { const { v } = await r.json(); if (!member()) return left(); st = { v, docs, seen, era }; keep(); for (const o of sent) store.del(o.k); for (const t of drop) store.del('tab_' + t); load(); if (was === null && Object.keys(docs).some(p => p.startsWith('people/'))) { queue('noop'); load(); } cloud.changed?.(); }
       else if (r.status === 409) await take(r);
       else if (r.status === 404) return lost(was);
       else if (r.status === 501) return;
