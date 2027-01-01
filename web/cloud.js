@@ -33,20 +33,20 @@
   let demo = false; try { demo = sessionStorage.demo === '1'; } catch { }
 
   let key = demo ? '' : store.get('fam'); if (!KEY.test(key || '')) key = '';
-  const fresh = () => ({ v: null, docs: {}, seen: {} }), me = b64(crypto.getRandomValues(new Uint8Array(6))), today = () => Math.floor(Date.now() / 864e5);
+  const fresh = () => ({ v: null, docs: {}, seen: {} }), me = b64(crypto.getRandomValues(new Uint8Array(6)));
   let st = fresh(), ops = [], view = {}, have = false, count = 0, keys, timer, again = false, busy = false, bad = broken ? 'It looks incomplete. Ask your family to send it again.' : '', touched = Date.now();
   const isO = x => x && typeof x === 'object' && !Array.isArray(x);
   const merge = (a, b) => { const o = { ...a }; for (const k of Object.keys(b)) if (k !== '__proto__') o[k] = isO(b[k]) && isO(o[k]) ? merge(o[k], b[k]) : b[k]; return o; };
-  const apply = (docs, ops) => { const d = { ...docs }; for (const { verb, p, v } of ops) { if (verb === 'set') d[p] = v; else if (verb === 'delete') delete d[p]; else if (verb === 'update' && p in d) d[p] = merge(d[p], v); } return d; };
-  /* seen: {tab: [last change the block holds, day it was written]} */
-  const held = (o, seen) => o.n <= (seen[o.t]?.[0] || 0);
+  const apply = (docs, ops) => { const d = { ...docs }; for (const { verb, p, v } of ops) { if (verb === 'set') d[p] = v; else if (verb === 'delete') delete d[p]; else if (verb === 'put') d[p] = p in d ? merge(d[p], v) : v; else if (verb === 'update' && p in d) d[p] = merge(d[p], v); } return d; };
+  /* seen: {tab: last change the block holds}. Once a tab of this device has nothing waiting, its entry is dropped again. */
+  const held = (o, seen) => o.n <= (seen[o.t] || 0);
   const load = () => {
     if (!key) return; const s = json(store.get('fd_' + key), null); if (s?.docs) { st = { ...fresh(), ...s }; have = true; }
     ops = []; for (const k of store.keys('op_' + key + '_')) { const o = json(store.get(k), null); if (!o) continue; if (held(o, st.seen)) store.del(k); else ops.push({ ...o, k }); }
     ops.sort((a, b) => a.at - b.at || (a.t < b.t ? -1 : a.t > b.t ? 1 : a.n - b.n)); view = apply(st.docs, ops);
   };
   const keep = () => store.set('fd_' + key, JSON.stringify(st));
-  const queue = (verb, p, v) => { const n = ++count; store.set(`op_${key}_${me}_${n}`, JSON.stringify({ t: me, n, at: Date.now(), verb, p, v })); };
+  const queue = (verb, p, v) => { const n = ++count; if (n === 1) store.set('tab_' + me, '1'); store.set(`op_${key}_${me}_${n}`, JSON.stringify({ t: me, n, at: Math.max(Date.now(), (ops.at(-1)?.at || 0) + 1), verb, p, v })); };
   load();
 
   /* listeners */
@@ -61,7 +61,7 @@
     fire();
   };
   const db = {
-    doc: p => ({ id: p.split('/').pop(), path: p, get: async () => snap(p), set: d => change('set', p, d), update: d => change('update', p, d), delete: () => change('delete', p) }),
+    doc: p => ({ id: p.split('/').pop(), path: p, get: async () => snap(p), set: d => change('set', p, d), update: d => change('update', p, d), put: d => change('put', p, d), delete: () => change('delete', p) }),
     collection: c => ({ get: async () => listOf(c), onSnapshot(next, error) { const s = { c, next, error }; subs.add(s); if (have) setTimeout(() => next(listOf(c)), 0); else if (cloud.problem) setTimeout(() => error?.({ code: 'unavailable' }), 0); return () => subs.delete(s); } })
   };
 
@@ -75,37 +75,47 @@
   const unlock = async s => { const u = raw(s); return JSON.parse(new TextDecoder().decode(await pipe(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, (await secrets()).aes, u.subarray(12)), new DecompressionStream('gzip')))); };
 
   /* sharing with the family's other phones */
-  const call = async (method, q, body) => { const b = body && JSON.stringify(body); return fetch('/api/family' + (q ? '?v=' + q : ''), { method, cache: 'no-store', headers: { 'x-family': (await secrets()).id, ...(b ? { 'content-type': 'application/json' } : {}) }, body: b, keepalive: !!b && b.length < 60000 }); };
-  const take = async r => { const { v, d } = await r.json(), b = await unlock(d); st = { v, docs: b.docs, seen: b.seen || {} }; keep(); load(); have = true; remember(key, view['settings/look']?.name || ''); fire(); cloud.changed?.(); };
-  const lost = () => { if (have) { load(); if (!st.gone) { st.gone = true; keep(); } cloud.changed?.(); return; } const l = fams().filter(f => f.key !== key); store.set('fams', JSON.stringify(l)); use(l[0]?.key || ''); key = ''; bad = 'It may have been deleted, or a letter is missing. Ask your family to send it again.'; cloud.changed?.(); };
+  const call = async (method, q, body) => { const b = body && JSON.stringify(body); return fetch('/api/family' + (q ? '?v=' + q : ''), { method, cache: 'no-store', headers: { 'x-family': (await secrets()).id, ...(b ? { 'content-type': 'application/json' } : {}) }, body: b, keepalive: !!b && b.length < 60000, signal: AbortSignal.timeout(20000) }); };
+  const member = () => fams().some(f => f.key === key), left = () => { key = ''; location.reload(); };
+  /* when a deleted tracker was shared again from some phone's copy, add back what only this phone still has */
+  const rescue = theirs => { const mine = st.docs, add = []; for (const p of Object.keys(mine)) { if (!(p in theirs)) add.push([p, mine[p]]); else if (isO(mine[p].done)) { const d = Object.fromEntries(Object.entries(mine[p].done).filter(([k, on]) => on && theirs[p].done?.[k] === undefined)); if (Object.keys(d).length) add.push([p, { done: d }]); } else if (mine[p].done === true && !theirs[p].done) add.push([p, { done: true }]); } return add; };
+  const take = async r => {
+    const { v, d } = await r.json(), b = await unlock(d); if (!member()) return left(); load(); const add = have && st.v !== null && (b.era || '') !== (st.era || '') ? rescue(b.docs) : [];
+    st = { v, docs: b.docs, seen: b.seen || {}, era: b.era }; keep(); load(); for (const [p, x] of add) { queue('put', p, x); load(); }
+    have = true; remember(key, view['settings/look']?.name || ''); fire(); cloud.changed?.(); if (add.length) wait(500);
+  };
+  const lost = was => { if (have) { load(); if (st.v !== was) return; if (!st.gone) { st.gone = true; keep(); } cloud.changed?.(); return; } const l = fams().filter(f => f.key !== key); store.set('fams', JSON.stringify(l)); use(l[0]?.key || ''); key = ''; bad = 'It may have been deleted, or a letter is missing. Ask your family to send it again.'; cloud.changed?.(); };
   const wait = ms => { clearTimeout(timer); timer = setTimeout(sync, ms); };
   async function once() {
     load();
     if (st.gone || !ops.length) {
-      const r = await call('GET', !st.gone && st.v); if (r.status === 200) return take(r); if (r.status === 404) return lost(); if (r.status === 204) return;
+      const was = st.v, r = await call('GET', !st.gone && st.v); if (r.status === 200) return take(r); if (r.status === 404) return lost(was); if (r.status === 204) return;
       if (!have) fail(r.status === 501 ? 'Sharing isn’t available right now. Try your family’s link again later.' : 'Lots of people are here right now. We’ll keep trying.'); if (r.status !== 501) wait(30000); return;
     }
     for (let i = 0; i < 8; i++) {
-      load(); if (!ops.length) return; const sent = ops, docs = view, seen = Object.fromEntries(Object.entries(st.seen).filter(([, [, day]]) => day > today() - 120)); for (const o of sent) seen[o.t] = [Math.max(o.n, seen[o.t]?.[0] || 0), today()];
-      const r = await call('PUT', '', { base: st.v, d: await lock({ docs, seen }) });
-      if (r.status === 200) { st = { v: (await r.json()).v, docs, seen }; keep(); for (const o of sent) store.del(o.k); load(); cloud.changed?.(); }
+      load(); if (!ops.length) return; const was = st.v, sent = ops, docs = view, era = st.era, after = st.after, seen = { ...st.seen }, drop = [];
+      for (const t of Object.keys(seen)) if (t !== me && store.get('tab_' + t) && !sent.some(o => o.t === t)) { delete seen[t]; drop.push(t); } for (const o of sent) seen[o.t] = Math.max(o.n, seen[o.t] || 0);
+      const r = await call('PUT', '', { base: was, ...(was === null && after ? { after } : {}), d: await lock({ docs, seen, era }) });
+      if (r.status === 200) { const { v } = await r.json(); if (!member()) return left(); st = { v, docs, seen, era }; keep(); for (const o of sent) store.del(o.k); for (const t of drop) store.del('tab_' + t); load(); if (v === 1 && Object.keys(docs).some(p => p.startsWith('people/'))) { queue('noop'); load(); } cloud.changed?.(); }
       else if (r.status === 409) await take(r);
-      else if (r.status === 404) return lost();
+      else if (r.status === 404) return lost(was);
       else if (r.status === 501) return;
       else { if (r.status === 413) { warn = 'This tracker has grown too big to share. It’s still saved on this device.'; cloud.changed?.(); } return wait(r.status === 413 ? 3600000 : 60000); }
     }
     wait(5000);
   }
+  /* one tab at a time; if another tab is stuck, go ahead anyway, because the version check keeps it safe */
+  const alone = async f => { if (!navigator.locks) return f(); let got = false; try { return await navigator.locks.request('sync_' + key, { signal: AbortSignal.timeout(25000) }, () => { got = true; return f(); }); } catch (e) { if (got) throw e; return f(); } };
   async function sync() {
     if (!key || demo) return; if (busy) { again = true; return; } busy = true; clearTimeout(timer);
-    try { await (navigator.locks ? navigator.locks.request('sync_' + key, once) : once()); } catch { if (!have) fail('We couldn’t reach your family’s tracker. Check your connection, then try again.'); wait(20000); }
+    try { await alone(once); } catch { if (!have) fail('We couldn’t reach your family’s tracker. Check your connection, then try again.'); wait(20000); }
     busy = false; if (again) { again = false; sync(); }
   }
-  for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); }, { passive: true });
+  for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { const quiet = Date.now() - touched > 60000; touched = Date.now(); if (quiet) sync(); }, { passive: true });
   addEventListener('visibilitychange', () => { touched = Date.now(); sync(); }); addEventListener('online', sync); addEventListener('pageshow', e => { if (e.persisted) { load(); fire(); sync(); } });
   /* look for news every minute while someone is using it, and every ten minutes when the page is just open */
   let tick = 0; setInterval(() => { tick++; if (!document.hidden && (Date.now() - touched < 300000 || tick % 10 === 0)) sync(); }, 60000);
-  addEventListener('storage', e => { if (key && (e.key === 'fd_' + key && e.newValue || e.key?.startsWith('op_' + key) && e.newValue)) { load(); fire(); cloud.changed?.(); } });
+  addEventListener('storage', e => { if (key && e.key === 'fams' && !member()) return left(); if (key && (e.key === 'fd_' + key && e.newValue || e.key?.startsWith('op_' + key) && e.newValue)) { load(); fire(); cloud.changed?.(); } });
 
   /* the example: the same family, with its days moved so that it always looks current */
   const example = async () => {
@@ -120,13 +130,13 @@
   const cloud = window.FAMILY = {
     demo, old, problem: '', changed: null,
     get on() { return !!key || demo; }, get key() { return key; }, get bad() { return bad; }, get synced() { return st.v !== null && !st.gone && !demo; }, get pending() { return ops.length > 0; }, get gone() { return !!st.gone; },
-    get notice() { return demo ? 'This is an example. Nothing you change is saved.' : st.gone ? 'Someone in the family deleted this tracker. This device still has a copy.' : warn; },
+    get notice() { return demo ? 'This is an example. Nothing you change is saved.' : st.gone ? 'This tracker isn’t shared any more. Someone may have deleted it. This device still has a copy.' : warn; },
     list: fams, link: () => location.origin + '/#join=' + key, read: s => LINK.exec(s)?.[1] || /^\s*([\w-]{22})\s*$/.exec(s)?.[1],
-    async create(name) { bad = ''; key = b64(crypto.getRandomValues(new Uint8Array(16))); keys = null; st = fresh(); ops = []; view = {}; have = true; remember(key, name); use(key); keep(); try { navigator.storage?.persist?.(); } catch { } fire(); },
+    async create(name) { clearTimeout(timer); bad = ''; this.problem = ''; key = b64(crypto.getRandomValues(new Uint8Array(16))); keys = null; st = fresh(); ops = []; view = {}; have = true; remember(key, name); use(key); keep(); try { navigator.storage?.persist?.(); } catch { } fire(); },
     open(k) { remember(k); use(k); try { delete sessionStorage.demo; } catch { } reload(); }, sync,
     forget() { const l = fams().filter(f => f.key !== key); store.set('fams', JSON.stringify(l)); store.del('fd_' + key); for (const k of store.keys('op_' + key + '_')) store.del(k); use(l[0]?.key || ''); reload(); },
     async destroy() { try { if (this.synced) { const r = await call('DELETE'); if (!r.ok && r.status !== 404) return false; } this.forget(); return true; } catch { return false; } },
-    revive() { load(); st.v = null; delete st.gone; keep(); queue('noop'); load(); this.changed?.(); return sync(); },
+    async revive() { await alone(async () => { load(); if (!st.gone) return; const after = st.v; st = { ...st, v: null, after, era: b64(crypto.getRandomValues(new Uint8Array(6))) }; delete st.gone; keep(); queue('noop'); load(); }); this.changed?.(); return sync(); },
     startDemo() { try { sessionStorage.demo = '1'; } catch { } store.del('fp_me'); reload(); }, leaveDemo() { try { delete sessionStorage.demo; } catch { } store.del('fp_me'); reload(); }
   };
   window.claude = { use: async n => n === 'db' ? db : null };
