@@ -20,7 +20,7 @@ svg { display: block; }
 .plain { padding: 24px; }
 
 /* the garden */
-#garden { position: relative; width: 100%; height: clamp(270px, 40dvh, 420px); flex: none; overflow: hidden; }
+#garden { position: relative; width: 100%; height: clamp(250px, 35dvh, 420px); flex: none; overflow: hidden; }
 #garden:empty { display: none; }
 #garden > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #garden .head { position: absolute; inset: 0 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px 0; text-align: center; color: var(--sky); }
@@ -89,7 +89,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } legend { font-weigh
 .month h3 { font-size: .9375rem; margin-bottom: 6px; } .month div { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .month i { aspect-ratio: 1; border-radius: 4px; background: var(--paper2); } .month i.l1 { background: #a9cf8f; } .month i.l2 { background: #5c9f58; } .month i.l3 { background: #1f6b43; } .month i.no { background: none; } .month i.now { outline: 2px solid var(--ink); outline-offset: 1px; }
 .key { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; font-size: .9375rem; } .key span { display: flex; align-items: center; gap: 6px; } .key i { width: 16px; height: 16px; border-radius: 4px; }
-.list li { padding: 12px 0; border-top: 1.5px solid var(--line); } .list li:first-child { border: 0; }
+.list li { padding: 12px 0; border-top: 1.5px solid var(--line); } .list li:first-child { border: 0; } .won { display: flex; align-items: center; gap: 14px; } .won svg { flex: none; }
 .set { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 10px 0; text-align: left; border-top: 1.5px solid var(--line); font-weight: 600; } .set:first-child { border: 0; } .set small { display: block; font-size: .9375rem; font-weight: 400; color: var(--dim); } .set > span { min-width: 0; flex: 1; } .set > svg { width: 22px; height: 22px; stroke: var(--dim); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* tabs */
@@ -104,7 +104,7 @@ dialog .in { padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); } dial
 .hide-sm { display: none; }
 
 @media (min-width: 760px) {
-  #garden { height: clamp(320px, 46dvh, 480px); } #garden .head { padding-top: 32px; } #garden .spot { width: 200px; }
+  #garden { height: clamp(300px, 42dvh, 480px); } #garden .head { padding-top: 32px; } #garden .spot { width: 200px; }
   dialog { margin: auto; border-radius: 26px; } main { padding-top: 28px; }
 }
 @media (max-height: 480px) { #garden { height: 230px; } #garden .head { padding-top: 12px; } #garden .head h1 { font-size: 1.5rem; max-width: none; } #garden .head p { margin-top: 2px; } main { padding-top: 8px; } }

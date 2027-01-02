@@ -28,14 +28,16 @@ function say(text, action, fn) {
 
 /* ---------- today's actions ---------- */
 const before = (id, date) => Object.keys(S.days).filter(d => d < date && S.days[d][id]).sort();
-const ask = (s, date, skip = 0) => {
-  const past = before(s.id, date), r = suggest({ goal: s.text, date, start: s.start, minutes: S.minutes, count: past.filter(d => S.days[d][s.id].done).length, recent: past.slice(-30).map(d => S.days[d][s.id].t), skip });
-  return { t: r.t, w: r.why ? r.why.replace(/([^.!?…])$/, '$1.') : '', m: r.m, by: 'idea', s: skip, done: false };
+/* gap: days since this goal's last finished action. plain: no general advice, so that only one goal a day gets some */
+const ask = (s, date, skip = 0, plain = false) => {
+  const past = before(s.id, date), did = past.filter(d => S.days[d][s.id].done), r = suggest({ goal: s.text, date, start: s.start, minutes: S.minutes, count: did.length, recent: past.slice(-30).map(d => S.days[d][s.id].t), skip, plain, gap: store.daysBetween(did.at(-1) || s.start, date) });
+  return [{ t: r.t, w: r.why ? r.why.replace(/([^.!?…])$/, '$1.') : '', m: r.m, by: 'idea', s: skip, done: false }, !!r.g];
 };
+const askAll = (list, date) => { let general = false; return list.map(s => { const [e, g] = ask(s, date, 0, general); general ||= g; return [s.id, e]; }); };
 const growing = date => S.seeds.filter(s => s.start <= date && (!s.ended || s.ended > date));
-function fill(date) { const need = growing(date).filter(s => !S.days[date]?.[s.id]); if (need.length) change(st => { st.days[date] ||= {}; for (const s of need) st.days[date][s.id] = ask(s, date); }); }
+function fill(date) { const need = growing(date).filter(s => !S.days[date]?.[s.id]); if (need.length) { const got = askAll(need, date); change(st => { st.days[date] ||= {}; for (const [id, e] of got) st.days[date][id] = e; }); } }
 /* new wording for what isn't done yet, after a goal or the time changes */
-const refresh = ids => { const d = S.days[now]; if (d) change(st => { for (const s of live()) { const e = st.days[now]?.[s.id]; if (e && !e.done && e.by === 'idea' && (!ids || ids.includes(s.id))) st.days[now][s.id] = ask(s, now); } }); };
+const refresh = ids => { const d = S.days[now] || {}, got = askAll(live().filter(s => d[s.id] && !d[s.id].done && d[s.id].by === 'idea' && (!ids || ids.includes(s.id))), now); if (got.length) change(st => { for (const [id, e] of got) st.days[now][id] = e; }); };
 
 /* ---------- the garden on top ---------- */
 let sceneKey = '', growTimer;
@@ -79,19 +81,22 @@ const pages = {
   },
   today() {
     if (view > now || !growing(view).length) view = now; fill(view); const list = growing(view), e = S.days[view] || {}, left = list.filter(s => !e[s.id]?.done).length, is = view === now;
+    if (!list.length) { paint({ seeds: [], title: 'Room for something new', sub: day(now) }); return turn() || `<section class="card stack center"><p>Your garden has space. What would you like to grow next?</p><p><button class="btn" data-a="add">Plant a goal</button></p></section>`; }
+    const last = Object.keys(S.days).filter(d => d < now && Object.values(S.days[d]).some(x => x.done)).sort().at(-1), away = is && left === list.length && last && store.daysBetween(last, now) > 3;
     const first = is && !Object.keys(S.days).some(d => d < now);
-    paint({ seeds: mine(), links: true, watered: list.filter(s => e[s.id]?.done).map(s => s.id), title: is ? left === 0 ? 'All watered for today' : first ? 'Your garden is planted' : hello() : day(view, { weekday: 'long' }), sub: is ? left === 0 ? 'See you tomorrow.' : day(now) : day(view, { month: 'long', day: 'numeric' }) });
+    paint({ seeds: mine(), links: true, watered: list.filter(s => e[s.id]?.done).map(s => s.id), title: is ? left === 0 ? 'All watered for today' : first ? 'Your garden is planted' : away ? 'Welcome back' : hello() : day(view, { weekday: 'long' }), sub: is ? left === 0 ? 'See you tomorrow.' : away ? 'Your plants waited for you.' : day(now) : day(view, { month: 'long', day: 'numeric' }) });
     const prev = store.addDays(view, -1), can = prev >= store.addDays(now, -6) && growing(prev).length;
     return `${turn()}<div class="daybar"><button class="ico" data-a="day" data-d="-1" aria-label="The day before" ${can ? '' : 'disabled'}>${I.back}</button><h2>${is ? left ? num(left, 'small action') + (left < list.length ? ' left' : ' today') : 'Today’s actions' : is ? '' : 'Did you do these?'}</h2><button class="ico" data-a="day" data-d="1" aria-label="The next day" ${is ? 'disabled' : ''}>${I.next}</button></div>
       ${list.map(s => card(s, e[s.id])).join('')}
       ${is && first && left ? '<p class="soft center">Tap the circle when you’ve done one.</p>' : ''}${is && !left ? `<p class="center">${esc(closing())}</p>` : ''}${is && nudge() || ''}`;
   },
   garden(y) {
-    const year = +y || +now.slice(0, 4), all = Object.keys(S.days), from = Math.min(+S.start.slice(0, 4), ...all.map(d => +d.slice(0, 4))), total = S.seeds.reduce((n, s) => n + store.count(S, s.id), 0), run = store.streak(S), old = S.seeds.filter(s => s.ended);
+    const year = +y || +now.slice(0, 4), all = Object.keys(S.days), from = Math.min(+S.start.slice(0, 4), ...all.map(d => +d.slice(0, 4))), total = S.seeds.reduce((n, s) => n + store.count(S, s.id), 0), run = store.streak(S), ended = S.seeds.filter(s => s.ended), won = ended.filter(s => s.won), old = ended.filter(s => !s.won);
     paint({ seeds: mine(), links: true, title: 'Your garden', sub: total ? num(total, 'action') + ' done so far' : 'Everything starts as a seed' });
     return `<section class="card list">${live().map(s => plot(s)).join('')}${live().length < 3 ? '<button class="set" data-a="add">Plant another goal<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' : ''}</section>
       <section class="card stack"><div class="row end"><h2>${year}</h2><span>${year > from ? `<a class="lnk" href="#garden/${year - 1}">${year - 1}</a>` : ''} ${year < +now.slice(0, 4) ? `<a class="lnk" href="#garden/${year + 1}">${year + 1}</a>` : ''}</span></div>
       <p class="dim">${run > 1 ? `${num(run, 'day')} in a row with at least one action.` : 'Each square is a day. Darker green means more of that day’s actions were done.'}</p>${calendar(year)}<div class="key dim" aria-hidden="true"><span><i style="background:var(--paper2)"></i>None yet</span><span><i style="background:#a9cf8f"></i>Some</span><span><i style="background:#1f6b43"></i>All</span></div></section>
+      ${won.length ? `<section class="card"><h2>Goals you reached</h2><ul class="list">${won.map(s => `<li class="won">${plant(s.plant, 365, { size: 72 })}<div><b>${esc(s.text)}</b><p class="dim">${day(s.ended, { month: 'long', day: 'numeric', year: 'numeric' })}, after ${num(store.count(S, s.id), 'action')}</p></div></li>`).join('')}</ul></section>` : ''}
       ${old.length ? `<section class="card list"><h2>Earlier goals</h2><ul>${old.map(s => `<li><b>${esc(s.text)}</b><p class="dim">${num(store.count(S, s.id), 'action')}, ${day(s.start, { month: 'short', day: 'numeric' })} to ${day(s.ended, { month: 'short', day: 'numeric', year: 'numeric' })}</p></li>`).join('')}</ul></section>` : ''}`;
   },
   goal(id, all) {
@@ -100,7 +105,7 @@ const pages = {
     paint({ seeds: [{ id, plant: s.plant, count: c }], title: esc(s.text), sub: `${esc(st)}, ${num(c, 'action')} done`, watered: S.days[now]?.[id]?.done ? [id] : [] });
     const past = before(id, store.addDays(now, 1)), ahead = preview({ goal: s.text, date: store.addDays(now, 1), start: s.start, minutes: S.minutes, count: c, recent: past.slice(-30).map(d => S.days[d][id].t) }, 4);
     return `<p><a class="lnk" href="#garden">${'Back to the garden'}</a></p><section class="card stack center"><p>${c < 365 ? `${num(more, 'more action')} until it’s ${next(stage(c + more))}.` : 'It’s full grown. Every action from here is extra sunshine.'}</p>
-      <div class="row"><button class="btn" data-a="edit" data-id="${id}">Edit</button><button class="lnk" data-a="swap" data-id="${id}">Swap for a new goal</button></div></section>
+      <div class="row"><button class="btn" data-a="edit" data-id="${id}">Edit</button><button class="lnk" data-a="reached" data-id="${id}">I reached this goal</button><button class="lnk" data-a="swap" data-id="${id}">Swap for a new goal</button></div></section>
       <section class="card tight"><h2>${s.why ? 'Why it matters' : 'Why does it matter to you?'}</h2>${s.why ? `<p>${esc(s.why)}</p>` : `<p class="dim">A reason in your own words helps on slow days.</p><button class="lnk" data-a="edit" data-id="${id}" data-to="why">Add a reason</button>`}</section>
       <section class="card"><h2>Coming up</h2><p class="dim">Ideas for the next few days. You can change each one on its day.</p><ul class="list">${ahead.map((a, i) => `<li><span class="dim">${i ? day(store.addDays(now, i + 1), { weekday: 'long' }) : 'Tomorrow'}</span><br>${esc(a.t)}</li>`).join('')}</ul></section>
       ${done.length ? `<section class="card"><h2>Done so far</h2><ul class="list">${done.slice(0, all ? undefined : 7).map(d => `<li><span class="dim">${d === now ? 'Today' : day(d, { weekday: 'short', month: 'short', day: 'numeric' })}</span><br>${esc(S.days[d][id].t)}</li>`).join('')}</ul>${done.length > 7 && !all ? `<a class="lnk" href="#goal/${id}/all">Show all ${done.length}</a>` : ''}</section>` : ''}`;
@@ -159,7 +164,7 @@ const A = {
     if (on && view === now && growing(now).every(x => S.days[now][x.id]?.done)) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
     const s = S.seeds.find(x => x.id === id), to = stage(store.count(S, id)); if (on && to !== stage(was)) say(to === 'Sprout' ? `Your ${PLANTS[s.plant].name.toLowerCase()} has sprouted.` : `Your ${PLANTS[s.plant].name.toLowerCase()} is now ${next(to)}.`); else if (on && navigator.vibrate) try { navigator.vibrate(12); } catch { }
   },
-  another(b) { const id = b.dataset.id, e = S.days[view][id], s = S.seeds.find(x => x.id === id), n = ask(s, view, ((e.s || 0) + 1) % 100); swapped[id] = { d: view, e: { ...e } }; put(id, n); },
+  another(b) { const id = b.dataset.id, e = S.days[view][id], s = S.seeds.find(x => x.id === id), [n] = ask(s, view, ((e.s || 0) + 1) % 100, true); swapped[id] = { d: view, e: { ...e } }; put(id, n); },
   unswap(b) { const id = b.dataset.id, { e } = swapped[id], s = S.days[view][id].s; delete swapped[id]; put(id, { ...e, s }); },
   write(b) { writing = b.dataset.id; show(); $('own')?.focus({ preventScroll: true }); $('own')?.form.scrollIntoView({ block: 'nearest' }); }, nowrite() { const id = writing; writing = null; show(); main.querySelector(`[data-a=write][data-id="${id}"]`)?.focus(); },
   example(b) { const f = b.closest('form'); $('g-text').value = b.dataset.t; f.querySelector(`[value=${b.dataset.p}]`)?.click(); $('g-hint').textContent = ''; f.querySelector('.btn').focus({ preventScroll: true }); f.querySelector('.btn').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); },
@@ -167,6 +172,8 @@ const A = {
   add() { goalSheet('Plant another goal', { text: '', plant: free(live()) }, 'add'); },
   edit(b) { goalSheet('Edit this goal', S.seeds.find(s => s.id === b.dataset.id), 'edit'); if (b.dataset.to) $('g-why').focus(); },
   swap(b) { const s = S.seeds.find(x => x.id === b.dataset.id); goalSheet('Swap for a new goal', { id: s.id, text: '', plant: free(live()) }, 'swap'); sheet.querySelector('form').insertAdjacentHTML('afterbegin', `<p class="dim">“${esc(s.text)}” moves to your earlier goals, with everything you did for it.</p>`); },
+  reached(b) { const s = S.seeds.find(x => x.id === b.dataset.id); open('You reached it?', `<p>“${esc(s.text)}” will be marked as reached and kept in your garden${store.count(S, s.id) ? `, with the ${num(store.count(S, s.id), 'action')} that got you there` : ''}. That makes space for something new.</p><button class="btn wide" data-a="won" data-id="${s.id}">Yes, I did it</button><button class="lnk" data-a="close">Not yet</button>`); },
+  won(b) { const id = b.dataset.id, old = structuredClone(S.seeds.find(s => s.id === id)); change(st => { Object.assign(st.seeds.find(s => s.id === id), { ended: now, won: true }); }); close(); go('#garden'); say('Well done. That’s a big one.', 'Undo', () => { if (live().length < 3) { change(st => { const s = st.seeds.find(x => x.id === id); s.ended = null; delete s.won; }); show(); } }); },
   remind() { open('Daily reminder', `<p>This adds a reminder to the calendar on your phone or computer, every day until the end of the year.</p><form class="stack" data-f="remind"><div><label for="r-time">Time</label><input id="r-time" type="time" required value="${S.remind || '08:00'}"></div><button class="btn wide">Add to my calendar</button></form><p class="dim">To stop it, delete the event in your calendar.</p>`); },
   async move() {
     let url = null; try { url = await store.moveLink(S); } catch { } if (!url) return open('Use it on another device', '<p>Your browser can’t make a link for this garden. Save a backup instead, and open it on the other device.</p><button class="btn wide" data-a="backup">Save a backup</button>');

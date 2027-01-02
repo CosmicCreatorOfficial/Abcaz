@@ -53,7 +53,7 @@ function clean(raw) {
   }
   const start = isDay(get('start')) ? raw.start : (Object.keys(days)[0] || today()), ids = new Set(); let seeds = [];
   if (get('start') !== undefined && !isDay(raw.start)) lost.push('start');
-  const add = (id, s) => { ids.add(id); const ended = own(s, 'ended'); seeds.push({ id, text: words(own(s, 'text'), LIMITS.text) || 'My goal', plant: PLANTS.includes(own(s, 'plant')) ? s.plant : PLANTS[seeds.length % 6], why: words(own(s, 'why'), LIMITS.why), start: isDay(own(s, 'start')) ? s.start : start, ended: isDay(ended) ? ended : null }); };
+  const add = (id, s) => { ids.add(id); const ended = own(s, 'ended'); seeds.push({ id, text: words(own(s, 'text'), LIMITS.text) || 'My goal', plant: PLANTS.includes(own(s, 'plant')) ? s.plant : PLANTS[seeds.length % 6], why: words(own(s, 'why'), LIMITS.why), start: isDay(own(s, 'start')) ? s.start : start, ended: isDay(ended) ? ended : null, ...(isDay(ended) && own(s, 'won') === true ? { won: true } : {}) }); }; // won: they reached it
   if (Array.isArray(get('seeds'))) {
     for (const s of raw.seeds.slice(0, 500)) {
       if (!obj(s) || !isId(own(s, 'id')) || ids.has(s.id)) { lost.push('a goal without a name of its own'); continue; }
