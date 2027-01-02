@@ -18,7 +18,7 @@ const SPORTS = { soccer: 'soccer', basketball: 'basketball|(?:shoot )?hoops|(?:3
 const CUISINES = 'thai|italian|mexican|indian|japanese|chinese|korean|french|greek|spanish|vietnamese|turkish|ethiopian|nigerian|jamaican|filipino|vegetarian|vegan|healthy';
 const CRAFTS = { knitting: 'knit\\w*', crochet: 'crochet\\w*', quilting: 'quilt\\w*', sewing: 'sew(?:ing)?|make my own clothes', embroidery: 'embroider\\w*|cross[- ]stitch', woodworking: 'woodwork\\w*|carpentry|whittling', pottery: 'pottery|ceramics?', origami: 'origami', 'jewelry making': 'jewel\\w*', 'candle making': 'candles?', 'soap making': 'soap', leatherwork: 'leather\\w*', scrapbooking: 'scrapbook\\w*' };
 const TOPICS = 'history|astronomy|space|philosophy|psychology|economics|politics|law|science|geography|geology|architecture|mythology|anatomy|investing|finance|birds|dinosaurs|wine|engineering|medicine|robotics|first aid|(?:names of the )?stars|world war \\w+';
-const FAM = '(?:kids?|child(?:ren)?|sons?|daughters?|grand(?:kids?|children|ma|pa|mother|father|parents)|mom|mum|mother|dad|father|parents?|sisters?|brothers?|siblings?|family|baby|aunt|uncle|cousins?|nieces?|nephews?)';
+const FAM = '(?:kids?|child(?:ren)?|sons?|daughters?|grand(?:kids?|children|ma|pa|mother|father|parents)|mom|mum|mother|dad|father|parents?|sisters?|brothers?|siblings?|family|baby|aunt|uncle|cousins?|nieces?|nephews?|step ?(?:mom|mum|dad|mother|father|son|daughter|kids|brother|sister|family)|in-?laws)';
 const PLACES = 'japan|italy|france|spain|greece|mexico|portugal|india|china|korea|thailand|brazil|peru|canada|australia|new zealand|ireland|scotland|england|iceland|norway|germany|egypt|morocco|kenya|hawaii|alaska|california|new york|paris|london|rome|tokyo|europe|africa|bali|disneyland|disney world|grand canyon';
 
 const re = s => new RegExp(`\\b(?:${s})\\b`, 'i');
@@ -48,12 +48,13 @@ function clean(text) {
 const STOP = /\b(?:by|in|on|for|with|without|every|each|this|next|before|after|so|because|since|that|which|who|to|too|at|from|when|until|while|than|then|per|via|using|as|if|but|or|and|more|better|myself|it|i|is|are|be|not|about|through|during|all|lots|least|most|some|any|no|up|out|off|down)\b.*$/i;
 function phrase(s, { max = 28, words = 4, own = true, keep = STOP } = {}) {
   if (keep === STOP && /^(?:\S+ ){1,3}(?:and|or) /i.test(s)) return '';
+  if (own && / (?:smell|look|feel|sound|taste|work|run|last|nice|nicer|happy|proud|better|safe|laugh|smile|cry|easier|again)\b/i.test(s)) return '';
   s = s.replace(/[,.;:(!?/"+].*$/, '').replace(keep, '').trim().replace(/^(?:some|new|really|very|good|better|first)\s+/i, '');
   if (/^(?:my|our)\s/i.test(s) || (own && /^(?:an?|the|one)\s/i.test(s))) s = 'your ' + s.slice(s.indexOf(' ') + 1);
   else if (own && s) s = /^[A-Z]/.test(s) && !/^[A-Z]\w+'s /.test(s) ? '' : /^(?:\w+'s|(?:grand)?(?:dad|pa|ma|mother|father|parents?|son|daughter)s|(?:mom|mum|brother|sister|friend|wife|husband|uncle|aunt)s|his|her|their) /i.test(s) ? s : 'your ' + s;
   s = s.replace(/\b((?:grand)?(?:daughter|son|mother|father|mom|mum|dad|ma|pa)|brother|sister|friend|wife|husband|kid|uncle|aunt)s (?=\w)/gi, "$1's ");
   s = s.replace(/\bmorse\b/gi, 'Morse').replace(/\b(?:thanksgiving|christmas|easter|halloween|diwali|eid|hanukkah)\b/gi, x => cap(x.toLowerCase())).replace(/\b(?:pc|tv|cv)\b/gi, x => x.toUpperCase());
-  const all = s.split(' '), caps = all.filter(w => /^[A-Z]/.test(w)).length;
+  s = s.replace(/\b(?:cpr|bsl|asl|diy|dj)\b/gi, x => x.toUpperCase()); const all = s.split(' '), caps = all.filter(w => /^[A-Z]/.test(w)).length;
   if (own && caps > 1 && caps >= all.length - 1) s = s.toLowerCase();
   const bare = s.replace(/^(?:your|the|an?) ?/i, '');
   return !/^[\p{L}\p{N}' -]+$/u.test(s) || s.length > max || all.length > words + 1 || (bare.length < 3 && !/^(?:pc|cv|tv)$/i.test(bare)) || re('my|me|i|our|we|us').test(s) || /^(?:\w*thing?s?|stuff|someone|one|lots?|it|them|what|being|work|time|life)$/i.test(bare) ? '' : s;
@@ -70,11 +71,128 @@ const titled = (t, o) => {
   return { s: m && !/^(?:\d+\s|more|every|one|a\s|all|for\b|at\b|better|faster)|\b(?:books?|pages|minutes)\b/i.test(m) ? phrase(m, { own: false, max: 26, words: 5, keep: /\b(?:by|before|every|each|this)\b.*$/i }) : '' };
 };
 const KIN = '(?:mom|mum|mother|mam|dad|father|husband|wife|partner|brother|sister|son|daughter|friend|nan|gran\\w*|uncle|aunt\\w*|parents?|baby)';
+const YOUNG = 'kid|child|children|son|daughter|nephew|niece|grandson|granddaughter|grandkid|grandchild|little (?:brother|sister)|teenager|toddler|class|student';
+const PERSON = YOUNG + '|step ?(?:mom|mum|dad|mother|father|son|daughter|brother|sister)|mom|mum|mother|dad|father|parent|husband|wife|partner|boyfriend|girlfriend|brother|sister|best friend|friend|grandma|grandpa|granny|nan|gran|grandad|uncle|aunt|cousin|neighbou?r|mate';
+const JOBS = '(?:nurs\\w*|doctor|surgeon|vet|veterinarian|dentist|paramedic|midwife|pharmacist|(?:occupational |physical |speech )?therapist|physio\\w*|counsell?or|psychologist|social worker|firefighter|fireman|police\\w*|detective|soldier|lawyer|solicitor|paralegal|teacher|teaching assistant|professor|librarian|scientist|astronaut|engineer|architect|electrician|plumber|carpenter|builder|welder|mechanic|pilot|flight attendant|truck driver|bus driver|train driver|chef|baker|barber|hairdresser|beautician|tattoo artist|nail tech\\w*|florist|farmer|zookeeper|marine biologist|accountant|bookkeeper|(?:real )?estate agent|(?:\\w+ )?designer|journalist|translator|interpreter|animator|personal trainer|yoga teacher|lifeguard|referee|diplomat|politician)';
 const RULES = [
+  ['less', /\b(?:days?|weeks?|months?|year) without (?:any )?(?:sweets|candy|sugar|chocolate|crisps|chips|soda|pop|fast food|takeout|junk food|snacks|biscuits|cookies)\b/, 0, t => ({ s: pick('sweets|candy|chocolate|soda|fast food|takeout|junk food|snacks|cookies', t) })],
+  ['heal', /\bget my (?:\w+ )?(?:knee|back|hip|shoulder|ankle|wrist|neck|foot|arm|leg|hand|voice)\b.*\b(?:working|better|right|moving|fixed|back)\b/],
+  ['comfort', /\b(?:leaving home|moving out|empty nest\w*|going to (?:college|uni\w*))\b/, /\b(?:before|i'?m|save|help|get ready for me)\b|\bmy (?:own )?place\b/, () => ({})],
+  ['write', /\beulogy\b/, 0, () => ({ s: 'eulogy' })],
+  ['travel', /\bride a (?:horse|camel|elephant|bike) (?:on|along|through|across|in)\b/],
+  ['project', /\b(?:family|our|my|a) (?:\w+ )?(?:recipe|cook|photo|memory|scrap)[- ]?(?:book|album)\b/, /read|cook every|from my/, t => ({ s: 'your ' + pick('((?:recipe|cook|photo|memory|scrap)[- ]?(?:book|album))', t) })],
+  ['parent', re(`(?:get|help)(?:ting)? (?:my|our) (?:\\w+ )?(?:${YOUNG})s? to (?:eat|try|taste|nap|sleep|stay in bed|brush|wash|bathe|sit|share|listen|behave|use the (?:toilet|potty)|get dressed|put on|stop (?:crying|biting|hitting|screaming|whining))\\b`), 0, t => ({ s: 'your ' + re(`(?:my|our) ((?:\\w+ )?(?:${YOUNG})s?)`).exec(t)[1] })],
+  ['home', /\b(?:make|keep|get) (?:my|our|the) (?:house|home|flat|apartment|place)\b.*\b(?:smell|look|feel|nice|nicer|warm|warmer|quiet|safe|bright|brighter|welcoming|cozy|cosy|pretty|ready)\b/, /clean|tidy/, () => ({ s: 'your home' })],
+  ['learn', /\b(?:night sky|constellations|stars in the sky|the planets|birds? (?:by|songs?)|trees by)\b/, /sleep|paint|draw|photo/, t => ({ s: /bird/.test(t) ? 'birds' : /tree/.test(t) ? 'trees' : 'the night sky' })],
+  ['fit', /\brun for the (?:bus|train)\b|\b(?:keep up with my (?:kids|dog|grandkids))\b/],
+  ['heal', /\b(?:after|since|with|from) (?:a|an|my|the) (?:\w+ ){0,2}(?:fracture|injur\w+|surgery|operation|stroke|heart attack|accident|broken \w+|torn \w+|sprain\w*|concussion|hip replacement|knee replacement)\b|\bwithout (?:my|a) (?:stick|cane|crutch\w*|walker|frame|wheelchair)\b/, /teach|write|save/],
+  ['grief', /\bvisit\b.*\b(?:grave|cemetery|memorial)\b/],
+  ['comfort', /\b(?:a|such a|being a) burden\b|\bget my (?:kids|children|son|daughter|baby) back\b/, /financial|tax/, () => ({})],
+  ['nourish', /\b(?:pick(?:ing)? at|play(?:ing)? with|hid(?:e|ing)) my food\b/],
+  ['calm', /\b(?:hat(?:e|ing)|accept(?:ing)?|like|liking|okay with|ok with|comfortable in) my (?:own )?(?:body|looks|skin|face|self)\b|\b(?:wear|wearing) (?:a|my) (?:swimsuit|bikini|shorts|crop top)\b/],
+  ['open', /\btell (?:my|our) (?:\w+ )?(?:parents|family|mom|mum|dad|friends|wife|husband) (?:that )?(?:i'?m|i am) (?:gay|bi|bisexual|trans|queer|lesbian|nonbinary)\b/],
+  ['travel', /\bsleep (?:under the stars|outdoors|in a (?:tent|treehouse|castle|hammock))\b/],
+  ['looks', /\beye bags\b|\bdark circles\b/, 0, () => ({ s: 'your skin' })],
+  ['general', /\bdonate my\b|\b3d print\w*\b/],
+  ['volunteer', /\btutor (?:kids|children|students|someone)\b|\bclean up (?:my|our|the) (?:street|park|river|neighbou?rhood)\b/],
+  ['study', /\bget an? [abc]\+? on\b/],
+  ['project', /\brun for (?:\w+ )?(?:council|mayor|office|president|school board)\b/, 0, () => ({ s: 'your campaign', d: 'election' })],
+  ['save', /\bsend(?:ing)? money home\b/],
+  ['tidy', /\b(?:clear|clean|sort) out (?:the|my|our) (?:attic|loft|garage|basement|shed|cupboards?|closets?)\b/, /dad|mom|mum|gran|late/],
+  ['general', /\b(?:hold(?:ing)? my breath|free ?div\w*|free solo\w*|base jump\w*|cliff (?:jump|div)\w*|fire (?:breath|eat)\w*|sword swallow\w*|stay(?:ing)? awake (?:for|all)|(?:all[- ]?nighters?)|speed eat\w*|eating (?:contest|challenge)|parkour|jump off|bungee\w*|wing ?suit\w*|drag rac\w*|street rac\w*|wheelies?)\b/, /stop|never|fear|afraid/, () => ({ risky: true })],
+  ['comfort', /\b(?:dumped|rejected|cheated on|ghosted|laid off|fired|made redundant|getting (?:so )?low|feel(?:ing)? (?:so )?low|my lowest|rock bottom|seasonal depression|winter blues|dark (?:days|months|place)|(?:through|survive) (?:the )?winter)\b/, /hired|fired up|pottery|water bills/],
+  ['support', re(`(?:make sure|check on|look out for|cheer up|keep) (?:my|our) (?:\\w+ )?(?:${PERSON})s?\\b.*`), /off|screens|room|clean|busy/, t => { const p = (re(`(?:my|our) ((?:\\w+ )?(?:${PERSON})s?)`).exec(t) || [])[1] || ''; return { s: p && 'your ' + p, junior: re(`(?:${YOUNG})s?`).test(p) }; }],
+  ['parent', /\bstop (?:my|our|the) (?:toddler|baby|kids?|son|daughter|child|children|twins|\w+ year old)s?\b/, /drugs|smoking|drinking|vaping|gambl/, t => { const k = pick('baby|toddler|son|daughter|child|twins', t); return { s: k ? 'your ' + k : '' }; }],
+  ['volunteer', /\bcoach(?:ing)? (?:my|our|a|the) .*\bteam\b|\bcoach (?:kids|youth)\b/],
+  ['trait', /\bpeople[- ]pleas\w*\b/, 0, () => ({ s: 'better at saying no', d: 'no' })],
+  ['place', /\blive (?:somewhere|in a (?:place|home|house|flat)) with\b|\b(?:get|find|want|have) (?:a|my own) (?:place|house|home|flat) with (?:a|my)\b/],
+  ['balance', /\b(?:lunch|proper|real) breaks?\b|\b(?:find|make|have|get) (?:more |some )?(?:time for (?:me|myself)|me time)\b/],
+  ['business', /\b(?:first|more|new|\d+) (?:\w+ ){0,2}(?:clients?|customers?|sales)\b|\bpaying (?:clients?|customers?)\b/, 0, t => ({ s: pick('salon|shop|caf[eé]|bakery|studio|restaurant|store', t) })],
+  ['trait', /\b(?:argue better|disagree (?:better|kindly|well)|have hard conversations|argue less|win (?:an )?arguments?)\b/, /\bmy\b/, () => ({ s: 'a better listener', d: 'listener' })],
+  ['friends', /\b(?:invite|have) (?:my |the |our )?(?:neighbou?rs|friends|people|coworkers|colleagues) (?:over|round|around|for)\b/],
+  ['heal', /\b(?:physio|physical therapy|rehab|pt) (?:exercises?|stretches|routine|homework)\b|\bmy (?:physio|physical therapy|rehab)\b/],
+  ['project', /\bwrite to (?:my|the|our) (?:mp|council\w*|mayor|senator|governor|representative|president|prime minister|government)\b/, 0, () => ({ s: 'your campaign', d: 'campaign' })],
+  ['general', /\bsav(?:e|ing) (?:everything|things|it|the good \w+) for (?:best|later|special)\b|\beat (?:spicy|new|strange|more kinds of) food|\b(?:run|start|lead|host|set up) (?:a|an|our|my) (?:\w+ )?club\b/],
+  ['home', /\bmake (?:my|our|the) (?:\w+ )?(?:bedroom|living room|kitchen|bathroom|balcony|garage|office|room)\b/, 0, t => ({ s: 'your ' + pick('bedroom|living room|kitchen|bathroom|balcony|garage|office|room', t) })],
+  ['language', /^(?:become|be|get) fluent\b/, /in (?!\w+ish|french|german|italian|chinese|japanese|korean|arabic|hindi|dutch|greek|hebrew|portuguese|russian)/, t => ({ s: cap(pick('fluent in (\\w+)', t).replace(/^fluent in /, '')), voice: true, going: true })],
+  ['travel', /\b(?:roller ?coasters?|theme parks?|disney\w*|universal studios)\b/, /build|design|save/],
+  ['kind', /\b(?:say something nice|compliment (?:someone|a stranger|people)|be nice) (?:to )?(?:a stranger|someone|people|strangers)?\b/],
+  ['language', /^(?:learn|speak|study|pick up) (?:a|another|one|any) (?:new )?languages?$/, 0, () => ({ voice: true, new: true })],
+  ['exam', /\bpass (?:the|my) (?:bar|boards?|theory|practical|permit|inspection course)\b/],
+  ['comfort', /\b(?:not|stop|without|less) cry(?:ing)?\b|\bcry less\b/, /baby|toddler|son|daughter/],
+  ['calm', /\b(?:my smile|my spark|my joy|my sparkle) back\b|\bsmile more\b/],
+  ['trait', /\b(?:the )?quiet one\b|\b(?:be|being) (?:so |less |too )?quiet\b|\bwallflower\b|\bcome out of my shell\b|\bmy confidence\b/, 0, () => ADJ('more confident', 'confident')],
+  ['hobby', /\b(?:eat at|try|visit)\b.*\b(?:restaurants?|caf[eé]s|pubs|bakeries|coffee shops|diners|museums|parks|libraries|castles|churches)\b/, /eat less|open/, t => ({ s: 'trying new places', outside: true })],
+  ['family', re(`(?:be|become) (?:a|an|the) (?:\\w+ )?(?:mom|mum|dad|aunt|auntie|uncle|grandma|grandad|grandpa|granny|nan|parent|brother|sister|(?:big|older|step) (?:brother|sister|mom|mum|dad))(?: who\\b.*)?$`), /find|stay at home|become an? (?:mom|mum|dad|parent)$/, t => /brother|sister/.test(t) ? {} : ({ kids: true })],
+  ['carer', re(`(?:look(?:ing)? after|tak(?:e|ing) care of|car(?:e|ing) for) (?:my|our) (?:${PERSON})s?\\b`), /kids|child/, t => ({ s: 'your ' + (re(`(?:my|our) ((?:${PERSON})s?)`).exec(t) || [])[1] })],
+  ['strength', /\bpress[- ]?ups?\b/, 0, () => ({ s: 'push-ups' })],
+  ['walk', /\btake the stairs\b/],
+  ['moving', /\b(?:start (?:over|again|fresh)|new (?:life|start)|settle) in (?:a|an) (?:new|different|another) (?:town|city|country|place)\b/],
+  ['family', re(`see (?:all |more of )?(?:my|our) ${FAM}|(?:my|our) (?:brother|sister|mom|mum|dad|son|daughter|family)\\b.* (?:talking|speaking)(?: again)?|get (?:my|our) family (?:back )?together`), 0, t => ({ s: (w => w && 'your ' + w)(pick('brother|sister|mom|mum|dad|son|daughter|cousins|family', t)) })],
+  ['general', /\benjoy (?:my )?(?:being )?retire\w*|\bmeet (?:my|a) (?:\w+ )?(?:singer|band|actor|author|hero|idol|celebrity)\b/],
+  ['heal', /\b(?:get(?:ting)? off|com(?:e|ing) off|wean\w*|taper\w*|stop(?:ping)?(?: taking)?|quit(?:ting)?|reduce|lower|cut down|less|without|off)\b.*\b(?:anti-?depressants?|ssris?|meds|medications?|medicines?|tablets|insulin|lithium|sertraline|zoloft|prozac|lexapro|citalopram|fluoxetine|adderall|ritalin|xanax|valium|benzos|sleeping pills|painkillers|my pills|the pill)\b/, /forget|missing|skipping/, () => ({ meds: true })],
+  ['heal', /\b(?:new|artificial|prosthetic) (?:leg|arm|hip|knee)\b|\bprosthe\w+\b/],
+  ['comfort', /\btalk (?:to|with) someone about (?:my|what)\b/, 0, () => ({})],
+  ['focus', /\b(?:adhd|add)\b/, /^add\b|add (?:to|more|a)\b/],
+  ['calm', /\b(?:how to be|to be) happ\w+\b|\b(?:live|living|be) (?:more )?(?:in the (?:moment|now|present)|present)\b|\blove my body\b/],
+  ['trait', /\bbelieve in myself\b/, 0, () => ADJ('more confident', 'confident')],
+  ['read', /\b(?:finish|get through)\b.*\b(?:library books|book pile|tbr|to[- ]read (?:pile|list))\b/],
+  ['business', /\bopen\b.*\b(?:studio|gym|school|restaurant|clinic|nursery|bar|pub)\b|\bhire my\b/, /mind|for me/, t => ({ s: pick('studio|gym|restaurant|clinic|nursery', t) })],
+  ['debt', /\bpay (?:back )?(?:my|our) (?:mom|mum|dad|parents|brother|sister|friend|uncle|aunt|cousin|grandma|grandpa)(?: back)?\b/, /\bfor\b/, () => ({ person: true, single: true })],
+  ['papers', /\b(?:write|make|do|sort) (?:my|a|our) will\b/],
+  ['faith', /\b(?:hajj|umrah|tithe|tithing|pilgrimage)\b/],
+  ['quit', /\b(?:not|don'?t|no) (?:drink|drinking|alcohol)\b(?! (?:soda|coffee|pop|milk))/, 0, () => ({ s: 'drinking' })],
+  ['sport', /\b(?:score|scoring) \d* ?(?:goals|points|tries)\b|\bbowl an? \d+/, 0, t => ({ s: /bowl/.test(t) ? 'bowling' : /goals/.test(t) ? 'soccer' : '' })],
+  ['skill', /\b\d{3,4} (?:elo|rating)\b/, 0, () => ({ s: 'chess' })],
+  ['sport', /\bdo the (?:worm|moonwalk|splits? step)\b|\bmoonwalk\b/, 0, () => ({ s: 'dancing', d: 'dancing' })],
+  ['instrument', /\borchestra\b|\bcompose\b.*\b(?:song|music|piece)\b/],
+  ['save', /\b(?:mortgage|retire early|(?:without|no) spend\w*|no[- ]spend)\b/, /pay off/],
+  ['project', /\b(?:make|film|shoot|finish)\b.*\b(?:short film|movie|documentary)\b/, /watch/, (t) => ({ s: /short/.test(t) ? 'your short film' : 'your film', d: 'film' })],
+  ['garden', /\bgrow(?:ing)? (?:my own )?mushrooms\b/, 0, () => ({ s: 'your mushrooms' })],
+  ['travel', /\bbackpack(?:ing)? (?!to work|for)/],
+  ['baby', /\b(?:get|getting) ready for (?:the|my|our|a) (?:new )?(?:baby|twins)\b/],
+  ['family', /\b(?:call|ring|phone|facetime|text|write to) (?:my|our) (?:nan|nana|gran|granny|nonna|abuela|grandad|folks)\b/, 0, t => ({ s: 'your ' + pick('nana?|granny|gran|nonna|abuela|grandad|folks', t) })],
+  ['comfort', re(`(?:bury the hatchet|make up|patch things up|reconcile|mend things) with (?:my|our) (?:${PERSON})s?`), /make ?up (?:artist|brush)/, () => ({ forgive: true })],
+  ['support', re(`(?:be|being) there for (?:my|our) (?:\\w+ )*?(?:${PERSON})s?|(?:my|our) (?:\\w+ )?(?:${PERSON})s? (?:after|through|since|while) (?:his|her|their|the|a) `), /sick|ill\b|cancer|dementia|dying/, t => { const p = (re(`(?:my|our) ((?:\\w+ )?(?:${PERSON})s?)`).exec(t) || [])[1] || ''; return { s: p && 'your ' + p, junior: re(`(?:${YOUNG})s?`).test(p) }; }],
+  ['carer', re(`visit(?:ing)? (?:my|our) .*(?:hospital|hospice|care home|nursing home|home)`), 0, t => { const p = (re(`(?:my|our) ((?:\\w+ )?(?:${PERSON})s?)`).exec(t) || [])[1]; return { s: p && 'your ' + p }; }],
+  ['family', re(`visit(?:ing)? (?:my|our) (?:\\w+ )?(?:${PERSON})s?`), 0, t => ({ s: 'your ' + re(`(?:my|our) ((?:\\w+ )?(?:${PERSON})s?)`).exec(t)[1] })],
+  ['trait', /\b(?:say(?:ing)? sorry|apologi[sz]\w*|admit(?:ting)? (?:when )?i'?m wrong)\b/, 0, () => ({ s: 'better at saying sorry', d: 'sorry' })],
+  ['comfort', /\b(?:make|making|be at|find|at) peace with\b/, 0, t => ({ forgive: re(`(?:${PERSON}|him|her|them)s?`).test(t) })],
+  ['driving', /\b(?:driv(?:e|ing)|park(?:ing)?)\b.*\b(?:snow|ice|rain|night|motorway|highway|freeway|city|traffic|parallel|abroad|manual|stick|alone|confiden\w*|without)\b|\bparallel park\w*|\bdrive stick\b/, /test|licen|permit|national park|golf/, () => ({})],
+  ['write', /\b(?:my|our|wedding) vows\b/, /renew/, () => ({ s: 'vows' })],
+  ['speak', /\b(?:toast|best man|maid of honou?r)\b/, /french|avocado/],
+  ['focus', /\bfinish(?:ing)? (?:what|things|the things|everything|stuff) i(?:'ve)? start/],
+  ['looks', /\blook(?:ing)? (?:good|better|nice|smart|sharp|great|my best)\b/, /grades|house|garden|room/, () => ({ s: 'your style' })],
+  ['skill', /\b(?:be|become|learn to) (?:a )?dj\b|\bdj(?:ing)?\b.*\b(?:wedding|party|set|club)\b/, 0, () => ({ s: 'DJing' })],
+  ['skill', /\b(?:learn|know|memori[sz]e|name)\b.*\b(?:capitals|flags|countries of the world|(?:world|country) map|periodic table|presidents|kings and queens|state capitals)\b/, 0, () => ({ d: 'memorize' })],
+  ['travel', /\bsee (?:a |an |some |the )?(?:wild )?(?:whales?|dolphins?|elephants?|penguins?|turtles?|pyramids|sea|grand canyon|cherry blossoms?|eclipse|volcano|desert)\b/],
+  ['strength', /\b(?:carry|lift|open)\b.*\b(?:shopping|groceries|bags|jars?|suitcase)\b|\b(?:climb|get up|up) the stairs\b|\bget up off the floor\b/],
+  ['support', re(`(?:help|support|teach|encourage|get|coach)(?:ing)? (?:my|our) (?:\\w+ )?(?:${PERSON})s? \\w+`), /^get\b(?!.*\b(?:to|off|into|out)\b)|\b(?:read|cook dinner|garden|in the kitchen|clean|chores|more (?:often|at home))\b|with (?:the |her |his |their )?(?:house|garden|shop)|dementia|cancer|alzheimer|sick|ill\b|disabled|dying|potty|sleep through|vegetables|eat (?:better|more|veg)|house ?work|around the house/, t => { const p = (re(`(?:my|our) ((?:\\w+ )?(?:${PERSON})s?)`).exec(t) || [])[1] || ''; return { s: p && 'your ' + p, junior: re(`(?:${YOUNG})s?`).test(p) }; }],
   ['read', /^read(?:ing)?\b.*\bbooks?\b/, /\b(?:to|with) (?:my|our|the)\b|music/, titled],
   ['read', /^read(?:ing)?\b/, /\b(?:bible|qu?r'?an|koran|torah|gita|scriptures?|(?:sheet )?music|to (?:my|our|the)|with my|(?:more )?about|(?:less|fewer) news|code|people|minds?|the room|palms|lips|tarot)\b/, titled],
   ['weight', /\b(?:lose|loose|loos|losing|drop|shed|burn|manage|maintain)\b.*\b(?:weight|pounds|lbs?|kgs?|kilos?|fat|belly|stones?)\b|\bweight loss\b|\bslim\w*\b|\b(?:healthy|goal|ideal) weight\b|\bweigh\b/],
   ['quit', re(`${LESS}\\b.*\\b(?:smok\\w*|cigar\\w*|vap(?:e|es|ing)|nicotine|tobacco|juul\\w*|alcohol\\w*|booze|beer|wine|drinking|drugs?|weed|marijuana|cannabis|gambl\\w*|betting|porn\\w*|pills)|(?:get|stay|be|being|live|living|keep|days?|months?|year) sober|sober (?:for|living)|^sober|sobriety|dry january|addiction|drink less(?: alcohol)?$|drug[- ]free|get clean$`), /\bmy (?:son|daughter|kid|child|brother|sister|husband|wife|friend|mom|dad)\b|drinking (?:so much |too much )?(?:soda|coffee|pop|cola|energy|juice|milk)|phone|screen|sugar|game/, t => ({ s: oneOf(t, [/smok|cigar|tobacco/, 'smoking', /vap|juul|nicotine/, 'vaping', /alcohol|booze|beer|wine|drink|sob|dry/, 'drinking', /gambl|betting/, 'gambling']) })],
+  ['train', re(`(?:become|becoming|be|train(?:ing)?(?: to be)?|qualify|retrain|study to be|work) (?:as )?an? (?:\\w+ )?${JOBS}`), /better|good|great|best|kind|to my|private pilot/, t => { const m = re(`an? ((?:\\w+ )?${JOBS})`).exec(t); return m ? { s: (/^[aeio]/.test(m[1]) ? 'an ' : 'a ') + m[1] } : {}; }],
+  ['train', /\b(?:join (?:the )?(?:army|navy|air force|marines|police|military|coast ?guard|fire (?:service|brigade|department))|retrain|change careers?|career change|switch careers|go(?:ing)? back to (?:school|college|uni\w*))\b/, /kids?|son|daughter/],
+  ['trait', /\b(?:be|become|being)\b.*\b(?:teacher|nurse|doctor|coach|leader)\b/, /\b(?:find|get|have)\b/, t => ({ s: 'a better ' + pick('teacher|nurse|doctor|coach|leader', t) })],
+  ['sport', /\bcheer(?:leading|leader|(?= (?:squad|team)))\b/, 0, () => ({ s: 'cheerleading', d: 'gymnastics', team: true })],
+  ['business', /\b(?:open|start|run|launch|set up)\b.*\b(?:van|stall|stand|truck|caf[eé]|kiosk|shop|store)\b/, /convert|moving van/, t => /etsy/.test(t) ? { s: 'Etsy shop' } : ({ s: pick('(?:coffee|food|ice cream|burger|taco) (?:van|truck|stall|cart|shop)|caf[eé]|kiosk|stall|shop|store|stand|truck|van', t) })],
+  ['audience', /\b(?:post(?:ing)? (?:a |more )?videos?|tiktoks?|reels|videos? (?:a|every|each) (?:day|week|month))\b/, /less|time on|off|stop|quit|delete|wear|watch/, () => ({ s: 'channel', one: 'video' })],
+  ['direction', /\b(?:figure out|find out|work out|decide|know|discover|choose)\b.*\b(?:what (?:i|to (?:do|be|study|become))|who i|if i|whether|my (?:career|path|purpose|passion|calling|future|life))\b|\b(?:find|discover) my (?:purpose|passion|calling|path|thing|direction)\b/, /cook|wear|say\b/],
+  ['balance', /\bwork[- ]?life\b|\bwork less\b|\b(?:leave|finish) work (?:on time|early|earlier)\b|\bless overtime\b|\bstop (?:working (?:so (?:much|late|hard)|weekends|late|overtime)|overworking)\b|\b(?:take|use)\b.*\b(?:holiday|vacation|leave) days\b|\bburn(?:ed|t)? ?out\b|\bmore (?:free time|time off|time for myself|me time)\b/],
+  ['moving', /\b(?:emigrate|immigrate|relocate|move (?:back |home |away |over )*(?:to|abroad|overseas|away|home|cities|countries|towns|states)|live (?:in (?:an?other |a new )?\w+|abroad|by the (?:sea|beach)))\b/, /next level|music|the beat|moment|now\b|present|peace|harmony|fear|(?:move|live) (?:to|in) (?:an?|my|our|the) (?:\w+ )?(?:house|flat|apartment|home|van|tiny|clean|room|school|class|team|own)/, (t, o) => { const m = /\b(?:to|in)\s+(?!(?:an?|another|the|my|our|be|do|get|somewhere|live|with)\b)([\p{L}' ]{3,24})$/iu.exec(o); return { s: m ? m[1].replace(/ (?:for|by|when|with|before|after|one day|someday)\b.*$/i, '').trim().split(' ').map(cap).join(' ') : '' }; }],
+  ['errand', /\bget\b.*\b(?:fixed|repaired|sorted|serviced|replaced|framed|renewed|installed|pierced|valued|translated|removed|engraved)\b|\bget (?:a|my|another|our) (?:\w+ )?(?:tattoo|piercing|passport|visa|new (?:roof|boiler|kitchen|phone))\b|\brenew my\b/, /\b(?:life|head|back|knee|sleep|diet|hair|myself|self|mind|finances|debts?|money|piano)\b/],
+  ['looks', /\b(?:nails|acne|pimples|eyeliner|make-?up|beard|mou?stache|eyebrows|braid(?:s|ing)?|my (?:\w+ )?(?:hair|curls|skin|style)|wear(?:ing)? (?:more )?colou?rs?|dress better|personal style)\b/, /bit(?:e|ing)|cut(?:ting)? hair|pull|nail (?:the|a|this)|salon|business|tech|dog|cat|pick(?:ing)?\b.*skin|make ?up with|hammer/, t => ({ s: oneOf(t, [/nails/, 'your nails', /eyeliner|make-?up/, 'your makeup', /beard|stache/, 'your beard', /braid/, 'braiding', /hair|curls/, 'your hair', /acne|pimple|skin/, 'your skin', /colou?r|style|dress/, 'your style']) })],
+  ['trait', /^(?:learn|try|want) (?:how )?to (?:be\b|let\b|trust|love|accept|ask for|stand up|speak up|enjoy|live\b|wait|lose\b|appreciate|open up|care less|laugh|take (?:a )?(?:compliments?|criticism)|set (?:limits|boundaries)|deal with|handle (?:stress|people|criticism))/, /weight|pounds|english|spanish|alone|without/],
+  ['skill', /\b(?:audition|(?:part|role|lead) in (?:the|a) (?:school )?(?:play|musical|show)|acting|drama club)\b/, 0, () => ({ s: 'acting', d: 'acting' })],
+  ['skill', /\b(?:dominoes|monopoly|scrabble|checkers|draughts|backgammon|uno|poker|card games?|board games?|settlers of catan)\b/, /collect|make|invent|design/, () => ({ s: 'board games', d: 'board games' })],
+  ['project', /\b(?:class president|(?:student|school) council|head (?:boy|girl)|prefect|get elected|run for (?:office|mayor|council|president))\b/, 0, () => ({ s: 'your campaign', d: 'election' })],
+  ['walk', /\bbe outside\b/],
+  ['save', /\b(?:pay for|afford)\b|paycheck to paycheck/, /pay for (?:it|what)|debt/],
+  ['family', re(`understand(?:ing)? (?:my|our) (?:\\w+ )?(?:${PERSON})s?`), 0, t => ({ s: 'your ' + re(`(?:my|our) ((?:\\w+ )?(?:${PERSON})s?)`).exec(t)[1] })],
+  ['learn', /^(?:(?:finally|really|actually|learn to) )*understand(?:ing)?\b/, /\b(?:my|myself)\b/, (t, o) => { const m = /understand(?:ing)?\s+(?:how\s+)?(.+?)(?:\s+(?:so|better|more|properly|because|works?|enough)\b.*)?$/i.exec(o); return { s: m ? phrase(m[1], { words: 3, own: false }) : '' }; }],
+  ['volunteer', /\braise\b.*\bfor (?:the|a|my|our) (?:\w+ )?(?:shelter|hospital|hospice|church|school|charity|cause)\b/, /kids/],
+  ['pet', /\b(?:like|afraid of|at|hate|for) the vet\b/, /become|work|be a/, () => ({ s: 'your pet', have: true })],
   ['thesis', /\b(?:thesis|dissertation|ph\.?d\b|term paper|research paper|capstone|lit(?:erature)? review|(?:long|final|history|biology|extended) (?:paper|essay)|master'?s (?:paper|project))\b/, /\bread\b|get into|apply|defense dress/, t => ({ s: 'your ' + (pick('thesis|dissertation|paper|essay|review', t) || 'thesis') })],
   ['ontime', /\b(?:(?:be|get|being|arrive|show up|turn up|leave|there|everywhere|always|more) (?:\w+ )?(?:on time|punctual|early)|punctual\w*|(?:being|be|running|always|stop being|less) late|lateness|late (?:for|to) (?:work|school|class|everything|things|meetings))\b/, /\b(?:pay|bills?|bed|sleep|wake|up early|graduate|submit|period|retire)\b/],
   ['daily', /\b(?:habit of|(?:build|start|make|form|have) (?:a |an |some )?(?:\w+ )?habits?|(?:new|good|better|daily|healthy) habits|floss\w*|vitamins|cold showers?|brush(?:ing)? my teeth|(?:make|making) (?:my|the) bed|sunscreen|skin ?care|(?:better|clear|my) skin)\b/, /study|read|writ|sav|eat/, t => ({ s: oneOf(t, [/floss/, 'flossing', /teeth/, 'brushing your teeth', /vitamin/, 'taking your vitamins', /shower/, 'cold showers', /\bbed\b/, 'making your bed', /skin|sunscreen/, 'your skin care']), do: oneOf(t, [/floss/, 'Floss', /teeth/, 'Brush your teeth', /vitamin/, 'Take your vitamins', /shower/, 'Take a cold shower', /\bbed\b/, 'Make your bed', /skin|sunscreen/, 'Do your skin care']) })],
@@ -141,14 +259,23 @@ const RULES = [
     const m = pick(/\b(?:to|visit|visiting|in|around|across|explore|see)\s+((?:the\s+)?[\p{L}' -]+)$/iu, o), p = pick(PLACES, t);
     return { s: p ? proper(p) : /^(?:the )?[A-Z]/.test(m) && !/^(?:My|A|All|More|New|Every|Other)\b/.test(m) ? phrase(m, { own: false, max: 22 }) : '' };
   }],
-  ['garden', /\b(?:garden\w*|houseplants?|plants|plants? alive|vegetable patch|compost\w*|bonsai|succulents?|farming|allotment|lawn|(?:my|the) (?:front |back )?yard|(?:grow|plant)(?:ing)?\b.*\b(?:tomato\w*|vegetables?|veggies|herbs?|flowers?|food|roses?|sunflowers?|fruit|trees?|potato\w*|strawberr\w*|peppers|pumpkins?|seeds?|plants?|orchids?|basil))\b/, /power plants|eat more/, t => { const p = pick('tomatoes|vegetables|veggies|herbs|flowers|roses|sunflowers|potatoes|strawberries|peppers|pumpkins|houseplants|succulents|orchids|trees', t); return { s: p && 'your ' + p, sell: /\bsell|market|stall/.test(t) }; }],
+  ['trait', /\b(?:eye contact|(?:less|so|too) (?:shy|awkward)|(?:shy|awkward))\b/, /friend/, () => ADJ('more confident', 'confident')],
+  ['study', /\bmy (?:teachers?|professor) proud\b/],
+  ['travel', /\b(?:honeymoon|camping|glamping|road trip)\b/],
+  ['sleep', /\bsnor(?:e|ing)\b/],
+  ['fit', /\b(?:my energy|more energy|energy back)\b/],
+  ['focus', /\b(?:reply|answer|respond)\b.*\b(?:emails?|messages?|texts?)\b|\binbox\b/],
+  ['career', /\b(?:find|get) a mentor\b/],
+  ['newfriends', /\b(?:talk to|meet|know) (?:my|the|our) neighbou?rs\b/],
+  ['language', /\b(?:small talk|speak\w*|talk\w*|conversations?|accent|fluent|confident)\b.*\benglish\b|\benglish (?:speaking|conversation|accent)\b/, 0, () => ({ s: 'English', voice: true, going: true })],
+  ['garden', /\b(?:garden\w*|houseplants?|plants|plants? alive|vegetable patch|compost\w*|bonsai|succulents?|farming|allotment|lawn|(?:my|the) (?:front |back )?yard|(?:grow|plant)(?:ing)?\b.*\b(?:tomato\w*|vegetables?|veggies|veg|herbs?|(?:wild ?|sun)?flowers?|food|roses?|sunflowers?|fruit|trees?|potato\w*|strawberr\w*|peppers|pumpkins?|seeds?|plants?|orchids?|basil))\b/, /power plants|eat more/, t => { const p = pick('tomatoes|vegetables|veggies|herbs|flowers|roses|sunflowers|potatoes|strawberries|peppers|pumpkins|houseplants|succulents|orchids|trees', t); return { s: p && 'your ' + p, sell: /\bsell|market|stall/.test(t) }; }],
   ['cook', re(`cook\\w*|bak(?:e|ing|er)|recipes?|chef|sourdough|hot sauce|jam|pickles|marmalade|meal prep\\w*|knife skills|grilling|(?:make|making)\\b.*\\b(?:bread|pasta|sushi|pizza|dumplings|ramen|cakes?|cookies|soup|curry|dinner|meals?|lunch|breakfast|tacos)|(?:${CUISINES}) (?:food|cuisine|dishes)`), /half[- ]baked|^eat|eat less/, t => {
     const c = pick(CUISINES, t), C = /veg|healthy/.test(c) ? c : proper(c);
     return { s: C, food: c ? C + ' food' : pick('sourdough|bread|pasta|sushi|pizza|dumplings|ramen|cakes|cookies|curry|tacos', t), cake: /cake|cookie|cupcake|brownie|pie\b|macaron/.test(t), d: /\bbak|sourdough|bread|cake|cookie|macaron/.test(t) ? 'bake' : c };
   }],
   ['code', /\b(?:cod(?:e|ing)|programm(?:ing|er)|computer program\w*|python|javascript|java|html|css|sql|(?:ethical )?hacking|(?:software|web|app|game) dev\w*|machine learning|leetcode|raspberry pi|arduino|web ?site|video ?game|chat ?bot)\b|\b(?:build|make|create|launch|develop|design|publish|ship)\b.*\b(?:apps?|games?|robots?|software|bot)\b/, /(?:morse|dress|zip|cheat) code|code of|(?:board|card) game/, t => ({ s: /build|make|create|launch|develop|design|publish|ship|finish/.test(t) ? oneOf(t, [/\bapps?\b/, 'your app', /web ?site/, 'your website', /\bvideo ?game|\bgame\b/, 'your game', /robot/, 'your robot', /bot\b/, 'your bot']) : '' })],
   ['less', re(`${LESS}\\b.*\\b(?:sugars?|sodas?|pop|cola|coke|candy|sweets|chocolate|junk ?food|fast ?food|chips|coffee|caffeine|energy drinks?|snacks?|snacking|take-?out|takeaway|desserts?|cookies|eating out|ice cream|processed food)|sugar[- ]free`), 0, t => {
-    const s = oneOf(t, [/soda|pop\b|cola|coke/, 'soda', /coffee|caffeine/, 'coffee', /energy drink/, 'energy drinks', /junk|chips|processed/, 'junk food', /chocolate/, 'chocolate', /snack/, 'snacks', /fast ?food/, 'fast food', /take-?out|takeaway|eating out/, 'takeout']);
+    const s = oneOf(t, [/soda|pop\b|\bcola|coke/, 'soda', /coffee|caffeine/, 'coffee', /energy drink/, 'energy drinks', /junk|chips|processed/, 'junk food', /chocolate/, 'chocolate', /snack/, 'snacks', /fast ?food/, 'fast food', /take-?out|takeaway|eating out/, 'takeout']);
     return { s, one: { soda: 'soda', coffee: 'coffee', 'energy drinks': 'energy drink', snacks: 'snack', takeout: 'takeout order' }[s] || (s && 'helping of ' + s) };
   }],
   ['study', /\b(?:gpa|(?:straight )?a's|straight as|honou?r roll|apush|ap \w+|chem|bio|trig|calc|pre-?calc|stats|econ|psych|grades?|(?:good|higher|my|improve|raise|get|better) (?:\w+ )?(?:grades?|marks)|an a in|(?:pass|fail|ace|better at|good at)\b.*\b(?:class|math\w*|algebra|calculus|geometry|physics|chemistry|biology|science|history|english)|homework|graduate|finish (?:high )?school|(?:get|getting|make it) through (?:\w+ )?school|degree|semester|math(?:s|ematics)?|algebra|calculus|geometry|trigonometry|statistics|times tables|multiplication|stud(?:y|ying) (?:more|harder|better)|study habits|^study)\b(?! (?:about|the|astro|philo|psych|\w+ history))/, /teach math/, t => { const s = oneOf(t, [/\bchem\b/, 'chemistry', /\bbio\b/, 'biology', /\btrig\b/, 'trigonometry', /calc\b/, 'calculus', /\bstats\b/, 'statistics', /apush/, 'history', /\becon\b/, 'economics', /\bpsych\b/, 'psychology']) || pick('math|algebra|calculus|geometry|physics|chemistry|biology|science|history|english|spanish|french|german|statistics', t); return { s: /^(?:english|spanish|french|german)$/.test(s) ? proper(s) : s, d: s }; }],
@@ -168,7 +295,7 @@ const RULES = [
   ['run', /\b(?:jog(?:s|ging)?|runner|(?:half[- ]|ultra)?marathons?|couch to 5k|park ?run|tough mudder|mud run|spartan race|obstacle race|triathlons?|ironman|sprint(?:s|ing)?|running|\d+(?:\.\d+)?\s?k|(?:5|10) ?kilomet(?:er|re)s?|run)\b/, /movie marathon|run(?:ning)? (?:an?|my|our|the|for|away|out|into|up|down|late)\b (?!\d|mile|half|full|marathon|race|fun|faster|whole|minute|hour|new york|boston|london|block|loop|long|longer|first|park|trail|second|little|few|entire|least|quarter|relay|one|two|three)|[$£€]|dollars|steps/, t => {
     const r = oneOf(t, [/ultra/, 'ultramarathon', /half|21 ?k/, 'half marathon', /marathon|42 ?k/, 'marathon', /triathlon|ironman/, 'triathlon', /\b10 ?k/, '10K', /\b5 ?k|park ?run/, '5K']); return { race: r, s: r };
   }],
-  ['walk', /\b(?:climb\b.*\b(?:mount\w*|kilimanjaro|everest|peaks?|hills?|volcano)|three peaks|summit|walk(?:s|ing)?|hik(?:e|es|ing)|(?:go|get|time) outside|touch grass|time in nature|outdoors|(?:leave|get out of|out of) (?:the|my) (?:house|flat|apartment)|\d[\d,.]*k? (?:daily )?steps|(?:more|daily) steps)\b/, /space ?walk|down the aisle|tightrope|hike prices/],
+  ['walk', /\b(?:climb\b.*\b(?:mount\w*|kilimanjaro|everest|peaks?|hills?|volcano)|three peaks|summit|walk(?:s|ing)?|hik(?:e|es|ing)|(?:go|get|time) outside|touch grass|time in nature|outdoors|(?:leave|get out of|out of) (?:the|my) (?:house|flat|apartment)|\d[\d,.]*k? (?:daily )?steps|(?:more|daily|my) steps)\b/, /space ?walk|down the aisle|tightrope|hike prices/],
   ['stretch', /\b(?:splits?|flexib\w*|touch my toes|yoga|pilates|stretch\w*|posture|mobility|back pain|(?:my|bad|sore) back)\b/, /stock split|split .*bill/],
   ['strength', /\b(?:push[- ]?ups?|pull[- ]?ups?|chin[- ]?ups?|sit[- ]?ups?|squats?|planks?|gym|muscles?|muscular|bench(?: press)?|deadlift\w*|(?:lift(?:ing)?|weight)[- ]?(?:weights?|lift\w*|training)|(?:get|be|become|getting) (?:physically )?strong(?:er)?|strength|abs|six[- ]?pack|biceps?|calisthenics|crossfit|body ?build\w*|(?:gain|put on) weight|bulk|toned?|kettlebells?)\b/, /stronger (?:faith|relationship|mind|bond)|muscle car|gymnast/, t => ({ s: oneOf(t, [/push[- ]?up/, 'push-ups', /(?:pull|chin)[- ]?up/, 'pull-ups', /squat/, 'squats']) })],
   ['climb', /\b(?:climb(?:ing|er)?|boulder(?:ing)?|belay\w*)\b/, /ladder|mount\w*|kilimanjaro|everest|peak|stairs|hill|out of|volcano|tree/],
@@ -275,10 +402,17 @@ const TRAITS = { brave: 'braver', bold: 'bolder', strong: 'stronger', wise: 'wis
 const MORE = 'confident|patient|honest|creative|responsible|independent|assertive|open-minded|positive|optimistic|curious|reliable|mature|thoughtful|decisive|outgoing|adventurous|authentic|resilient|courageous|spontaneous|self-confident|motivated|consistent|ambitious|fearless|playful|considerate|understanding|respectful|flexible|compassionate|humble|graceful';
 function classify(o) {
   const t = o.toLowerCase(); let m, s = '';
-  for (const [kind, yes, no, more] of RULES) if (yes.test(t) && !(no && no.test(t))) return { kind, ...(more ? more(t, o) : {}) };
+  const race = RULES.find(r => r[0] === 'run');
+  if (/\b(?:marathon|run (?:an?|the) (?:\w+ )?(?:5k|10k|half|race|marathon))\b/.test(t) && !/movie|knee|injur|surgery|fracture|operation|stroke|broken|train for someone/.test(t)) return { kind: 'run', ...race[3](t, o) };
+  for (const [kind, yes, no, more] of RULES) if (yes.test(t) && !(no && no.test(t))) {
+    // "Run a book club" is not about reading: when the main verb belongs to something else, the plan that quotes the goal is safer
+    const verb = (/^(?:run|convert|teach|lead|host|make|design|understand)\b(?! (?:time|sure|it|an? habit))/.exec(t) || [])[0];
+    if (verb && (verb === 'make' ? /^(?:calm|read|sleep|walk|fit)$/ : /^(?:calm|read|sleep|walk|fit|eat|travel|water|draw|love|tidy)$/).test(kind) && !yes.exec(t)[0].includes(verb)) return { kind: 'general' };
+    return { kind, ...(more ? more(t, o) : {}) };
+  }
   // "Become a nurse" is best started by learning what a nurse does
-  if ((m = o.match(/^(?:be|become) an? ((?:[a-z]+ ){0,2}[a-z]+)$/i)) && !/better|good|great|best|person|famous|million|billion|winner|legend|star$|(?:er|ier) version/i.test(m[1]) && phrase(m[1], { own: false, max: 18, words: 3 }))
-    return { kind: 'learn', s: 'being a' + (/^[aeio]/i.test(m[1]) ? 'n ' : ' ') + m[1].toLowerCase() };
+  if ((m = o.match(/^(?:be|become) an? ((?:[a-z]+ ){0,2}[a-z]+)$/i)) && !/better|good|great|best|person|famous|million|billion|winner|legend|star$|\bwho\b|\bthat\b|(?:er|ier) version/i.test(m[1]) && phrase(m[1], { own: false, max: 18, words: 3 }))
+    return /(?:er|or|ist|ian|man|woman|agent|officer|guide|judge|assistant)$/i.test(m[1]) && !/mother|father|member|sister|brother|believer|survivor|runner|swimmer|reader|writer|author|dancer|singer|gamer/i.test(m[1]) ? { kind: 'train', s: 'a' + (/^[aeio]/i.test(m[1]) ? 'n ' : ' ') + m[1].toLowerCase() } : { kind: 'learn', s: 'being a' + (/^[aeio]/i.test(m[1]) ? 'n ' : ' ') + m[1].toLowerCase() };
   if (!/^\w+ (?:better|good|great) at /i.test(o) && (m = o.match(/^(be|become|feel|get) (?:an? )?(?:(?:much|more|really|very|so) )*(.+)$/i)) && !/\d/.test(o)) {
     const a = m[2].toLowerCase().replace(/ person$/, '').replace(STOP, '').trim(), k = Object.keys(TRAITS).find(k => a === k || a === TRAITS[k]);
     if (k) return { kind: 'trait', ...ADJ(TRAITS[k], k) };
@@ -324,6 +458,26 @@ function doable(o) {
 
 const cache = new Map();
 /** What sort of goal it is: { kind, subject, number, unit, deadline, text, ... } */
+// "Eat better and sleep more" is two goals, and both get their days. Only when each half is
+// clearly a goal of its own, and neither is one that needs the gentle plan.
+const ALONE = /^(?:sleep|travel|exercise|relax|meditate|read|run|swim|cook|draw|paint|write|pray|save|dance|sing|garden|budget|journal|stretch|hike|walk|knit|sew|bake)$/i;
+function halves(o, whole) {
+  if (/\bread(?:ing)? and writ|black and white|arts and crafts|rock and roll/i.test(o)) return null;
+  const bits = o.split(/\s*(?:,\s*(?:and|but)?\b|\band\b|\bbut also\b|&|\+|\bplus\b)\s*/i).map(x => x.replace(/^(?:also|then|to) /i, '').trim()).filter(Boolean);
+  if (bits.length < 2 || bits.length > 3) return null;
+  const first = classify(bits[0]), verb = bits[0].split(' ')[0], out = [bits[0]], kinds = [first];
+  for (const bit of bits.slice(1)) {
+    if (/^(?:my|me|i|the|an?|our|his|her|their|it)\b/i.test(bit)) return null;
+    let text = bit, g = classify(bit);
+    if (!/ /.test(bit) && !ALONE.test(bit)) {
+      text = verb + ' ' + bit; g = classify(text);
+      if (g.kind !== first.kind || !/^(?:language|instrument|sport|craft|skill|draw)$/.test(g.kind) || !g.s || g.s === first.s) return null;
+    } else if (kinds.some(k => k.kind === g.kind && !(/^(?:language|instrument|sport|craft)$/.test(g.kind) && g.s && k.s && g.s !== k.s))) return null;
+    out.push(text); kinds.push(g);
+  }
+  return [whole, ...kinds].some(g => /^(?:general|project|care)$/.test(g.kind) && g !== whole || (PLANS[g.kind] || {}).gentle) ? null : out;
+}
+const ASIDE = /\s+(?:so (?:that )?(?:i|we|my)\b|after (?!school|work|dinner)|because\b|now (?:that )?(?:i|he|she|they|we|im|hes|shes)\b|even (?:if|though)\b|instead of\b|to impress\b|at work$|at school$|at home$|with my bad\b|in my (?:\d0s|old age)\b|before (?:i|my)\b).*$/i;
 export function understand(text) {
   const key = plain(text);
   if (!cache.has(key)) {
@@ -333,7 +487,10 @@ export function understand(text) {
       const info = details(o), base = o.replace(DUE, '').replace(TAIL, '').trim() || o, words = base.toLowerCase().split(/[\s,.]+/);
       const loose = g => /^(?:general|project|skill|learn|trait|habit)$/.test(g.kind);
       g = classify(base);
-      if (loose(g)) { const s = spell(base), g2 = s !== base && classify(s); if (g2 && (!loose(g2) || g2.kind === g.kind || g.kind === 'general')) g = g2; }
+      // "Get my confidence back after having kids" is about confidence: try the goal without its context
+      const core = base.replace(ASIDE, '').trim(), g1 = core !== base && core.split(' ').length > 1 && !(PLANS[g.kind] || {}).gentle ? classify(core) : g;
+      if (g1 !== g && !/^(?:general|project|skill|learn|habit|care)$/.test(g1.kind) && !(g1.kind === 'trait' && !g1.s)) g = g1;
+      if (loose(g) && !(g.kind === 'trait' && g.s)) { const s = spell(base), g2 = s !== base && classify(s); if (g2 && (!loose(g2) || g2.kind === g.kind || g.kind === 'general')) g = g2; }
       if (loose(g) && (FOREIGN.test(base) || /[à-ÿ]/i.test(base) || words.some(w => Object.hasOwn(WORLD, w)))) {
         const t = words.map(w => Object.hasOwn(WORLD, w) ? WORLD[w] : /^\d/.test(w) ? w : '').filter(Boolean).join(' '), g2 = classify(t || '?');
         g = loose(g2) ? { kind: 'general' } : g2;
@@ -342,7 +499,8 @@ export function understand(text) {
       if (/^(?:general|project|trait|habit|skill)$/.test(g.kind) && !g.s && re('sad|sadness|cry|crying|lonely|alone|heartache|numb|empty|hopeless|hope again|lost (?:him|her|them|someone)|gone|goodbye|guilt\\w*|ashamed|shame|regrets?|(?:for|without|honou?r|remember) (?:him|her|them|my (?:late )?(?:mom|mum|dad|mother|father|husband|wife|son|daughter|brother|sister|nan|gran\\w*))').test(base) && !/lost weight|home alone/.test(base)) g = { kind: 'comfort' };
       if (g.kind === 'general' && /\b(?:every (?:day|morning|night|evening)|daily)\b/i.test(key)) g = { kind: 'daily' };
       if (g.kind === 'general') g.g = doable(base);
-      g = { ...info, ...g };
+      const parts = halves(base, g);
+      g = parts ? { ...understand(parts[0]), ...info, parts } : { ...info, ...g };
     }
     if (cache.size > 200) cache.clear();
     cache.set(key, { number: null, unit: '', deadline: '', ...g, subject: g.s || '', text: o });
@@ -917,27 +1075,46 @@ write: { it: 'your <s|writing>',
 first: `<?post>Write the date and the first three lines of this one~The start is the hardest part, and it is done
 <?post># ten small things worth telling about~You will never run out now
 <?pub>List five books like yours, and who published them~That is where yours could belong
+<?eul># three small things you will always remember about them~Small true moments say the most
+<?eul>Ask one person who loved them for a story~You do not have to remember alone
+<?eul># who will be listening, and what you would like them to feel~That will guide every line
+<?vows># three small moments when you knew~Small true moments are what people remember
+<?vows>List what you love about them that nobody else notices~This is where your vows will come from
+<?vows># the promises you really mean, big and funny~You only need the ones you will keep
 <?nopost>Write one true sentence about why you want to write this~That sentence is your compass
 Choose where and when you will write, and clear the spot~The same seat makes the words come sooner
 <?made># who is in your <s|stories>, and one thing about each person~People are where every good story starts
 Write the worst first lines you can, on purpose~Now the blank page cannot scare you
 List [5/8/12] things your <s|writing> could be about~Ideas show up once you start counting`,
-doing: `<?pub>Look up one {agent|small publisher|open call} that takes books like yours~One good match beats twenty guesses
+doing: `<?eul>Write [3/5/8] lines about {something they often said|what they loved doing|a day you spent together|what they taught you}~Plain words are enough
+<?eul>Look at {an old photo|something they owned|an old message} and write down what comes back~Stop whenever you need to
+<?eul>Read it aloud slowly, {to yourself|to someone kind|with long pauses}~It is all right if your voice shakes
+<?eul>Ask {a relative|an old friend|a neighbor} for {one story|one word that fits them|a detail you forgot}~You are carrying it together
+<?eul>Make it {a little shorter|simpler|sound more like you}~A few honest minutes are plenty
+<?eul>Leave it for today and do something gentle: {a walk|a warm drink|a call}~Grief is tiring, and rest is part of this
+<?vows>Write [3/5/8] lines about {how you met|a hard time you got through|an ordinary day together|what you look forward to}~Plain words are the most moving
+<?vows>Say your vows aloud, slowly, and {time them|mark where you stumble|mark where you smile}~They are made to be heard
+<?vows>Rewrite one line so it sounds {more like you|simpler|like how you talk at home}~They fell for your voice
+<?vows>Read [two/three/five] vows by others, and note {one you love|how long they are|how they end}~Borrow the shape, not the words
+<?vows>Cut {one line that repeats|one line that is only for show|a few extra words}~Short vows are easier to say with a full heart
+<?vows>Practice {the first line|the last line|all of it} while you {walk|wash up|look in a mirror}~You will be glad on the day
+<?vows>Write a clean copy on {a card|nice paper|a small notebook}~Hands shake, and paper helps
+<?pub>Look up one {agent|small publisher|open call} that takes books like yours~One good match beats twenty guesses
 <?pub>Write or improve your {one-page summary|first line of your letter to agents|short note about you}~These open the door for the book
 <?pub>Go over the first {page|three pages|chapter} once more~It is the part they read first
 <?pub>Send {one letter or sample|one polite follow-up|one question to a writer who has done it}~Every published writer has sent many
 <?pub>Update your list of {who has your book|what each place asks for|the next five to try}~A list takes the sting out of waiting
 <?post>Write about {something that made you laugh|a hard day and what helped|what you can see right now|a memory the two of you share}, @ minutes~This is the part they will read twice
-<?post>Tell them one thing {you admire about them|you wish you had known at their age|you never told them}~Some things are easier on paper
+<?post>Put in one thing {you are proud of|you wish you had known sooner|you have never said}~Some things are easier on paper
 <?post>{Choose a photo|Copy a recipe or song|Draw something small} to go with the next one~Little extras get kept for years
-<?post>Write the next [three/six/ten] lines, just as you would say them~Your voice is what they want
+<?post>Write the next [three/six/ten] lines {just as you would say them|by hand|without stopping}~Your voice is what they want
 <?post>{Date and sign|Seal and address|Put away safely} the one you finished~One more that will last
 <?nopost><?prose>Write [60/120/250] words about %~You can fix a bad page but not an empty one ^ Write [80/160/320] words that follow on from your last page~Pages are starting to join up ^ Write [90/180/360] words of a part you have been saving~You are ready for the hard bits now
 <?verse>Write [4/8/14] lines of a new <verse> about %~You can fix a bad line but not an empty one
 <?nopost>Write & about %~A small target gets you past the blank page
 +Write the next {bit|moment|idea|sentence or two} by hand for [5/10/15] minutes~Slower words are often better words
 <?nopost>Describe a {place|person|sound|smell|meal|room} in [3/5/8] sentences~Details make readers believe you
-Write the part you are most {excited|curious|nervous} about, @ minutes~You are allowed to skip ahead
+<?nopost>Write the part you are most {excited|curious|nervous} about, @ minutes~You are allowed to skip ahead
 <?nopost><?prose>Rewrite [one paragraph/two paragraphs/one page] to {sound more like you|say it more simply|add one clear detail}~Your own voice is why people read
 +Set a timer & and {do not let the pen stop|write without deleting|forget about spelling}~Speed outruns the inner critic
 <?nopost>Write [three/five/eight] possible {first lines|last lines|titles}~The good one often comes near the end
@@ -1042,7 +1219,8 @@ Tell someone about your plans for next year in <s|your new language>~The future,
 last: `<?sign>Record yourself signing a short message about your year~Your hands know so much more now
 <?voice>Write a short note in <s|your new language> about your year~In your first week you could not have written it` },
 instrument: { it: 'your <s|music> practice',
-first: `<?hands>Keep <i|your instrument> out, ready to pick up~If it is out, it gets played
+first: `<?carry>Keep <i|your instrument> out, ready to pick up~If it is out, it gets played
+<?fixed>Sit down at <i|your instrument> and play any three notes~That is a beginning
 Tune or warm up, then play or sing one sound you like~You have already made music
 Choose one song you would love to <w|play> this year~A song you love pulls you through the scales
 Find a beginner lesson that suits you and save it~One good teacher beats twenty open tabs`,
@@ -1085,7 +1263,12 @@ first: `Put a pencil and paper where you usually sit~When they are close, you wi
 Draw a cup in two minutes, and keep it however it looks~You will enjoy finding this one in December
 Choose one sketchbook just for this goal~Filling one book is a lovely target
 Fill [half a page/a page/two pages] with lines, circles and boxes~Every drawing is made of these`,
-doing: `+<v|Draw> % in @ minutes~Ordinary things make the best practice
+doing: `<?share>Look for {a zine|a small gallery|a café wall|an open call|a local art fair} that shows work like yours~Somebody is looking for new work right now
+<?share>Choose [3/5/8] pieces that belong together~A small set says more than a big pile
+<?share>Take one clear photo of {your best piece|a new piece|an older piece} by a window~You will need good pictures to send
+<?share>Write [two/three/five] lines about {you|one piece|why you draw}~Short and true is best
+<?share>Send one {message|set of photos|question} to a place that shows art~The worst they can say is not yet
++<v|Draw> % in @ minutes~Ordinary things make the best practice
 Make [3/5/10] one-minute sketches of %~Quick sketches teach you what matters
 Draw your hand {in a fist|waving|holding something|pointing} &~If you can draw hands, you can draw anything
 Shade a {ball|box|cone|cup} with light from {one side|above|behind}, @ minutes~Shadows make flat shapes stand up
@@ -1455,7 +1638,7 @@ doing: `+Work on one thing & with your phone {in a drawer|in another room|switch
 +Tackle {a call|a form|an email|a chore} you have been putting off for [2/5/10] minutes~Once it is started it gets smaller
 Write tomorrow's top {three tasks|task|two tasks} on paper~You will wake up already knowing
 Break {a big task|a scary task|a vague task} into [3/5/8] tiny steps~Tiny steps do not need courage
-Finish [one/two/four] {quick job|small reply|loose end}(s)~Small jobs take up more room in your head than in your day
+Finish [one/two/four] {quick job|little chore|loose end}(s)~Small jobs take up more room in your head than in your day
 Set a timer & and race it on {a dull job|your to-do list|some paperwork}~A clear end makes starting easy
 Block @ minutes tomorrow for {your main task|a job with a deadline|something you care about}~If it has a time, it has a chance
 Clear [5/10/20] {emails|messages|files|open tabs}~Less noise, more room to think
@@ -1504,19 +1687,28 @@ parent: { it: 'this with <s|your child>',
 first: `# what you would like to be easier, in one sentence~One clear change is enough for now
 Notice when it goes well and when it does not, just for today~There is nearly always a pattern
 <?older>Choose one small first step that <s|your child> can manage~Easy wins build trust on both sides
-<?little>Look up how much sleep is usual at this age~It may be less than you think, and that helps
+<?little><?nofeed>Look up how much sleep is usual at this age~It may be less than you think, and that helps
 Agree with the other grown-ups at home on one way to do it~The same answer everywhere makes it simple`,
-doing: `<?little>Keep the hour before bed {dim|quiet|slow} tonight~Babies read the room before they read the clock
-+<?little>Lie down {while they nap|for ten minutes|as soon as you can} today~Your rest is half of this goal
-<?little># when they {slept|woke|were fed} today~A week of notes shows you a pattern
-<?little>Get the night ready: {nappies and wipes|a dim light|water for you|a clean sheet}~Fewer steps in the dark
-<?little>Ask a nurse or doctor about {night feeds|how much sleep is usual|safe sleep}~They hear these questions every day
-+<?little>Agree who gets up {first|after midnight|at the weekend} tonight~Shared nights are shorter nights
-<?little>Put them down {at the same time|in the same place|sleepy but awake} tonight~The same thing every night is a kind of lullaby
-<?little>Ask {a friend|a relative|a neighbor} to hold the baby while you sleep~People love to be asked for this
-<?little>Go to bed early tonight, even if {the dishes wait|a message waits|it feels silly}~One extra hour changes a day
-<?little>Try one calm sign that it is night: {a song|a soft phrase|a warm wash}~Small signs work slowly and surely
-<?little>Check their bed is {clear and flat|the right temperature|dark enough}~Safe and simple helps everyone rest
+doing: `<?feed>Offer {a tiny taste|one small try|it once}, and let them say no~No pressure is what works in the long run
+<?feed>Try it at {a calm time|a different time of day|a moment when they are a little hungry}~Timing makes a big difference
+<?feed>Let them {touch and smell it|watch you have some|hold it themselves} first~New things need to become friends
+<?feed>Try it {a little warmer or cooler|in a different cup, bowl or bottle|cut or held another way}~Small changes can change everything
+<?feed>Ask {a nurse or doctor|another parent|a health visitor} what they would try next~They have seen this many times
++<?feed>Keep the mood light, and stop {after a few minutes|when they turn away|while it is still friendly}~Tomorrow is another chance
+<?feed># what they {tried|liked|turned away from} today~A week of notes shows a pattern
+<?feed>Ask {a partner|a relative|a friend} to offer it instead~Sometimes another face helps
++<?feed>Have a cuddle and a rest together &~You are both learning
+<?little><?nofeed>Keep the hour before bed {dim|quiet|slow} tonight~Babies read the room before they read the clock
++<?little><?nofeed>Lie down {while they nap|for ten minutes|as soon as you can} today~Your rest is half of this goal
+<?little><?nofeed># when they {slept|woke|were fed} today~A week of notes shows you a pattern
+<?little><?nofeed>Get the night ready: {nappies and wipes|a dim light|water for you|a clean sheet}~Fewer steps in the dark
+<?little><?nofeed>Ask a nurse or doctor about {night feeds|how much sleep is usual|safe sleep}~They hear these questions every day
++<?little><?nofeed>Agree who gets up {first|after midnight|at the weekend} tonight~Shared nights are shorter nights
+<?little><?nofeed>Put them down {at the same time|in the same place|sleepy but awake} tonight~The same thing every night is a kind of lullaby
+<?little><?nofeed>Ask {a friend|a relative|a neighbor} to hold the baby while you sleep~People love to be asked for this
+<?little><?nofeed>Go to bed early tonight, even if {the dishes wait|a message waits|it feels silly}~One extra hour changes a day
+<?little><?nofeed>Try one calm sign that it is night: {a song|a soft phrase|a warm wash}~Small signs work slowly and surely
+<?little><?nofeed>Check their bed is {clear and flat|the right temperature|dark enough}~Safe and simple helps everyone rest
 +<?older>Keep the same {order|time|words} for it {today|tonight|tomorrow}~Children relax when they know what comes next
 <?older>Tell <s|your child> what will happen {in short words|with a little story|with a drawing}, before it starts~No surprises means fewer battles
 +<?older>Praise one small try, out loud and {right away|in front of someone|with a hug}~What you notice is what grows
@@ -2148,11 +2340,15 @@ also: `Plan your next {swim|lesson|pool visit}, with a teacher or a lifeguard th
 Ask {a teacher|a strong swimmer} for one thing to work on next~One clear tip beats ten guesses`,
 last: `Plan a fun swim somewhere with a lifeguard, and bring someone~This is what all that practice was for` },
 heal: { it: 'feeling better', gentle: 1,
-first: `# what you look forward to doing when you feel better~Something good to walk toward helps
+first: `<?meds>Ask for a talk with the doctor who prescribed it, and change nothing until then~Stopping on your own can make you feel much worse
+<?meds># how you have felt on it, good and bad, to show your doctor~They can plan this with you, step by step
+# what you look forward to doing when you feel better~Something good to walk toward helps
 List the questions you have for your doctor or care team~They want to hear them, even the small ones
 Put your appointments and medicines on one calendar~Less to remember means more rest
 Tell one person how they can help you this week~People are glad to know what to do`,
-doing: `Do up to @ minutes of the {care|exercises|rest} your doctor advised~Slow and steady is how bodies heal
+doing: `<?meds>Take your medicine just as your doctor has told you, and {tick it off|note the time|note how you feel}~Any change should be one you plan together
+<?meds># one question for your doctor about {how slowly to change|what to watch for|who to call if you feel worse}~There are no silly questions here
+Do up to @ minutes of the {care|exercises|rest} your doctor advised~Slow and steady is how bodies heal
 +Rest & {with no guilt at all|with quiet music|with something warm}~Resting is part of the work right now
 # how you feel from 1 to 10, and one thing that {helped|hurt|felt good}~Your notes will help your doctor too
 +Breathe slowly for [2/5/8] minutes {with a hand on your belly|by a window|lying down}~A calm body has an easier time healing
@@ -2425,11 +2621,18 @@ Put together everything you have cleaned so far~Now it starts to look like itsel
 List the last jobs and order anything missing~The end is made of small things`,
 last: `Take a proud photo of <s|it>, and tell its story to someone~You gave it another life` },
 hobby: { it: '<s|your hobby>',
-first: `# what draws you to <s|this hobby>~That is the part to keep at the center
-Find one good beginner guide to <s|it>~One good guide is enough to start
+first: `<?seek># ten things you have been curious about, big or silly~Your hobby is probably on that list
+<?seek>Ask three people what they do just for fun~People light up, and it is catching
+<?seek>Choose one thing from your list to try this week~It only has to be fun, not forever
+<?set># what draws you to <s|this hobby>~That is the part to keep at the center
+<?set>Find one good beginner guide to <s|it>~One good guide is enough to start
 Gather what you already have for it in one place~You may need less than you think
-Look up a club, shop or group for <s|people who do this>~They were all beginners once`,
-doing: `+Spend @ minutes on <s|your hobby>, {just for fun|with nobody watching|as slowly as you like}~Fun is the whole point of a hobby
+<?set>Look up a club, shop or group for <s|people who do this>~They were all beginners once`,
+doing: `<?seek>Spend @ minutes on something you have never done: {clay or dough|a puzzle|a dance video|drawing a face|a card trick}~You find it by trying
+<?seek>Go back to something you loved {as a child|at school|on holiday}, @ minutes~Old joys are often still there
+<?seek>Look up a free {class|club evening|library workshop|open day} near you~One evening is enough to know
+<?seek># what you tried last and give it stars out of {five|ten}~You are getting to know your own taste
++Spend @ minutes on <s|your hobby>, {just for fun|with nobody watching|as slowly as you like}~Fun is the whole point of a hobby
 <?known>%~{This is what people love about it|Small bits like this add up|You will want to do another}
 <?collect>Look closely at one piece and write down {where it came from|what it is made of|why you like it}~A collection is a box of stories
 <?outside>Go out &, and note {what you saw|what the weather was|where you would go next}~The good days are made of many ordinary ones
@@ -2527,6 +2730,195 @@ Put the money from one sale {in savings|toward something you need|in a jar}~Then
 Ask {a friend|someone at home} what they would like to clear out~Two can fill one parcel run
 Take a break and enjoy the empty shelf~That was the point as well`,
 last: `Add up what you sold this year, in money and in space~Both count` },
+support: { it: 'helping <s|them>',
+first: `Ask <s|them> what kind of help would feel good~The best help is the kind they choose
+Listen for a whole conversation before you suggest anything~Being heard is often most of the help
+# what you can offer, and what you cannot~Honest limits keep you kind
+Choose one regular time each week that is just for this~Steady beats heroic`,
+doing: `<?sad>Sit with <s|them> & and {say very little|share a warm drink|let them talk or not}~You do not have to find the right words
+<?sad>Send a message that needs no answer: {I am thinking of you|a photo|a heart}~It tells them they are not alone
+<?sad>Do one thing without being asked: {a meal|an errand|the dishes|a lift}~It is hard to ask when life is heavy
+<?sad>Remember with them: {a story|a photo|a name said out loud}, if they would like that~Most people fear it will be forgotten
+<?sad>Put a hard date in your calendar, and plan to {call|visit|send a note}~Others forget, and you will not
++Ask <s|them> how it is going, and {just listen|ask one more question|thank them for telling you}~You do not need an answer ready
+<?junior>Do a little <topic|of it> together & and {stop while it is fun|let them lead|make it a game}~Side by side is the easiest way to learn
+<?nosad><?peer>Do a little <topic|of it> together &~It is lighter with two
++<?nosad>Notice one thing they did well, and {tell them|write it on a note|tell them why it mattered}~People grow toward what is noticed
+Look up {how others help with this|a good free guide|a local group or class} &~You do not have to work it out alone
++Send or say one {kind word|funny thing|good memory} that has nothing to do with it~They are more than this goal
+Offer two ways you could help, and let them {choose|say no|pick another day}~Having a say makes help easier to take
+Make one thing easier for them: {a lift|a meal|a form|a quiet hour}~Small practical help goes a long way
+<?nosad>Share a time when you {found something hard|needed help|got it wrong first}~It takes away the shame
+<?nosad>Break the next step into [two/three/four] tiny ones, together~Tiny steps feel possible
+Go with them to {something new|an appointment|a first try}, if they would like that~The first time is easier with company
+<?real>Find <topic> in something real: {cooking|shopping|a game|a sign or a label}~It makes sense once it is useful
+<?junior>Let them {teach you|show you|explain it to a toy or pet}~Teaching it makes it theirs
++Do something {outdoors|silly|new to you both} with <s|them> &~Good days give people strength`,
+also: `Let {today|this evening|the next day} go without mentioning it~A rest from the subject is a kindness too
+Ask {a teacher|a doctor or nurse|someone who has helped with this} for one tip~You will not be the first to ask
+Do something for yourself: {a walk|a call with a friend|an early night}~Helpers need looking after too
+# one small change you have noticed in {them|yourself|how you talk together}~It moves slowly, so write it down
+<?nosad>Celebrate one small win together: {a treat|a photo|a favorite song}~Wins count more when someone sees them`,
+last: `Tell <s|them> what you have admired this year~They will keep those words` },
+train: { it: 'becoming <s|what you want to be>',
+first: `# why you want this work, and what draws you most~It will carry you through the long parts
+Look up what you need to become <s|one>: courses, exams, costs~Now it is a path and not only a wish
+Find one person who does this job, and write them a short message~Most people like to help someone starting out
+List what you already have that fits: skills, subjects, experience~You are not starting from zero`,
+doing: `+Read or watch something on {a normal day|the hardest part|the first year|the best bits} at work &~You will know the road ahead
+Compare [two/two/three] {courses|schools|ways in} by {cost|length|start date}~The right one fits your life as well
++Practice one skill the job needs: {staying calm|explaining clearly|working in a team|being exact}, @ minutes~You can start learning before the course does
++Study one {word|rule|tool|idea} that people in this job use every day &~You are learning the language of it
++Ask someone in this work about {how they got in|what surprised them|what they would do first}~One chat can save you a year
+Look for a way to try it: {a day of shadowing|volunteer work|an open day|a short course}~Seeing it up close answers a lot
+Write [3/5/8] lines for your application about {why you|a time you helped someone|something hard you learned}~You will be glad these are ready
+Get one paper ready: {your grades|a reference|your ID|proof of experience}~Ready papers open doors faster
++Go over what you learned last time and say it aloud~If you can say it, you know it
+Look up {grants or scholarships|part-time options|help with costs}~There is often more help than people think
+Ask one {course|school|workplace} a question by email or phone~You will sound keen, because you are
+Plan how study would fit in {a normal week|a busy week|with your family or job}~A plan makes it kinder on everyone`,
+also: `Put the next {deadline|open day|exam date} on your calendar~Dates have a way of slipping past
+Tell {a friend|your family|someone at work or school} about your plan~Support starts with people knowing
+# {what worries you about it, and who could answer|what you have done so far|your next three steps}~It looks clearer on paper
+Take a day off and do {nothing useful|something fun|something outdoors}~A long road needs rest stops`,
+path: `Send one application, or sign up for one first step~Now it has truly begun
+Spend a few hours where this work is done~Notice how it feels to be there
+Finish one short course or chapter that counts toward it~One real piece is in place
+Ask someone to practice interview questions with you~It is much easier the second time`,
+last: `# a letter to yourself on your first day in this job~You are closer to needing it` },
+moving: { it: 'your move',
+first: `# why you want to move, and what you hope daily life will be like~It helps with every choice after this
+List the big pieces: papers, work, a home, money, people~Five small piles are better than one mountain
+<?s>Look up who can live and work in <s>, and what you would need~Start with the official page
+Work out a rough cost for the move and the first three months~A number is kinder than a worry`,
+doing: `+Read about {rents|getting around|doctors|schools and work|the weather all year} <in|there> &~You are getting to know your new home ^ Look up {where to buy food|how to get a phone number|how to register|a good first walk} for your first week &~Small answers make a soft landing
++Look at homes {in two areas|in your price range|near work or school} & and note the rents~You will learn what is normal
++Choose [5/10/15] things to {take with you|sell|give away|store}~Every thing you let go is one less to carry
+Get one paper ready: {passport or ID|a certificate|medical records|a reference}~Papers take longest, so start early
+Look for {work|a school or course|a local group|a club you would join} there &~A place becomes home through people
+Ask someone who {lives there|has made a move like this|moved and came back} one honest question~They know what the guides leave out
+Price one part of the move: {a van or shipping|tickets|a deposit|insurance}~No surprises later
++Put a little into your moving fund, and {write the total|skip one treat|sell one thing}~It gets real one coin at a time
+Learn how to say or do one everyday thing there: {greet a neighbor|pay a bill|order food|ask for help}~You will feel less like a visitor
++Look at a map of one area and find {a park|a food shop|a bus or train stop|a place for coffee}~You can almost walk there`,
+also: `Spend time with someone you will miss: {a meal|a walk|a long call}~They are coming with you in a way
+# {what you will miss, and how to take a bit of it with you|what you are most looking forward to|what would make you wait}~Mixed feelings are normal
+Put one date on your calendar: {a visit|giving notice|booking transport}~Dates turn a dream into a plan
+Update your {list of costs|to-do list|list of places}, and change one thing~A changed plan is still a plan`,
+path: `Visit, or spend an evening talking with someone who lives there~Photos never tell you everything
+Choose the area and the month~Now everything else can line up
+Tell the people who need to know~Saying it makes it real
+Book the first thing you cannot easily undo, if it still feels right~Look how ready you are`,
+last: `# what home means to you now~You will carry that anywhere` },
+direction: { it: 'working out what you want',
+first: `# ten things you liked doing at any age, big or silly~Your clues are already in there
+List what you would not want in your life, even for good money~Knowing your no makes the yes clearer
+Ask someone who knows you well when you seem most alive~Others often see it first
+# three lives you would be curious to try for a week~Nobody is asking you to choose yet`,
+doing: `+Write & about {a day you would happily repeat|what you envy in others|what you would do if nobody asked why|what you want less of}~Write without tidying, because the truth is often in the mess
+Try one tiny test this week: {a free class|a day helping somewhere|one evening on an idea}~Trying tells you more than thinking
+Ask someone with an interesting life {how they chose|what they would do again|what they gave up}~Nearly everyone found it in steps
++# what gave you energy {today|this week|last month}, and what took it~A few weeks of this draws a map
+Look into one {job|course|place|way of living} that makes you curious &~Curiosity is a good compass
+Compare two choices by {how a normal Tuesday would feel|what you would learn|who you would be with}~Normal days are what a life is made of
++Take a walk without your phone and {let your mind wander|think about one question|notice what comes back}~Quiet makes room for answers
+Cross one thing off your list that is {someone else's wish|no longer you|only about looking good}~It gets easier to see what is yours
+# a letter from yourself in {one year|five years|ten years}, [5/10/15] lines~You may surprise yourself
++Go back to something you loved {at ten years old|before you got busy|and dropped}, @ minutes~It may have been waiting for you
+Tell {a friend|a relative|a teacher or coach} one idea out loud and notice how it feels~Your voice knows before you do`,
+also: `Leave the question alone today and enjoy something~Answers like to arrive when nobody is pushing
+# the {three things that matter most to you|idea that keeps coming back|smallest next test}~It is fine if it changes
+Talk with {a career adviser|someone you trust|someone older} about where you are~You do not have to solve this alone
+Thank yourself for not rushing this~Taking care with a choice is not being slow`,
+path: `Choose one idea to take seriously for a month~You can always choose again
+# what your small tests have taught you so far~You know more than you did
+Spend a whole day close to the life you are curious about~See how you feel on the way home
+Decide the next real step, and give it a date~It does not have to be forever`,
+last: `# what you know about yourself now that you did not in the first week~That is the map you made` },
+looks: { it: '<s|this>',
+first: `Take a photo today, just for you, so you can see the change later~Slow changes hide from a mirror
+# what you do now, step by step~Then you change one thing at a time
+Look up one simple routine from a source you trust~Simple is easier to keep than perfect
+Check what you already own before you buy anything~You may not need more`,
+doing: `+Do your simple routine today, {slowly|with music|before you get busy}~Regular and gentle does most of the work
+Read about {what helps|what makes it worse|a common mistake} &~Good facts save you money and trouble
+Try one small change for two weeks: {the order|the time of day|one product less}~One change at a time shows what works
+Practice the fiddly part once more, [5/10/15] minutes~Hands learn by doing
++Clean your {tools|brushes or combs|pillowcase|case or drawer}~Clean things are kinder to you
++Look after the basics today: {water|sleep|a proper meal|gentle washing}~Your body does the quiet work
+Ask {a friend|someone whose style you like|a hairdresser or barber} for one tip~People enjoy sharing this
+Save [2/3/5] ideas you like, and note what they have in common~That is your own taste showing
++Wear or try one thing that feels {like you|a little bold|comfortable and nice}~It is meant to be fun
+Be gentle today: {no picking|no rushing|no harsh products}~Gentle wins in the long run
+# what {worked|did not suit you|you want to try next}~Your notes know you better than any advert`,
+also: `Say one kind thing to the person in the mirror~They are doing their best
+If it hurts or will not settle, ask {a pharmacist|a doctor or nurse|someone you trust}~There is no need to put up with it
+Leave it alone today~Rest is part of most good routines
+Compare today with an old photo, kindly~Small changes add up
+Clear out one {old product|thing you never use|thing that does not suit you}~Less to choose from is a gift`,
+last: `Take a photo and put it next to your first one~You looked after yourself this year` },
+errand: { it: 'getting this done',
+first: `# exactly what you want done, in two sentences~It is easier to ask for when it is clear
+<?ink>Save three pictures close to what you want~A picture explains it faster than words
+<?mend>Take a photo or note the details: size, make, age, what is wrong~They will ask you this first
+Find three people or places that do this near you~Three is enough to compare
+Decide what you can spend on it~Then you can say yes quickly`,
+doing: `+Call or message one place and ask about {the price|how long it takes|what they need from you}~The hardest part is the first hello
++Read a few reviews of {one place|two places|the one you like best}~Look for people with the same job
+Compare two offers by {price|time|how clearly they answered}~Clear answers are a good sign
+Get one thing ready: {the papers|what to bring|the money|a free morning}~Then nothing holds it up
+Put a date on your calendar to {book it|go there|follow up}~It stays undone until it has a day
+Ask {a neighbor|a friend|a relative} who they used and if they would again~Good people get passed along
+Look up what {a fair price|a good job|a guarantee} looks like &~You will feel surer when you call
++Set aside a little money for it, and {write the total|put it in an envelope|skip one treat}~Bit by bit it is paid for
++Follow up on one {message|quote|booking}~A friendly nudge moves you up the list
+# questions to ask before you say yes: {the cost|the time|what happens if it goes wrong}~Asking first saves trouble later`,
+also: `Check if part of it can be done {cheaper|sooner|by you}~Sometimes it is smaller than it looks
+Keep every {receipt|message|photo} about it in one place~You will want them if anything goes wrong
+Leave it for today, and do something you like~It will still be there tomorrow
+# what has held this up, and one way around it~Often it is one small thing`,
+last: `Enjoy it being done, and thank the person who helped~One thing less on your mind` },
+balance: { it: 'your time off',
+first: `# when your working day starts and ends, honestly~You cannot protect time you have not seen
+Choose one evening this week when work stops on time~One is enough to begin
+List what you would do with two more free hours a week~That is what you are making room for
+Turn off work messages on your phone after a set time~Most things can wait until morning`,
+doing: `+Stop on time today, and {leave your desk tidy|write tomorrow's first job|close every work tab}~A clear end lets your mind leave too
+Say no, or not now, to one {extra task|meeting|favor}~A kind no protects a better yes
+Plan one thing to look forward to after work: {a walk|a film|a friend|an early dinner}~It is easier to leave when something is waiting
++Take a real break &, {away from your desk|outside|with no phone}~Rest in the middle makes the end easier
+Choose the one thing that must get done tomorrow, and {do it first|drop one other}~Not everything is urgent
++Keep your {lunch|evening|first hour of the day} free of work today~It belongs to you
+Book one {day off|free morning|long weekend}, or ask about one~Time off rarely books itself
++Do something that is {only for fun|for your body|with people you love}, @ minutes~This is the other half of the balance
+Ask {a coworker|a friend|someone at home} how they switch off~Borrow what works
+Set up one small end-of-day habit: {change clothes|a short walk|one song}~It tells your mind that work is over
+Share or hand over one job that {someone else could do|eats your evenings|you do out of habit}~You do not have to hold everything`,
+also: `# how rested you feel today, from 1 to 10~A quick number shows what is working
+Talk with {your manager|someone you trust|someone at home} about what is too much~It is hard to fix alone
+# what you did with your free time {this week|last weekend} that felt good~Do more of that
+Do nothing useful &~You are allowed`,
+last: `# the rules about work you want to keep next year~You have tested them, and they are yours` },
+driving: { it: 'your driving',
+first: `# which part of driving worries you most~Now you know where to begin
+Ask an instructor about one lesson on just this~One calm hour with them is worth ten alone
+Check your lights, tires and wipers, or ask someone to show you~A ready car is a calmer car
+Choose one experienced driver to sit beside you when you practice~You should not do the first tries alone`,
+doing: `+Read about {stopping distances|driving in bad weather|night driving|busy junctions|merging} & while parked or at home~Knowing what to do keeps your head clear
+Plan one short, easy drive with {an instructor|an experienced driver|someone calm} on a quiet day~Small steps build real confidence
+Watch a driving lesson on {smooth braking|parking|roundabouts|keeping your distance|what to do if a car slides} &~You can learn a lot from a sofa
++Go over a route on a map before you drive it: {junctions|lanes|where to park}~Fewer surprises on the road
+Check one thing on the car: {tires|lights|wipers and washer|fuel|mirrors and seat}~Two minutes that matter
+Practice {slow parking|gentle stops|smooth starts} in an empty, open place, with someone experienced~Slow is how safe habits are made
+# one thing that {went well|felt hard|you want to ask} on your last drive~It helps your next lesson
+Ask an instructor or good driver about {the mistake they see most|how they stay calm|when they choose not to drive}~They will gladly tell you
++Put one thing in the car for safety: {a warm blanket|a torch|a first aid kit|a phone charger|water}~You will feel readier with it there
+Sit in the parked car and find {the fog lights|the heating for the windows|the hazard lights} without looking~Then your eyes can stay on the road`,
+also: `Decide which days you will not drive: {bad weather|when you are tired|when you are upset}~Staying home is good driving too
+Take a day off from practice and {walk|take the bus|get a lift}~Rest keeps you sharp
+Tell {your instructor|a friend|someone at home} how it is going~They will have a story of their own
+Make a small kit list for {winter|a long drive|a breakdown}~Ready beats worried`,
+last: `# what feels easy now that did not in your first week~You earned that calmly` },
 project: { it: '<s|your project>',
 first: `# what finished looks like for <s|this goal>~You need to know what you are aiming at
 List every step for <s|it>, big and small~The long list is where the plan begins
@@ -2558,12 +2950,16 @@ Choose one thing to leave out~A smaller project gets finished
 <?show>Share <s|it> with someone new~It was made to be seen`,
 last: `Take a proud photo of <s|what you made>~You will want to remember this` },
 general: { it: '<q|your goal>',
-first: `Write <q|your goal> on a card by your bed~What you see every day stays alive
+first: `<?risky>Look for a trained teacher or club, and do not try this alone~Some things are only safe with someone who knows how
+Write <q|your goal> on a card by your bed~What you see every day stays alive
 # the next three steps, smallest first~You have just made your own plan
 List everyone you know who could help, even a little~Most good things have a few people behind them
 # what you would like to be true by the end of the year~It is easier to walk toward something you can see`,
-doing: `+Spend @ minutes on <q|your goal>~{Start with the easiest bit|A little time today beats a lot of time someday|Put your phone away and see how far you get|The mood usually turns up after you begin}
-+Do the first step on your list, {even badly|even halfway|start to finish}~Once it is moving, it is easier to steer
+doing: `<?risky>Read about how trained people stay safe doing this &~Knowing the limits is part of the skill
+<?risky>Ask a trained teacher about {the risks|what beginners get wrong|when to stop}~Good teachers love careful students
+<?risky>Check {who will be with you|the rules where you live|the price of a class}~Ready and safe comes before brave
++<?safe>Spend @ minutes on <q|your goal>~{Start with the easiest bit|A little time today beats a lot of time someday|Put your phone away and see how far you get|The mood usually turns up after you begin}
++<?safe>Do the first step on your list, {even badly|even halfway|start to finish}~Once it is moving, it is easier to steer
 # the next {three steps, smallest first|step, and when you will do it|two steps, with a day beside each}~You only ever need the next one
 Ask {someone who has done it|an older relative|a friend who knows you} how they would begin~One good answer can save a month
 Read or watch something by someone who did this &~They had a first day too
@@ -2670,6 +3066,7 @@ family: { _: "Play hide and seek|Build a blanket fort|Have a dance party|Tell a 
 project: { _: 'the next piece|the first part|the trickiest part|the finishing touches|a part you left open|the part you like best|the part you keep avoiding',
   portfolio: 'your about page|your best three pieces|the story behind one piece|the order of your work|your contact page|the first thing people see|one case study|the words under each piece|a cleaner layout|one new piece to add',
   film: 'the story outline|the shot list|the locations|the casting|the sound and music|the next scene|the edit|the props and costumes|the opening|the dialogue',
+  election: 'your three promises|a short speech|a poster|a slogan|hard questions|your reasons|your helpers|what people want|your opening line',
   campaign: 'the petition|a short letter to the council|the list of people who agree|the costs|a poster|a local news story|your two-minute speech|a map or drawing of the idea|your next phone call' },
 language: { work: 'your job and what you do|answering the phone|polite emails|meetings|asking for help|explaining a problem|times and deadlines|giving instructions|small talk with coworkers|customers and service|safety and tools|numbers and orders|saying no politely|describing your experience',
   _: 'food and drink|family|the weather|feelings|numbers and prices|clothes|finding your way around town|days and times|feeling ill and getting help|animals|travel|school and work|hobbies|things at home|colors and shapes' },
@@ -2720,7 +3117,7 @@ hobby: {
   puzzles: 'Do a small one with no hints|Sort the edges or the easy parts first|Try a kind you have never done|Time yourself on an easy one|Go back to one that beat you|Learn one solving trick|Do one with someone else|Set one up where people will pass by|Make a tiny one for a friend|Finish one you left half done',
   fishing: 'Practice one knot until it holds|Check the local rules and seasons|Tidy your tackle box|Look up which fish are biting this month|Practice casting at a target on the grass|Clean and check your line|Learn how to handle and release a fish gently|Look at a map for a quiet spot|Ask at a tackle shop what works nearby|Write down the weather, place and bait from your last trip',
   'coffee making': 'Change one thing: grind, water or time|Taste two cups side by side|Write down a recipe that worked|Clean your grinder or machine|Learn what one word on the bag means|Practice pouring slowly and evenly|Try the same beans two ways|Make one for someone and ask what they taste|Look up a small roaster near you|Time one cup from start to finish' },
-pet: { _: 'Sit near them quietly and watch what they do|Learn what one sound or movement of theirs means|Check their water and fill it fresh|Try one new game or treat they might like|Write down what they ate and how they seemed|Make their space a little more interesting|Look up what keeps them calm|Learn how to handle them gently',
+pet: { _: 'Offer something safe to chew or explore|Weigh or measure them, and note it down|Move one thing in their space and see what they do|Talk to them softly while you do something else|Sit near them quietly and watch what they do|Learn what one sound or movement of theirs means|Check their water and fill it fresh|Try one new game or treat they might like|Write down what they ate and how they seemed|Make their space a little more interesting|Look up what keeps them calm|Learn how to handle them gently',
   dog: 'Practice sit and stay, with treats, for a few minutes|Practice coming when called, in a quiet place|Practice walking on a loose leash|Practice waiting calmly at the door|Practice dropping a toy for a treat|Play a sniffing game with hidden treats|Practice settling on a mat|Brush them, and check paws and ears|Learn what a tail, ears and eyes can tell you|Take a new route and let them sniff|Practice being alone for a few calm minutes|Look up a friendly training class near you',
   cat: 'Play with a string or feather toy until they rest|Learn what slow blinks and tail positions mean|Brush them gently, and stop when they have had enough|Put a box or a high perch in a sunny place|Clean the litter box and check that it is easy to reach|Practice using the carrier, with a treat inside|Hide a few treats for them to hunt|Check their water, and try it away from the food|Sit on the floor and let them come to you|Look up plants that are unsafe for cats',
   chickens: 'Check the rules about keeping chickens where you live|Measure a spot for a coop and a safe run|Learn how to keep a coop safe from foxes at night|Compare two calm, friendly breeds|List the daily jobs: food, water, eggs and doors|Visit someone who keeps chickens|Learn what a healthy chicken looks like|Fill the feeder and check for drafts|Give them something to scratch at: leaves or greens|Collect the eggs and write down how many|Learn what to do when a hen seems unwell|Clean one part of the coop',
@@ -2730,12 +3127,16 @@ trait: { _: '',
   confident: 'Stand tall and say one opinion out loud today|Ask a question in front of other people|# three things you do well|Say thank you to a compliment, and nothing else|Do one thing today before you feel ready|Look someone in the eye when you say hello|Wear something that makes you feel like yourself|Say no to one thing without explaining why',
   patient: 'Let someone finish before you answer|Choose the longer line and breathe slowly|Take three breaths before you react to something|Do one slow task with your full attention|Wait ten minutes before replying to something annoying|Explain something twice without sighing|Walk to the next place more slowly than usual|# what makes you hurry',
   brave: 'Say hello to someone new|Try something you might be bad at|Ask for something you want|Speak first in a group once today|Tell someone what you really think, kindly|Do one small thing you have been avoiding|# one fear, and the smallest step toward it|Raise your hand or your voice once today',
+  sorry: 'Say sorry for one small thing today, with no "but"|Practice one sentence: "I was wrong about that"|# one sorry you still owe, and what you would say|Ask "How did that feel for you?" and only listen|Say what you will do differently next time|Notice the moment you start to defend yourself|Put one small thing right that you got wrong|Write a short note to someone you let down|Say sorry to yourself for one unfair thought|Thank someone who told you the truth',
   no: 'Say no to one small thing, kindly and without a long reason|Practice one sentence: "I cannot this week"|Say "Let me check and get back to you" once today|# one thing you said yes to and did not want|Offer a smaller yes: a shorter time or another day|Leave one message unanswered until you have thought about it|Notice how you feel in the minute after you say no|Tell someone kind that you are practicing this|Choose one evening this week that is not up for discussion|Say no to something that does not matter, just for practice',
   listener: 'Let someone finish a whole story before you speak|Ask one more question before giving your opinion|Put your phone away when someone talks to you|Repeat back what you heard in your own words|Ask how someone is, and wait for the real answer|Notice when you plan your reply, and go back to listening|Remember one thing someone tells you, and ask about it later',
   creative: '# ten wild ideas in a row|Combine two things that do not belong together|Make something with only what is on the table|Go a different way and notice five new things|Change one rule of a game you know|Draw, write or hum something with no plan|Ask "what if" about something ordinary|Turn a mistake into part of something new',
   positive: '# three good things from today|Say one kind thing out loud|Find one good side of something annoying|Share good news with someone|Start your next talk with something that went well|Thank someone for a small thing|Answer one gloomy thought with a fair one|# one thing you are looking forward to',
   funny: 'Watch a comedian and note how one joke works|Tell someone one funny story from your day|# three silly endings to an ordinary sentence|Notice something odd today and share it|Retell an embarrassing moment as a joke|Learn one good joke by heart and tell it|Ask someone what always makes them laugh|Exaggerate one small thing when you tell a story' },
-skill: { 'Morse code': 'your own name|SOS and other short words|five letters you do not know yet|listening to slow code|tapping with even timing|the numbers|a short message to a friend|the letters you mix up', memorize: 'a new short section|the lines you keep missing|the first part|what you learned yesterday|the hardest join|everything so far|the last part|a part from last month',
+skill: { acting: 'saying your lines without the script|speaking to the back of the room|standing and walking as your character|a short speech you like|showing one feeling without words|slow, clear words|a scene with a friend|a cold read of something new',
+  'board games': 'your opening moves|counting what has been played|guessing what the other player holds|when to play safe|the rules people forget|a quick game against yourself|how you lost last time',
+  videos: 'the first three seconds|a clear idea in one sentence|good light by a window|clean sound|a quick edit|a caption|talking to the camera like a friend',
+  'Morse code': 'your own name|SOS and other short words|five letters you do not know yet|listening to slow code|tapping with even timing|the numbers|a short message to a friend|the letters you mix up', memorize: 'a new short section|the lines you keep missing|the first part|what you learned yesterday|the hardest join|everything so far|the last part|a part from last month',
   game: 'the level you are stuck on|one hard part|your timing|a new tactic|an easier level|the part where you usually lose|a short run with no mistakes',
   _: 'the basics|the part you find hardest|the very first step|the part you enjoy most|a slow version|what you did last time|the finishing touches',
   Excel: 'formulas|sorting and filtering|keyboard shortcuts|a simple chart|a clean table layout|a formula you always look up|tidying messy data|a pivot table|conditional colors|lookups',
@@ -2760,19 +3161,20 @@ const dayNumber = s => { const m = /^(\d{4})-(\d\d?)-(\d\d?)/.exec(s || ''); ret
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 const USES = /<(\??)(\w+)(\||>)/g;
 // Goals that are not an activity, where "the best time of day for" would sound odd
-const STATES = /^(?:trait|calm|daily|save|debt|less|quit|habit|screen|love|date|friends|kind|weight|eat|water|sleep|family|general|job|college|tidy|tech|papers|place|ontime|newfriends|pet|career|restore|thesis|project|compete|event|watch|sell|fear)$/;
+const STATES = /^(?:trait|calm|daily|save|debt|less|quit|habit|screen|love|date|friends|kind|weight|eat|water|sleep|family|general|job|college|tidy|tech|papers|place|ontime|newfriends|pet|career|restore|thesis|project|compete|event|watch|sell|fear|support|train|moving|direction|looks|errand|balance|driving)$/;
 const DESK = /excel|photoshop|powerpoint|spreadsheet|memory|software|vocabulary|investing|data/i;
 const DANGER = /climb|skat|ski|surf|snowb|gymnast|box|karate|judo|taekw|jitsu|martial|riding|cycling|sword|fencing|scuba|diving|parkour|motor|flying|archery|shooting/;
 
 // What lines can use about a goal, in words that fit a sentence
 function facts(g, span, m) {
   const n = g.number, k = g.kind, s = g.s || '', weeks = Math.max(1, span / 7), verse = { poems: 'poem', songs: 'song' }[s];
-  const f = { ...g, dt: g.do && g.do[0].toLowerCase() + g.do.slice(1), hands: k === 'skill' ? s !== 'chess' && !DESK.test(s) && g.d !== 'memorize' : g.hands, desk: DESK.test(s), shelf: !/takeout|fast food/.test(s), order: /takeout|fast food/.test(s), ride: s === 'cycling', field: s !== 'cycling', young: g.kids || !s, grown: !!s && !g.kids, chess: s === 'chess', wood: s === 'woodworking', drive: g.t === 'driving test',
+  const f = { ...g, dt: g.do && g.do[0].toLowerCase() + g.do.slice(1), hands: k === 'skill' ? /whistl|juggl|typing|handwrit|calligr|cut|tie|tying|fold|braid|iron|weld|shav|magic|rubik|knife|knot|sign|carv|massag|wrap|throw|catch|spin|flip|balanc|lock|pour|paint|dj|sail|row|pole|hoop|yo-?yo|card|driv|park|acting|sew|solder|chang/i.test(s) && s !== 'chess' && !DESK.test(s) && !/memorize|board games/.test(g.d) : g.hands, desk: DESK.test(s), shelf: !/takeout|fast food/.test(s), order: /takeout|fast food/.test(s), ride: s === 'cycling', field: s !== 'cycling', young: g.kids || !s, grown: !!s && !g.kids, chess: s === 'chess', wood: s === 'woodworking', drive: g.t === 'driving test',
     flex: !/vitamin|bed$/.test(s), along: !/bed$/.test(s), bed: k === 'daily' && /bed$/.test(s), bake: g.d === 'bake', savory: g.d !== 'bake', verse, prose: !verse, made: g.d === 'fiction', life: g.d === 'life', go: k === 'travel' && s ? 'go to ' + s : '',
     risk: DANGER.test(s), any: k === 'garden' && (!s || /houseplant|herb/.test(s)), furry: /dog|cat|rabbit|hamster|guinea|ferret|horse|bird/.test(g.k) || !g.k, calmpet: !!g.k && !/dog|cat|rabbit|hamster|guinea|ferret|horse|bird/.test(g.k), little: /baby|newborn|twins/.test(s), older: !/baby|newborn|twins/.test(s), bread: g.d === 'bake' && !g.cake, cake: g.d === 'bake' && g.cake, solid: !/film|campaign/.test(g.d) && !/book|novel|album/.test(s), known: k === 'hobby' && !!DETAILS.hobby[s], pull: s === 'pull-ups', push: s === 'push-ups', bank: !g.person, keepsake: /thesis|project|home|restore|write/.test(k), heart: g.d === 'memorize', show: /^(?:portfolio|film)$/.test(g.d) || (k === 'project' && !g.d && /app|site|album|book|comic|game|show|play|exhibit/.test(s)), act: !STATES.test(k), many: !g.single, work: g.d === 'work', casual: g.d !== 'work', thing: true, m10: m >= 10, m20: m >= 20 };
   const T = g.text.toLowerCase(), has = (kind, re) => k === kind && re.test(T);
-  f.pub = has('write', /publish|agent/); f.post = s === 'letters'; f.nopost = !f.post; f.band = has('instrument', /\bband\b/); f.kin = k === 'cook' && (/\b(?:grand?m\w*|nana?|nonna|abuela|gran|mum|mom|mother|dad|grandpa|granddad|auntie?)(?='?s?\b)/.exec(T) || [])[0];
+  f.pub = has('write', /publish|agent/); f.post = s === 'letters'; f.vows = s === 'vows'; f.eul = s === 'eulogy'; f.nopost = !f.post && !f.vows && !f.eul; f.seek = k === 'hobby' && !s; f.set = !f.seek; f.share = has('draw', /gallery|zine|exhibit|sell|publish|show my/); f.fixed = k === 'instrument' && /piano|drum|organ|keyboard|harp/.test(s); f.carry = f.hands && !f.fixed; f.feed = k === 'parent' && /bottle|eat|green|drink|food|wean|vegetable/.test(T); f.nofeed = !f.feed; f.risky = !!g.risky; f.safe = !f.risky; f.sad = k === 'support' && /died|death|dying|lost|loss|divorce|grief|break ?up|miscarriage|funeral|diagnos|depress|hard time/.test(T); f.nosad = !f.sad; f.band = has('instrument', /\bband\b/); f.kin = k === 'cook' && (/\b(?:grand?m\w*|nana?|nonna|abuela|gran|mum|mom|mother|dad|grandpa|granddad|auntie?)(?='?s?\b)/.exec(T) || [])[0];
   if (f.kin) f.kin = 'your ' + f.kin.replace(/s$/, '');
+  f.in = k === 'moving' && s && 'in ' + s; f.peer = !g.junior; f.ink = has('errand', /tattoo|pierc/); f.mend = !f.ink; f.topic = k === 'support' && (w => ({ maths: 'math', phone: 'phone practice', text: 'texting', computer: 'computer practice', money: 'money practice', swim: 'swimming', cook: 'cooking', read: 'reading', spell: 'spelling' })[w] || w)((/\b(maths?|reading|read|spell(?:ing)?|homework|science|english|phone|computer|text|money|swim|cook(?:ing)?|piano|chess|driving|spanish|french)\b/.exec(T) || [])[1]); if (f.topic) f.topic = f.topic.replace(/^(?:english|spanish|french)$/, cap); f.real = /math|reading|spelling|money|English/.test(f.topic) && g.junior;
   f.streak = has('language', /streak|duolingo/); f.nostreak = !f.streak; f.own = has('sleep', /own (?:bed|room)/); f.adult = !f.own; f.leaving = has('place', /move out/); f.swim = !f.calmpet || !/fish/.test(g.k); f.fishy = /fish/.test(g.k || '');
   if (/save|debt/.test(k) && n >= 10 && n <= 1e7 && (g.cur || n >= 50)) {
     const show = x => (g.cur || '$') + x.toLocaleString('en-US'), each = n / weeks;
@@ -2822,10 +3224,10 @@ function rounds(lines, least) {
 
 const built = new Map();
 // Everything about a goal that stays the same all year: its usable lines, in order
-function build(goal, span, m, from) {
-  const key = [goal, span, m, understand(goal).due ? from : ''].join('\n'); if (built.has(key)) return built.get(key);
+function build(goal, span, m, from, half) {
+  const key = [goal, span, m, half, understand(goal).due ? from : ''].join('\n'); if (built.has(key)) return built.get(key);
   const g = understand(goal), P = PLANS[g.kind] || PLANS.general, f = facts(g, span, m), h = hash(g.text.toLowerCase());
-  f.date = g.due && dateName(g, from); f.hasdue = !!f.date; f.nodue = !f.date;
+  f.date = !half && g.due && dateName(g, from); f.hasdue = !!f.date; f.nodue = !f.date;
   const usable = s => (s || '').split('\n').filter(l => { if (!l) return false; for (const [, q, k, end] of l.matchAll(USES)) if (k !== 'it' && (q || end === '>') && !f[k]) return false; return true; });
   f.it = P.it.replace(/<(\w+)\|([^>]*)>/g, (m, k, other) => f[k] || other);
   let doing = usable(P.doing);
@@ -2854,8 +3256,8 @@ function longer(g, span, m) {
 }
 
 // Which goals work toward their date, and which are over once it has passed
-const DATED = /^(?:thesis|exam|project|event|sell|general|compete|college|job|career|run|write|code|speak|craft|home|restore|save|debt|audience|business|papers|place|travel|instrument|draw)$/;
-const FINISHED = /^(?:thesis|exam|project|event|general|compete|college|speak|home|restore|papers|write)$/;
+const DATED = /^(?:thesis|exam|project|event|sell|train|moving|errand|general|compete|college|job|career|run|write|code|speak|craft|home|restore|save|debt|audience|business|papers|place|travel|instrument|draw)$/;
+const FINISHED = /^(?:thesis|exam|project|event|general|errand|compete|college|speak|home|restore|papers|write)$/;
 // "June 30", "the end of June", "summer", or the day that "in 12 weeks" comes to
 function dateName(g, from) {
   if (g.when) return g.when;
@@ -2906,12 +3308,17 @@ function alike(a, b, but = '') { const x = words(a), y = words(b); for (const w 
  * have asked for today. plain: true never gives a generic one. gap: days since the last
  * finished action; from 3 on, the action is an easy way back in.
  */
-export function suggest({ goal, date, start, minutes = 10, count, recent = [], skip = 0, gap = 0, own = [], plain: specific = false } = {}) {
+export function suggest({ goal, date, start, minutes = 10, count, recent = [], skip = 0, gap = 0, own = [], plain: specific = false, turn } = {}) {
   const asked = [5, 10, 20].includes(+minutes) ? +minutes : +minutes < 8 ? 5 : +minutes < 15 || !(+minutes) ? 10 : 20, back = gap >= 3, m = back ? 5 : asked, size = { 5: 0, 10: 1, 20: 2 }[m];
   const g = understand(goal);
   if (g.kind === 'care') return { t: 'Talk with someone you trust about how you are doing', m, why: 'You deserve support, and you do not have to do this alone' };
+  // Two goals in one sentence take turns, and another idea is one for the other half
+  if (g.parts && !turn) {
+    const n = g.parts.length, d = Math.max(0, dayNumber(date) - dayNumber(Number.isNaN(dayNumber(start)) ? date : start)) || 0, s = Math.abs(Math.trunc(skip)) || 0;
+    return suggest({ goal: g.parts[(d + s) % n], date, start, minutes, count: Number.isFinite(count) ? Math.ceil(count / n) : undefined, recent, skip: Math.floor(s / n), gap, plain: specific, turn: { n, d: Math.floor(d / n) } });
+  }
   const from = Number.isNaN(dayNumber(start)) ? dayNumber(date) : dayNumber(start), d0 = Math.max(0, dayNumber(date) - from) || 0;
-  const span = length(g, from || 0), d = d0 < 1460 ? d0 : 1460 + d0 % 364, p = build(plain(goal), span, m, from || 0), a = agenda(p, d);
+  const span = Math.ceil(length(g, from || 0) / (turn ? turn.n : 1)), d1 = turn ? turn.d : d0, d = d1 < 1460 ? d1 : 1460 + d1 % 364, p = build(plain(goal), span, m, from || 0, !!turn), a = agenda(p, d);
   // Level climbs from 0 to 1 over the year, but never runs far ahead of what they have really done
   const done = Number.isFinite(count) ? Math.min(d, count * 1.5 + 5) : d, level = d < 7 ? 0 : Math.min(1, done / (span * 0.85) * p.quick);
   const say = (line, n, turn) => {
