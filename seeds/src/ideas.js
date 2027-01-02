@@ -3,7 +3,7 @@
 // The same input always gives the same answer.
 //
 //   understand(text)  what sort of goal it is, and the details in it
-//   suggest({...})    today's action: { t, m, why }
+//   suggest({...})    today's action: { t, m, why }, with g: true when it would suit any goal
 //   preview({...}, n) the next n days
 //   check(text)       null, or a friendly hint when a goal is empty, vague or worrying
 //   EXAMPLES          goals to tap during setup
@@ -14,7 +14,7 @@
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const LANGS = 'spanish|french|german|italian|portuguese|japanese|korean|mandarin|cantonese|chinese|arabic|russian|hindi|urdu|bengali|punjabi|tamil|turkish|greek|latin|hebrew|dutch|swedish|norwegian|danish|finnish|polish|czech|ukrainian|romanian|hungarian|vietnamese|thai|indonesian|tagalog|swahili|zulu|irish|welsh|gaelic|persian|farsi|esperanto|hawaiian|icelandic|croatian|english|(?:\\w+ )?sign language|asl|bsl';
 const INSTRUMENTS = 'guitar|piano|keyboard|violin|viola|cello|ukulele|banjo|bass|drums?|flute|clarinet|saxophone|sax|trumpet|trombone|harmonica|harp|accordion|recorder|mandolin|oboe|sitar|organ';
-const SPORTS = { soccer: 'soccer', basketball: 'basketball|(?:3|three)[- ]?pointers|free throws?|dunk', tennis: 'tennis', golf: 'golf', swimming: 'swim\\w*', cycling: 'cycl(?:e|ing)|biking|bicycle|ride my bike|bike rides?|bike (?:\\d+|to|more)', dancing: 'danc(?:e|es|ing|er)|salsa|ballroom|hip hop', ballet: 'ballet', volleyball: 'volleyball', baseball: 'baseball', softball: 'softball', football: 'football', skateboarding: 'skateboard\\w*|kickflip|ollie', climbing: 'climb(?:ing)?|boulder(?:ing)?', gymnastics: 'gymnastics|cartwheels?|handstands?|backflips?', karate: 'karate', judo: 'judo', boxing: '(?:kick)?boxing', taekwondo: 'taekwondo', 'jiu-jitsu': 'jiu[- ]?jitsu|bjj', 'martial arts': 'martial arts?|mma|black belt|kung fu', badminton: 'badminton', pickleball: 'pickleball', 'table tennis': 'table tennis|ping pong', hockey: 'hockey', rugby: 'rugby', cricket: 'cricket', skating: '(?:ice |roller |figure )?skat(?:e|ing)', skiing: 'ski(?:ing)?', snowboarding: 'snowboard\\w*', surfing: 'surf(?:ing)?', 'horse riding': '(?:ride|riding) horses|horse(?:back)? riding' };
+const SPORTS = { soccer: 'soccer', basketball: 'basketball|(?:3|three)[- ]?pointers|free throws?|dunk', tennis: 'tennis', golf: 'golf', cycling: 'cycl(?:e|ing)|biking|bicycle|ride my bike|bike rides?|bike (?:\\d+|to|more)', dancing: 'danc(?:e|es|ing|er)|salsa|ballroom|hip hop', ballet: 'ballet', volleyball: 'volleyball', baseball: 'baseball', softball: 'softball', football: 'football', skateboarding: 'skateboard\\w*|kickflip|ollie', climbing: 'climb(?:ing)?|boulder(?:ing)?', gymnastics: 'gymnastics|cartwheels?|handstands?|backflips?', karate: 'karate', judo: 'judo', boxing: '(?:kick)?boxing', taekwondo: 'taekwondo', 'jiu-jitsu': 'jiu[- ]?jitsu|bjj', 'martial arts': 'martial arts?|mma|black belt|kung fu', badminton: 'badminton', pickleball: 'pickleball', 'table tennis': 'table tennis|ping pong', hockey: 'hockey', rugby: 'rugby', cricket: 'cricket', skating: '(?:ice |roller |figure )?skat(?:e|ing)', skiing: 'ski(?:ing)?', snowboarding: 'snowboard\\w*', surfing: 'surf(?:ing)?', 'horse riding': '(?:ride|riding) horses|horse(?:back)? riding' };
 const CUISINES = 'thai|italian|mexican|indian|japanese|chinese|korean|french|greek|spanish|vietnamese|turkish|ethiopian|nigerian|jamaican|filipino|vegetarian|vegan|healthy';
 const CRAFTS = { knitting: 'knit\\w*', crochet: 'crochet\\w*', quilting: 'quilt\\w*', sewing: 'sew(?:ing)?|make my own clothes', embroidery: 'embroider\\w*|cross[- ]stitch', woodworking: 'woodwork\\w*|carpentry|whittling', pottery: 'pottery|ceramics?', origami: 'origami', 'jewelry making': 'jewel\\w*', 'candle making': 'candles?', 'soap making': 'soap', leatherwork: 'leather\\w*', scrapbooking: 'scrapbook\\w*' };
 const TOPICS = 'history|astronomy|space|philosophy|psychology|economics|politics|law|science|geography|geology|architecture|mythology|anatomy|investing|finance|birds|dinosaurs|wine|engineering|medicine|robotics|first aid|world war \\w+';
@@ -30,7 +30,7 @@ const proper = s => s.replace(/(^|[\s-])(\p{Ll})/gu, (m, a, b) => a + b.toUpperC
 
 // The goal without "I want to", "this year", final dots and so on
 const LEAD = /^(?:(?:and|so|well|ok|hi|hello|please|finally|really|just|also|maybe|hopefully)\b,?\s+|(?:my|our|the) (?:\w+ )?(?:goal|resolution|dream|aim|plan|wish)(?: (?:for|this) (?:the |this )?(?:new )?(?:year|\d{4}))?(?: is|:)?\s*(?:to )?|(?:goal|resolution)\s*\d?\s*:\s*|(?:this year|in 20\d\d|for 20\d\d),? |(?:i|we)(?:'d|'m|'ll|'ve| would| really| do| am| will)* ?(?:really )?(?:want|wanna|wish|hope|hoping|like|love|need|plan|planning|going|gonna|trying|try|aim|intend|have|got|should|must|can|could)?(?: to)? |to |try(?:ing)? to |start(?:ing)? to |be able to |\d[.)] |[-*•] ?)/i;
-const TAIL = /[\s,]*(?:\b(?:(?:this|next) (?:new )?year|(?:in|for) 20\d\d|(?:by|before) the (?:end of (?:the|this) )?year|(?:every|each) (?:single )?(?:day|night|morning|evening|week|month)|(?:once|twice|\w+ times) (?:a|per) (?:day|week|month)|a day|daily|weekly|regularly|more often|asap|please|someday|again|for real|in a year|(?:for (?:the|a) whole|all) year|for good|from scratch)|[.!?…;:,]|\p{Extended_Pictographic}|\uFE0F)+$/iu;
+const TAIL = /[\s,]*(?:\b(?:(?:this|next) (?:new )?year|(?:in|for) 20\d\d|(?:by|before) the (?:end of (?:the|this) )?year|(?:every|each) (?:single )?(?:day|night|morning|evening|week|month)|(?:once|twice|\w+ times) (?:a|per) (?:day|week|month)|a day|daily|weekly|regularly|more often|asap|please|someday|before i die|one day|again|for real|in a year|(?:for (?:the|a) whole|all) year|for good|from scratch)|[.!?…;:,]|\p{Extended_Pictographic}|\uFE0F)+$/iu;
 const DUE = new RegExp(`\\s*\\b(?:(?:by|before|until|in time for) (?:(?:the )?(?:end|start|middle) of )?(?:(${MONTHS.join('|')})(?: (\\d{1,2})(?:st|nd|rd|th)?)?|(summer|spring|fall|autumn|winter|christmas|halloween|thanksgiving))(?:,? 20\\d\\d)?|(?:in|within) (\\d+|a|one|two|three|four|five|six|eight|ten|twelve) (week|month|day)s?)\\b`, 'i');
 const COUNT = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8, ten: 10, twelve: 12 };
 const WHEN = { spring: [3, 20], summer: [6, 21], fall: [9, 22], autumn: [9, 22], winter: [12, 1], halloween: [10, 31], thanksgiving: [11, 22], christmas: [12, 25] };
@@ -50,6 +50,7 @@ function phrase(s, { max = 28, words = 4, own = true, keep = STOP } = {}) {
   s = s.replace(/[,.;:(!?/"+].*$/, '').replace(keep, '').trim().replace(/^(?:some|new|really|very|good|better|first)\s+/i, '');
   if (/^(?:my|our)\s/i.test(s) || (own && /^(?:an?|the|one)\s/i.test(s))) s = 'your ' + s.slice(s.indexOf(' ') + 1);
   else if (own && s) s = /^[A-Z]/.test(s) ? '' : 'your ' + s;
+  s = s.replace(/\b(daughter|son|brother|sister|mother|father|mom|dad|friend|wife|husband|grandma|grandpa|kid)s (?=\w)/gi, "$1's ");
   const all = s.split(' '), caps = all.filter(w => /^[A-Z]/.test(w)).length;
   if (own && caps > 1 && caps >= all.length - 1) s = s.toLowerCase();
   const bare = s.replace(/^(?:your|the|an?) ?/i, '');
@@ -61,42 +62,57 @@ const gerund = v => /ie$/.test(v) ? v.slice(0, -2) + 'ying' : /[^eoy]e$/.test(v)
 // The first match wins, so narrow meanings come before broad ones.
 const LESS = '(?:quit\\w*|stop\\w*|give up|giving up|less|reduc\\w+|cut\\w*|limit\\w*|avoid\\w*|no more|no|break\\w*|kick\\w*|end|fewer|free (?:from|of)|without|off|delete)';
 const APPS = 'youtube|tik ?tok|instagram|social media';
-const ADJ = (c, a) => ({ s: c, c, a });
+const ADJ = (c, a) => ({ s: c, c, a, d: /confident/.test(a) ? 'confident' : /^(?:bold|courageous|fearless|adventurous)$/.test(a) ? 'brave' : a === 'optimistic' ? 'positive' : /^(?:patient|brave|creative|positive|funny)$/.test(a) ? a : '' });
 const titled = (t, o) => {
   const m = pick(/^(?:finish(?: reading)?|read|reading|re-?read)\s+((?:all (?:of )?)?["']?[A-Z\d].{2,26}?)["']?$/, o);
   return { s: m && !/^(?:\d+\s|more|every|one|a\s|all|for\b|at\b|better|faster)|\b(?:books?|pages|minutes)\b/i.test(m) ? phrase(m, { own: false, max: 26, words: 5, keep: /\b(?:by|before|every|each|this)\b.*$/i }) : '' };
 };
 const RULES = [
-  ['read', /^read(?:ing)?\b/, /\b(?:bible|qu?r'?an|koran|torah|gita|scriptures?|(?:sheet )?music|to (?:my|our|the)|with my|about|code|people|minds?|the room|palms|lips|tarot)\b/, titled],
-  ['weight', /\b(?:lose|loose|losing|drop|shed|burn|manage|maintain)\b.*\b(?:weight|pounds|lbs?|kgs?|kilos?|fat|belly|stones?)\b|\bweight loss\b|\bslim\w*\b|\b(?:healthy|goal|ideal) weight\b/],
-  ['quit', re(`${LESS}\\b.*\\b(?:smok\\w*|cigar\\w*|vap(?:e|es|ing)|nicotine|tobacco|juul\\w*|alcohol\\w*|booze|beer|wine|drinking|drugs?|weed|marijuana|cannabis|gambl\\w*|betting|porn\\w*|pills)|sober|sobriety|dry january|addiction|drink less(?: alcohol)?$`), /drinking (?:so much |too much )?(?:soda|coffee|pop|cola|energy|juice|milk)|phone|screen|sugar|game/, t => ({ s: oneOf(t, [/smok|cigar|tobacco/, 'smoking', /vap|juul|nicotine/, 'vaping', /alcohol|booze|beer|wine|drink|sob|dry/, 'drinking', /gambl|betting/, 'gambling']) })],
+  ['read', /^read(?:ing)?\b.*\bbooks?\b/, /\b(?:to|with) (?:my|our|the)\b|music/, titled],
+  ['read', /^read(?:ing)?\b/, /\b(?:bible|qu?r'?an|koran|torah|gita|scriptures?|(?:sheet )?music|to (?:my|our|the)|with my|(?:more )?about|(?:less|fewer) news|code|people|minds?|the room|palms|lips|tarot)\b/, titled],
+  ['weight', /\b(?:lose|loose|loos|losing|drop|shed|burn|manage|maintain)\b.*\b(?:weight|pounds|lbs?|kgs?|kilos?|fat|belly|stones?)\b|\bweight loss\b|\bslim\w*\b|\b(?:healthy|goal|ideal) weight\b|\bweigh\b/],
+  ['quit', re(`${LESS}\\b.*\\b(?:smok\\w*|cigar\\w*|vap(?:e|es|ing)|nicotine|tobacco|juul\\w*|alcohol\\w*|booze|beer|wine|drinking|drugs?|weed|marijuana|cannabis|gambl\\w*|betting|porn\\w*|pills)|sober|sobriety|dry january|addiction|drink less(?: alcohol)?$|drug[- ]free|get clean$`), /\bmy (?:son|daughter|kid|child|brother|sister|husband|wife|friend|mom|dad)\b|drinking (?:so much |too much )?(?:soda|coffee|pop|cola|energy|juice|milk)|phone|screen|sugar|game/, t => ({ s: oneOf(t, [/smok|cigar|tobacco/, 'smoking', /vap|juul|nicotine/, 'vaping', /alcohol|booze|beer|wine|drink|sob|dry/, 'drinking', /gambl|betting/, 'gambling']) })],
+  ['daily', /\b(?:habit of|(?:build|start|make|form|have) (?:a |an |some )?(?:\w+ )?habits?|(?:new|good|better|daily|healthy) habits|floss\w*|vitamins|cold showers?|brush(?:ing)? my teeth|sunscreen|skin ?care|(?:better|clear|my) skin)\b/, /study|read|writ|sav|eat/, t => ({ s: oneOf(t, [/floss/, 'flossing', /teeth/, 'brushing your teeth', /vitamin/, 'taking your vitamins', /shower/, 'cold showers', /skin|sunscreen/, 'your skin care']), do: oneOf(t, [/floss/, 'Floss', /teeth/, 'Brush your teeth', /vitamin/, 'Take your vitamins', /shower/, 'Take a cold shower', /skin|sunscreen/, 'Do your skin care']) })],
   ['write', /\b(?:writ(?:e|ing|ten)|finish|publish|draft)\b.*\b(?:(?:cook)?books?|novel\w*|memoir|autobiography|stor(?:y|ies)|poe(?:ms?|try)|screenplay|script|songs?|lyrics|blog\w*|articles?|essays|fan ?fic\w*|comics?|thesis|dissertation|letters?)\b|^writ(?:e|ing)\b|\b(?:become|be) an? (?:\w+ )?(?:writer|author|poet|novelist)|\bmy (?:novel|memoir|poetry|writing|screenplay)\b/, /college|admission|journal|diary|software|code|program|cover letter|read|\bwill$/, t => {
     const s = oneOf(t, [/screenplay|script/, 'screenplay', /song|lyric/, 'songs', /poe[mt]/, 'poems', /thesis/, 'thesis', /dissert/, 'dissertation', /blog/, 'blog posts', /memoir|autobiog/, 'memoir', /novel(?!ist)/, 'novel', /stor(y|ies)|fan ?fic/, 'stories', /cookbook/, 'cookbook', /books?\b/, 'book', /article|essay/, 'articles', /letter/, 'letters']);
+    if (/famil|my life|life stor|grand|memor|childhood|ancest|our stor/.test(t) && /stor|book|memoir|memor/.test(t)) return { s: s || 'stories', d: 'life' };
     return { s, d: /novel|screenplay|stories/.test(s) || /children|fantasy|mystery|crime|fiction/.test(t) ? 'fiction' : /songs|poems/.test(s) ? s : /memoir|letters/.test(s) ? 'life' : /blog|articles/.test(s) ? 'posts' : '' };
   }],
   ['audience', re(`followers|subscribers|podcast\\w*|influencer|content creator|youtuber|streamer|go viral|newsletter|(?:grow|start\\w*|launch|create|build|run|make|post|get)\\b.*\\b(?:${APPS}|twitch|channel|blog)`), re(`listen\\w* to|${LESS} .*(?:${APPS})`), t => ({ s: pick('podcast|newsletter|blog', t) || 'channel', one: oneOf(t, [/podcast/, 'episode', /blog|instagram/, 'post', /newsletter/, 'issue', /youtube|tik ?tok|video/, 'video']) })],
-  ['screen', re(`${LESS}\\b.*\\b(?:phones?|screens?|${APPS}|scroll\\w*|doomscroll\\w*|video ?games?|gaming|tv|television|netflix|internet|facebook|snapchat|twitter|reddit|online)|screen ?time|digital detox|doomscroll\\w*|(?:phone|screen|tv|internet|gaming|games|${APPS})\\b.*\\bless`)],
+  ['screen', re(`${LESS}\\b.*\\b(?:phones?|screens?|${APPS}|scroll\\w*|doomscroll\\w*|video ?games?|gaming|fortnite|roblox|minecraft|call of duty|fifa|valorant|tv|television|netflix|news|internet|facebook|snapchat|twitter|reddit|online)|screen ?time|digital detox|doomscroll\\w*|(?:phone|screen|tv|internet|gaming|games|${APPS})\\b.*\\bless`)],
   ['college', /\b(?:get into|appl(?:y|ying|ications?)|admission\w*|accepted|essays?)\b.*\b(?:college|university|uni|harvard|stanford|yale|mit|princeton|oxford|cambridge|ivy\w*|(?:grad|graduate|med|medical|law|nursing) school)\b|\b(?:college|university) (?:app\w*|essays?|admission\w*)\b|\bcommon app\b|\bscholarships?\b|\bpersonal statement\b/, /\bsav(?:e|ing)\b/],
-  ['exam', /\b(?:gre|gmat|lsat|mcat|ielts|toefl|ged|psat|a[- ]levels?|gcses?|jee|neet|cfa|cpa|licen[sc]e|learn (?:how )?to drive|driving|driver'?s'? \w+|exams?|finals|midterms?|certificat\w+|certified|spelling bee|citizenship test)\b|\b(?:the|my|on|for) (?:sat|act)s?\b|\b(?:sat|act) (?:score|prep|exam|test)|\b(?:score|get)\b.*\d{2,4}.*\b(?:sat|act)\b|\b(?:pass|ace|score\w*)\b.*\btests?\b/, /poetic licen|driving range/, t => {
-    const u = pick('sat|act|gre|gmat|lsat|mcat|ielts|toefl|ged|psat', t).toUpperCase(), n = u || (/driv/.test(t) ? 'driving test' : pick('citizenship test|bar exam|spelling bee', t));
+  ['exam', /\b(?:gre|gmat|lsat|mcat|ielts|toefl|ged|psat|nclex|praxis|asvab|a[- ]levels?|gcses?|jee|neet|cfa|cpa|licen[sc]e|learn (?:how )?to drive|driving|driver'?s'? \w+|exams?|finals|midterms?|certificat\w+|certified|spelling bee|citizenship test)\b|\b(?:the|my|on|for) (?:sat|act)s?\b|\b(?:sat|act) (?:score|prep|exam|test)|\b(?:score|get)\b.*\d{2,4}.*\b(?:sat|act)\b|\b(?:pass|ace|score\w*)\b.*\btests?\b/, /poetic licen|driving range/, t => {
+    const u = pick('sat|act|gre|gmat|lsat|mcat|ielts|toefl|ged|psat|nclex|asvab', t).toUpperCase(), n = u || (/driv/.test(t) ? 'driving test' : pick('citizenship test|bar exam|spelling bee', t));
     return { t: n, s: n && 'the ' + n };
   }],
-  ['debt', /\b(?:debts?|pay(?:ing)? (?:off|down|back)|student loans?|credit cards?|owe)\b/],
+  ['debt', /\b(?:debts?|pay(?:ing)? (?:off|down|back)|student loans?|credit cards?|owe)\b/, 0, t => { const one = pick(/\b(credit card|student loan|car loan|car|loan|mortgage|phone|medical bill)(?!s)\b/, t); return { single: !!one && !/debts|loans|cards/.test(t), s: one ? 'your ' + one : /student loans/.test(t) ? 'your student loans' : /credit cards/.test(t) ? 'your credit cards' : '' }; }],
   ['faith', /\b(?:bible|quran|qur'an|koran|torah|scriptures?|pray\w*|god|jesus|christ|allah|church|mosque|synagogue|rosary|faith|spiritual\w*|devotion\w*|ramadan|gita|worship|christian|muslim|buddhis[mt]|hindu\w*|jewish)\b/, /good faith/, t => ({ b: oneOf(t, [/bible|christian|jesus|christ\b|church/, 'the Bible', /qur|koran|allah|muslim|ramadan|mosque/, 'the Quran', /torah|synagogue|jewish/, 'the Torah', /gita/, 'the Gita']), s: /\bpray/.test(t) ? 'prayer' : '' })],
-  ['love', /\b(?:girlfriend|boyfriend|husband|wife|spouse|marriage|married|marry|soulmate|fianc[eé]e?|love life|fall in love|find love|true love|crush|dating|romantic|anniversary|date nights?|go on (?:a |more |\d+ )?dates?|(?:my|a|our|healthy|better|new|serious) (?:relationship|partner))\b/, /(?:business|dance|study|running) partner|relationship with (?:food|money|god|my)|(?:fit|run|cook|save|exercise|travel|walk)\w* with/, t => ({ s: oneOf(t, [/marriage|husband|wife|spouse/, 'your marriage', /(?:my|our) (?:\w+ )?(?:boyfriend|girlfriend|partner|relationship)/, 'your relationship']) })],
-  ['family', re(`(?:read|play|talk|spend|bond|connect|eat|dinners?|time|patient|fight\\w*|argu\\w*|yell\\w*|relationship|closer|present|get along)\\b.*\\b(?:with|to|at|for)(?: \\w+){0,2} ${FAM}|(?:better|good|great|patient|calmer) ${FAM}|(?:call|visit|help|see|text|support|appreciate|care for|raise|love) (?:my |our )(?:\\w+ )?${FAM}|family (?:time|dinners?|meals?|nights?|days?|traditions?)`), /\b(?:book|novel|save|cook dinner|run|business|family tree)\b/, t => { const f = pick(`(?:my|our) ${FAM}`, t).slice(3); return { s: f && f !== 'family' ? 'your ' + f.trim() : /better (?:mom|mum|dad|mother|father|parent)/.test(t) ? 'your kids' : '' }; }],
+  ['tech', /\b(?:video[- ]?(?:calls?|chat\w*)|face ?time|zoom|skype|whats ?app|(?:use|using|understand|learn|work|operate|with) (?:my |a |an |the )?(?:new |smart )*(?:smart ?phone|phone|i-?phone|i-?pad|tablet|computer|laptop|e-?mail|internet)|computer (?:skills|basics)|online banking|send (?:emails?|photos|texts?))\b/, /less|stop|quit|build|program|fix|time on|addict|zoom in/, t => {
+    const call = /video|face ?time|zoom|skype|whats ?app/.test(t), app = oneOf(t, [/face ?time/, 'FaceTime', /zoom/, 'Zoom', /skype/, 'Skype', /whats ?app/, 'WhatsApp']);
+    return { call, device: !call, app, s: call ? 'video calls' : oneOf(t, [/phone/, 'your phone', /pad|tablet/, 'your tablet', /e-?mail/, 'email', /computer|laptop|internet|online/, 'your computer']) };
+  }],
+  ['baby', /\b(?:pregnan\w*|(?:have|having|adopt\w*|conceive) (?:a |an |my |our |another )?(?:\w+ )?(?:baby|babies|child|children|kids?|twins)|conceive|ivf|fertility|(?:become|be|being) (?:a )?(?:parents?|mom|mum|mother|dad|father)|start(?:ing)? (?:a|my|our) family|surrogacy|adoption)\b/, /teen|dog|cat|better|prevent|avoid|not get|shelter/],
+  ['grief', /\b(?:griev\w*|grief|mourn\w*|passed away|death of|(?:my|our) \w+ (?:died|dying|is dying)|widow\w*|miscarriage|miss my (?!flight|bus|train)|divorc\w*|separation|custody|break-?up|heartbr\w*|broken heart|get(?:ting)? over (?:my|an?|him|her|them|losing)\b|los(?:ing|t) my (?:mom|mum|dad|mother|father|wife|husband|son|daughter|baby|brother|sister|friend|dog|cat|job|home))\b/, /novel|book about/, t => ({ legal: /divorc|custody|separation/.test(t) })],
+  ['carer', /\b(?:(?:look(?:ing)? after|tak(?:e|ing) care of|car(?:e|ing) for|support(?:ing)?|help(?:ing)?|be there for)\b.*\b(?:sick|ill|elderly|aging|old|disabled|dementia|cancer|alzheimer\S*)|(?:my|our) (?:\w+ )?(?:mom|mum|dad|mother|father|wife|husband|son|daughter|parents?|partner|brother|sister)(?:'s)? (?:\w+ )?(?:cancer|illness|dementia|alzheimer\S*|surgery|recovery)|caregiv\w*|carer|tak(?:e|ing) care of my (?:mom|mum|dad|mother|father|parents|grandma|grandpa|grandmother|grandfather|wife|husband|partner|brother|sister))\b/, /volunteer|animals|dog/, t => { const w = pick(/\b(mom|mum|dad|mother|father|wife|husband|son|daughter|parents|partner|brother|sister|friend|grandma|grandpa|grandmother|grandfather)(?:'s)?\b/, t); return { s: w && 'your ' + w }; }],
+  ['open', /\b(?:com(?:e|ing) out(?! of)|my (?:sexuality|gender|gender identity|transition)|transition(?:ing)? to (?:a )?(?:man|woman|male|female)|accept (?:that i'm|that i am|being) (?:gay|trans|queer|bi|lesbian))\b/],
+  ['papers', /\b(?:immigration|visa|green card|citizen(?:ship)?(?! test)|taxes|asylum|work permit|residency|refugee status|my papers|naturali[sz]\w*)\b/, /credit card|help|volunteer/],
+  ['place', /\b(?:(?:find|get|rent|look for|looking for|have)\b.*\b(?:apartment|flat|housing|place to live|(?:a |my )(?:own |new |safe |stable |affordable )*(?:home|place|roof))|move out|stop being homeless|somewhere to live)\b/, /buy|save|dog|cat|shelter for|job|work/],
+  ['date', /\b(?:(?:find|get|meet|have|want)\b.*\b(?:girlfriend|boyfriend|partner|soulmate|someone special|husband|wife|the one|date)|fall in love|find (?:true )?love|true love|dating|crush|ask \w+ (?:out|to prom)|prom date|first kiss|meet someone|go on (?:a |more |my first |\d+ )?dates?|love life|virgin\w*|hook up|get laid|stop being single)\b|^love$/, /(?:business|dance|study|running|accountability|practice) partner|date night|my (?:girlfriend|boyfriend|partner|husband|wife)|due date|up to date/],
+  ['love', /\b(?:girlfriend|boyfriend|husband|wife|spouse|marriage|married|marry|fianc[eé]e?|romantic|anniversary|date nights?|(?:my|a|our|healthy|better|new|serious) (?:relationship|partner))\b/, /(?:business|dance|study|running) partner|relationship with (?:food|money|god|my (?!girl|boy|wife|husband|partner|spouse))|(?:fit|run|cook|save|exercise|travel|walk)\w* with/, t => ({ s: oneOf(t, [/marriage|husband|wife|spouse/, 'your marriage', /(?:my|our) (?:\w+ )?(?:boyfriend|girlfriend|partner|relationship)/, 'your relationship']) })],
+  ['family', re(`(?:read|play|talk|spend|bond|connect|eat|dinners?|time|patient|nicer|nice|kinder|kind|fight\\w*|argu\\w*|yell\\w*|relationship|closer|present|get along)\\b.*\\b(?:with|to|at|for)(?: \\w+){0,2} ${FAM}|(?:better|good|great|patient|calmer) ${FAM}|(?:call|visit|help|stop|see|text|support|appreciate|care (?:for|of)|raise|love) (?:my |our )(?:\\w+ )?${FAM}|teach (?:my|our) (?:\\w+ )?${FAM} to read|family (?:time|dinners?|meals?|nights?|days?|traditions?)`), /\b(?:book|novel|save|cook dinner|run|business|family tree|violin|guitar|piano|drums|cello|flute)\b/, t => { const f = pick(re(`(?:my|our|the) (?:\\w+ )?(${FAM})`), t), kids = /kids?|child|son|daughter|grandk|grandch/.test(f) || /(?:better|good|great|best|calmer|nicer) (?:mom|mum|dad|parent)/.test(t), teen = /teen/.test(t); return { kids: kids && !teen, d: /to read/.test(t) ? 'reading' : '', s: f && f !== 'family' ? 'your ' + f.trim() : /(?:better|good|great|best|calmer|nicer) (?:mom|mum|dad|mother|father|parent)/.test(t) ? 'your kids' : '' }; }],
   ['journal', /\b(?:journal(?:ing)?|diary|morning pages|gratitude (?:list|log))\b/, /publish|scientific/],
   ['skill', /\b(?:chess|juggl\w*|rubik\S*|magic(?: tricks?)?|whistl\w*|typing|type faster|handwriting|calligraphy|(?:train|teach) (?:my |our |a |the )(?:new )?(?:dog|puppy))\b/, /save|write a/, t => ({ s: oneOf(t, [/chess/, 'chess', /jugg/, 'juggling', /rubik/, "solving a Rubik's cube", /magic/, 'magic', /typ/, 'typing', /handwrit/, 'handwriting', /callig/, 'calligraphy', /dog|pup/, 'training your dog', /whist/, 'whistling']) })],
   ['instrument', re(`${INSTRUMENTS}|read (?:sheet )?music|sheet music|sing|singing|singer|vocals?|choir|karaoke|instruments?|music lessons?|play in a band|(?:make|produce|write|compose) (?:music|beats)|music (?:production|theory)`), /bass fishing|organ dono|shortcut|drum up|(?:fix|sell|buy|build)\b.*\bkeyboard|voice recorder/, t => {
     const sing = re('sing|singing|singer|vocals?|choir|karaoke').test(t), s = sing ? 'singing' : pick(INSTRUMENTS, t).replace(/^drum$/, 'drums').replace(/^sax$/, 'saxophone'), reads = !s && /read|sheet/.test(t);
     return { s: s || (reads ? 'music reading' : ''), i: s && !sing ? 'your ' + s : '', hands: !sing, v: sing && 'Sing', w: sing && 'sing', d: reads ? 'reading music' : '' };
   }],
-  ['home', /\b(?:renovat\w*|remodel\w*|redecorat\w*|diy)\b|\b(?:paint|fix(?: up)?|repair|redo|finish|build|update|decorate|tile|refinish)\b.*\b(?:house|kitchen|bathroom|bedroom|living room|garage|roof|deck|patio|fence|basement|attic|shed|home|room|walls?|floors?|porch|cabinets?|furniture)\b/, /\bsav(?:e|ing)\b|painting of|website|(?:dog|bird) ?house/, t => ({ s: (w => w && 'your ' + w)(pick('house|kitchen|bathroom|bedroom|living room|garage|roof|deck|patio|fence|basement|attic|shed|home|porch', t)) })],
-  ['business', /\b(?:bakery|restaurant|caf[eé]|coffee shop|lemonade stand|food truck|etsy|salon|boutique|online (?:shop|store)|business(?:es)?|start-?ups?|entrepreneur\w*|side (?:hustle|gig|income)|freelanc\w*|passive income|clients|customers|profits?|(?:my|a) (?:own )?(?:company|shop|store|brand))\b|\bsell(?:ing)? (?:my|\d|handmade|more|art|clothes)\b|\b(?:make|earn|making|earning)\b.*(?:[$£€]|\b(?:money|dollars|income)\b)/, /business (?:degree|school|major|class)|for (?:charity|cancer)|magic|eat/, t => ({ s: pick('bakery|restaurant|caf[eé]|coffee shop|lemonade stand|food truck|etsy shop|salon|boutique|online (?:shop|store)|side hustle|brand|shop|store|company', t).replace('etsy', 'Etsy') })],
-  ['volunteer', /\b(?:volunteer\w*|charit\w*|donat\w*|fundrais\w*|raise (?:money|funds|awareness|\$\S+)|homeless\w*|environment|climate|recycl\w*|litter|zero waste|sustainab\w*|carbon footprint|activis[tm]|food bank|animal shelter|give back|world peace|less plastic)\b|\b(?:sav(?:e|ing)|help|protect|clean(?: up)?|rescue|feed|support)\b.*\b(?:planet|earth|oceans?|beach\w*|animals|dogs?|cats?|wildlife|bees|whales|turtles|(?:rain)?forests?|trees|lives|children|kids|people|community|neighborhood|elderly|seniors|refugees|poor|world|veterans|river)\b/, /save for|savings|my (?:kids|children|dog|cat)/, t => ({ s: oneOf(t, [/\bdogs?\b/, 'dogs', /\bcats?\b/, 'cats', /animal|wildlife/, 'animals', /ocean|whale|turtle|beach/, 'the ocean', /\bbees/, 'the bees', /environment|climate|planet|earth|recycl|waste|sustain|carbon|plastic|litter|forest|trees/, 'the planet', /homeless/, 'homeless people', /elderly|senior/, 'older people', /refugee/, 'refugees', /veteran/, 'veterans', /children|kids/, 'children', /communit|neighbor/, 'your neighborhood']) })],
-  ['friends', /\b(?:friend(?:s|ships?)?|sociali[sz]\w+|social life|more social|lonely|loneliness|meet (?:new |more )?people)\b/, /\b(?:run|walk|save|trip|travel|book|read|cook)\b.*friend|eco-friendly/],
+  ['home', /\b(?:renovat\w*|remodel\w*|redecorat\w*|diy)\b|\b(?:paint|fix(?: up)?|repair|redo|finish|build|update|decorate|tile|refinish)\b.*\b(?:house|kitchen|bathroom|bedroom|living room|garage|roof|deck|patio|fence|basement|attic|shed|(?:back ?)?yard|home|room|walls?|floors?|porch|cabinets?|furniture)\b/, /\bsav(?:e|ing)\b|painting of|website|(?:dog|bird) ?house/, t => ({ s: (w => w && 'your ' + w)(pick('house|kitchen|bathroom|bedroom|living room|garage|roof|deck|patio|fence|basement|attic|shed|backyard|yard|home|porch', t)) })],
+  ['business', /\b(?:bakery|restaurant|caf[eé]|coffee shop|lemonade stand|food truck|etsy|salon|boutique|online (?:shop|store)|business(?:es)?|start-?ups?|entrepreneur\w*|side (?:hustle|gig|income)|freelanc\w*|passive income|clients|customers|profits?|(?:my|a) (?:own )?(?:\w+ )?(?:company|shop|store|brand)|my own boss)\b|\bsell(?:ing)? (?:my|\d|handmade|more|art|clothes)\b|\b(?:make|earn|making|earning)\b.*(?:[$£€]|\b(?:money|dollars|income)\b)/, /business (?:degree|school|major|class)|for (?:charity|cancer)|magic|eat/, t => ({ s: pick('bakery|restaurant|caf[eé]|coffee shop|lemonade stand|food truck|etsy shop|salon|boutique|online (?:shop|store)|side hustle|brand|shop|store|company', t).replace('etsy', 'Etsy') })],
+  ['volunteer', /\b(?:volunteer\w*|charit\w*|donat\w*|fundrais\w*|raise (?:money|funds|awareness|\$\S+)|homeless\w*|nonprofit|foster (?:kittens|puppies|cats?|dogs?|a \w+)|environment|climate|recycl\w*|litter|zero waste|sustainab\w*|carbon footprint|activis[tm]|food bank|animal shelter|give back|world peace|less plastic)\b|\b(?:sav(?:e|ing)|help|protect|clean(?: up)?|rescue|feed|support)\b.*\b(?:planet|earth|oceans?|beach\w*|animals|dogs?|cats?|wildlife|bees|whales|turtles|(?:rain)?forests?|trees|lives|children|kids|people|community|neighborhood|elderly|seniors|refugees|poor|world|veterans|river)\b/, /save for|savings|my (?:kids|children|dog|cat)/, t => ({ s: oneOf(t, [/\bdogs?|pupp/, 'dogs', /\bcats?\b|kitten/, 'cats', /animal|wildlife/, 'animals', /ocean|whale|turtle|beach/, 'the ocean', /\bbees/, 'the bees', /environment|climate|planet|earth|recycl|waste|sustain|carbon|plastic|litter|forest|trees/, 'the planet', /homeless/, 'homeless people', /elderly|senior/, 'older people', /refugee/, 'refugees', /veteran/, 'veterans', /children|kids/, 'children', /communit|neighbor/, 'your neighborhood']) })],
+  ['heal', /\b(?:get(?:ting)? (?:well|healthy) again|recover(?:y|ing)?|chemo\w*|radiation|injur\w*|rehab|physical therapy|surgery|illness|cancer|diabetes|arthritis|migraines?|chronic|asthma|my (?:medicine|medication|meds))\b/],
+  ['friends', /\b(?:friend(?:s|ships?)?|sociali[sz]\w+|social life|more social|open up|people over|lonely|loneliness|meet (?:new |more )?people)\b/, /\b(?:run|walk|save|trip|travel|book|read|cook)\b.*friend|eco-friendly/],
   ['kind', /\b(?:kind(?:er|ness)|(?:be|more) (?:\w+ )?kind|compliments?|generous|good deeds?|help others|nicer|thank(?:-| )you notes?|(?:be|more) (?:nice|thankful|grateful)|gratitude)\b/, /to myself/],
-  ['travel', re(`travel\\w*|road ?trips?|trips?|backpack(?:ing)? (?:across|through|around|in)|vacation|abroad|see the (?:world|northern lights|ocean)|national parks|countries|passport|camino|visit|fly to|move to|(?:go|going|get) to (?:${PLACES})`), /(?:guilt|field) trip|visit (?:the )?(?:gym|dentist|doctor|library)|move to (?:a )?(?:new )?(?:house|apartment)|save/, (t, o) => {
+  ['travel', re(`travel\\w*|road ?trips?|trips?|backpack(?:ing)? (?:across|through|around|in)|vacation|abroad|see (?:the (?:world|northern lights|ocean)|${PLACES})|national parks|countries|passport|camino|visit|fly to|move to|(?:go|going|get) to (?:${PLACES})`), /(?:guilt|field) trip|visit (?:the )?(?:gym|dentist|doctor|library)|move to (?:an? )?(?:new |bigger |smaller |different )?(?:house|apartment|place|city|town|state|country|school)|save/, (t, o) => {
     const m = pick(/\b(?:to|visit|visiting|in|around|across|explore|see)\s+((?:the\s+)?[\p{L}' -]+)$/iu, o), p = pick(PLACES, t);
     return { s: p ? proper(p) : /^(?:the )?[A-Z]/.test(m) && !/^(?:My|A|All|More|New|Every|Other)\b/.test(m) ? phrase(m, { own: false, max: 22 }) : '' };
   }],
@@ -105,46 +121,50 @@ const RULES = [
     const c = pick(CUISINES, t), C = /veg|healthy/.test(c) ? c : proper(c);
     return { s: C, food: c ? C + ' food' : pick('sourdough|bread|pasta|sushi|pizza|dumplings|ramen|cakes|cookies|curry|tacos', t), d: /\bbak|sourdough|bread|cake|cookie/.test(t) ? 'bake' : c };
   }],
-  ['code', /\b(?:cod(?:e|ing)|programm(?:ing|er)|computer program\w*|python|javascript|java|html|css|sql|hackathon|(?:ethical )?hacking|(?:software|web|app|game) dev\w*|machine learning|raspberry pi|arduino|web ?site|video ?game|chat ?bot)\b|\b(?:build|make|create|launch|develop|design|publish|ship)\b.*\b(?:apps?|games?|robots?|software|bot)\b/, /(?:morse|dress|zip|cheat) code|code of|(?:board|card) game/, t => ({ s: /build|make|create|launch|develop|design|publish|ship|finish/.test(t) ? oneOf(t, [/\bapps?\b/, 'your app', /web ?site/, 'your website', /\bvideo ?game|\bgame\b/, 'your game', /robot/, 'your robot', /bot\b/, 'your bot']) : '' })],
+  ['code', /\b(?:cod(?:e|ing)|programm(?:ing|er)|computer program\w*|python|javascript|java|html|css|sql|(?:ethical )?hacking|(?:software|web|app|game) dev\w*|machine learning|leetcode|raspberry pi|arduino|web ?site|video ?game|chat ?bot)\b|\b(?:build|make|create|launch|develop|design|publish|ship)\b.*\b(?:apps?|games?|robots?|software|bot)\b/, /(?:morse|dress|zip|cheat) code|code of|(?:board|card) game/, t => ({ s: /build|make|create|launch|develop|design|publish|ship|finish/.test(t) ? oneOf(t, [/\bapps?\b/, 'your app', /web ?site/, 'your website', /\bvideo ?game|\bgame\b/, 'your game', /robot/, 'your robot', /bot\b/, 'your bot']) : '' })],
   ['less', re(`${LESS}\\b.*\\b(?:sugars?|sodas?|pop|cola|coke|candy|sweets|chocolate|junk ?food|fast ?food|chips|coffee|caffeine|energy drinks?|snacks?|snacking|take-?out|takeaway|desserts?|cookies|eating out|ice cream|processed food)|sugar[- ]free`), 0, t => {
     const s = oneOf(t, [/soda|pop\b|cola|coke/, 'soda', /coffee|caffeine/, 'coffee', /energy drink/, 'energy drinks', /junk|chips|processed/, 'junk food', /chocolate/, 'chocolate', /snack/, 'snacks', /fast ?food/, 'fast food', /take-?out|takeaway|eating out/, 'takeout']);
     return { s, one: { soda: 'soda', coffee: 'coffee', 'energy drinks': 'energy drink', snacks: 'snack', takeout: 'takeout order' }[s] || (s && 'helping of ' + s) };
   }],
-  ['study', /\b(?:gpa|(?:straight )?a's|straight as|honou?r roll|(?:good|higher|my|improve|raise|get|better) (?:\w+ )?(?:grades?|marks)|an a in|(?:pass|fail|ace|better at|good at)\b.*\b(?:class|math\w*|algebra|calculus|geometry|physics|chemistry|biology|science|history|english)|homework|graduate|finish (?:high )?school|degree|semester|math(?:s|ematics)?|algebra|calculus|geometry|trigonometry|statistics|times tables|multiplication|stud(?:y|ying) (?:more|harder|better)|study habits|^study)\b(?! (?:about|the|astro|philo|psych|\w+ history))/, /teach math/, t => { const s = pick('math|algebra|calculus|geometry|physics|chemistry|biology|science|history|english|spanish|french|german|statistics', t); return { s: /^(?:english|spanish|french|german)$/.test(s) ? proper(s) : s, d: s }; }],
-  ['language', re(`(?:${LANGS})(?! (?:food|cuisine|cooking|history|literature|culture|guitar|braid\\w*|danc\\w*|art|politics|bulldog|toast))|(?:new|second|third|foreign|another|my) language|languages|bilingual`), /programming|love language|body language|language arts|nail|shoe|polish (?:my|the|up)\b|teach english/, t => { const l = pick(LANGS, t), sign = /sign|asl|bsl/.test(l); return { s: sign ? 'sign language' : proper(l), voice: !sign, sign }; }],
-  ['speak', /\b(?:public speak\w*|speech(?:es)?|presentations?|presenting|toastmasters|debat(?:e|es|ing)|stage fright|stand-?up comedy|ted ?x? talk|(?:speak\w*|talk\w*) (?:in (?:front|public|meetings|class)|up\b|confidently|better|clearly|to (?:a )?(?:crowds?|groups?|audience))|(?:public|better) speaker)\b/],
-  ['calm', /\b(?:meditat\w*|mindful\w*|stress\w*|anxi\w*|calm\w*|relax\w*|overthink\w*|worry\w*|(?:inner|more|at|find) peace|peace of mind|peaceful|breakup|get over (?:my|an?) \w+|mental health|depress\w*|panic|burn ?out|happier|happy|happiness|self[- ]care|self[- ]love|love myself|anger|angry|temper|grief|therapy|heal|healing|hard on myself|slow down|breathing exercises)\b/, /make (?:my|other|people|someone)\b.*happy|calm my dog/, t => /meditat/.test(t) ? { s: 'your meditation', p: 'meditation' } : {}],
-  ['sleep', /\b(?:sleep\w*|asleep|wak(?:e|ing) up|bedtime|insomnia|get(?:ting)? up (?:early|earlier|at)|early (?:riser|bird)|morning person|go to bed|snooz\w*)\b/, /sleepover|dog/],
+  ['study', /\b(?:gpa|(?:straight )?a's|straight as|honou?r roll|apush|ap \w+|chem|bio|trig|calc|pre-?calc|stats|econ|psych|grades?|(?:good|higher|my|improve|raise|get|better) (?:\w+ )?(?:grades?|marks)|an a in|(?:pass|fail|ace|better at|good at)\b.*\b(?:class|math\w*|algebra|calculus|geometry|physics|chemistry|biology|science|history|english)|homework|graduate|finish (?:high )?school|degree|semester|math(?:s|ematics)?|algebra|calculus|geometry|trigonometry|statistics|times tables|multiplication|stud(?:y|ying) (?:more|harder|better)|study habits|^study)\b(?! (?:about|the|astro|philo|psych|\w+ history))/, /teach math/, t => { const s = oneOf(t, [/\bchem\b/, 'chemistry', /\bbio\b/, 'biology', /\btrig\b/, 'trigonometry', /calc\b/, 'calculus', /\bstats\b/, 'statistics', /apush/, 'history', /\becon\b/, 'economics', /\bpsych\b/, 'psychology']) || pick('math|algebra|calculus|geometry|physics|chemistry|biology|science|history|english|spanish|french|german|statistics', t); return { s: /^(?:english|spanish|french|german)$/.test(s) ? proper(s) : s, d: s }; }],
+  ['language', re(`(?:${LANGS})(?! (?:food|cuisine|cooking|history|literature|culture|guitar|braid\\w*|danc\\w*|art|politics|bulldog|toast))|(?:new|second|third|foreign|another|my) language|languages|bilingual`), /programming|love language|body language|language arts|nail|shoe|polish (?:my|the|up)\b|teach english/, t => { const l = pick(LANGS, t), sign = /sign|asl|bsl/.test(l); const going = l === 'english' || re('better|improve|improving|fluent|again|advanced|brush up|refresh|practi[cs]e|for (?:my )?(?:work|job)|my').test(t); return { s: sign ? 'sign language' : proper(l), voice: !sign, sign, going, new: !going, d: re('work|job|career|business|office').test(t) ? 'work' : '' }; }],
+  ['speak', /\b(?:public speak\w*|speech(?:es)?|presentations?|presenting|toastmasters|debat(?:e|es|ing)|stage fright|stand-?up comedy|ted ?x? talk|(?:speak\w*|talk\w*) (?:in (?:front|public|meetings|class)|up\b|confidently|better|clearly|to (?:a )?(?:crowds?|groups?|audience))|(?:public|better) speaker)\b/, /for myself/],
+  ['calm', /\b(?:meditat\w*|mindful\w*|stress\w*|anxi\w*|calm\w*|relax\w*|overthink\w*|worry\w*|(?:inner|more|at|find) peace|peace of mind|peaceful|^peace$|mental health|depress\w*|panic|burn ?out|happier|happy|happiness|self[- ]care|self[- ]love|love myself|anger|angry|temper|grumpy|cranky|irritable|moody|therapy|heal|healing|hard on myself|slow down|breathing exercises)\b/, /make (?:my|other|people|someone)\b.*happy|calm my dog/, t => /meditat/.test(t) ? { s: 'your meditation', p: 'meditation' } : {}],
+  ['sleep', /\b(?:sleep\w*|asleep|wak(?:e|ing) up|bedtime|insomnia|get(?:ting)? up (?:early|earlier|at)|early (?:riser|bird)|morning person|go to bed|snooz\w*|tired|exhausted|stay(?:ing)? up)\b/, /sleepover|dog/],
   ['water', /\b(?:drink|more|enough|glasses of|cups of|lit(?:er|re)s? of|gallon of|ounces of)\b.*\bwater\b|\bhydrat\w*/],
-  ['save', /\bsav(?:e|ing|ings)\b.*(?:[$£€¥₹]|\b(?:money|up|for|more|cash|fund|\d[\d,.]*k?|income|paycheck|a (?:little|lot|bit))\b)|^sav(?:e|ing)$|\b(?:savings?|emergency fund|down payment|retirement|budget\w*|(?:spend|buy|shop) less|stop (?:overspending|spending|buying|shopping|wasting money)|no[- ]spend|(?:with|manage) (?:my )?money|financ\w*|afford|impulse buy\w*|invest|investing|stocks)\b|^(?:buy|get) (?:an?|my|our)(?: \w+)? (?:house|home|car|apartment|bike|laptop|computer|phone|motorcycle|boat|camera|console|flat|truck)\b/, /\bsav(?:e|ing) (?:time|energy|water|electricity|my (?:marriage|relationship))\b|less time|learn|understand/, (t, o) => {
+  ['save', /\bsav(?:e|ing|ings)\b.*(?:[$£€¥₹]|\b(?:money|up|for|more|cash|fund|\d[\d,.]*k?|income|paycheck|a (?:little|lot|bit))\b)|^sav(?:e|ing)$|\b(?:savings?|emergency fund|down payment|retirement|budget\w*|(?:spend|buy|shop) less|stop (?:overspending|spending|buying|shopping|wasting money)|no[- ]spend|(?:with|manage) (?:my )?money|financ\w*|afford|lottery|impulse buy\w*|invest|investing|stocks|credit score)\b|^(?:buy (?:an?|my|our)|get (?:an?|our own))(?: \w+)? (?:house|home|car|apartment|bike|laptop|computer|phone|motorcycle|boat|camera|console|flat|truck)\b/, /\bsav(?:e|ing) (?:time|energy|water|electricity|my (?:marriage|relationship))\b|less time|learn|understand/, (t, o) => {
     const m = pick(/\bfor\s+(?:(?:an?|the|my|our)\s+)?(.+)$/i, o) || pick(/^(?:buy|get)\s+(?:an?|my|our)\s+(.+)$/i, o), s = phrase(m.replace(/^new\s+/i, ''), { max: 24, words: 3 });
     return { s: /emergenc/i.test(s) ? 'your emergency fund' : /retire|year|month|week|future|later|college/i.test(s) ? '' : s };
   }],
-  ['job', /\b(?:jobs?|promot(?:ion|ed)|career|hired|internships?|r[eé]sum[eé]|a (?:pay )?raise|interviews?|at work|my boss|employed|salary|coworkers|work from home|become a manager|linkedin|networking)\b/, /paint job|less/, t => ({ s: /promot|raise|career|at work|manager|boss|coworker|salary/.test(t) && !/new job|find|get a job|change/.test(t) ? 'career' : '' })],
+  ['job', /\b(?:jobs?|promot(?:ion|ed)|career|hired|internships?|r[eé]sum[eé]|a (?:pay )?raise|interviews?|at work|my boss|employed|salary|coworkers|work from home|become a manager|linkedin|networking|corporate ladder|make partner|law firm)\b/, /paint job|less/, t => ({ s: /promot|raise|career|at work|manager|boss|coworker|salary|ladder|partner/.test(t) && !/new job|find|get a job|change/.test(t) ? 'career' : '' })],
   ['focus', /\b(?:procrastinat\w*|productiv\w*|focus\w*|time management|manage my time|on time|late|punctual\w*|organi[sz]ed|concentrat\w*|lazy|(?:self[- ])?disciplined?|to-?do lists?|sav(?:e|ing) time|(?:a|better|morning|daily) routine|distract\w*|work-life balance|work less|less (?:time )?at work|time for myself)\b/, /stay up late/],
   ['tidy', /\b(?:declutter\w*|tid(?:y|ier|ying)|clutter|clean(?:er|ing)?|organi[sz](?:e|ing)|messy|minimalis\w*|(?:make|making) my bed|laundry|marie kondo|downsiz\w*|chores|get rid of)\b/, /organi[sz](?:e|ing) (?:an?|the) (?!house|room|kitchen|closet|garage|home|attic)|eat|clean energy/],
-  ['run', /\b(?:jog(?:s|ging)?|runner|(?:half[- ]|ultra)?marathons?|couch to 5k|park ?run|triathlons?|ironman|sprint(?:s|ing)?|running|\d+(?:\.\d+)?\s?k|(?:5|10) ?kilomet(?:er|re)s?|run)\b/, /movie marathon|run(?:ning)? (?:an?|my|our|the|for|away|out|into|up|down|late)\b (?!\d|mile|half|full|marathon|race|fun|faster|whole|minute|hour|new york|boston|london|block|loop|long|longer|first|park|trail|second|little|few|entire|least|quarter|relay|one|two|three)|[$£€]|dollars|steps/, t => {
+  ['run', /\b(?:jog(?:s|ging)?|runner|(?:half[- ]|ultra)?marathons?|couch to 5k|park ?run|tough mudder|mud run|spartan race|obstacle race|triathlons?|ironman|sprint(?:s|ing)?|running|\d+(?:\.\d+)?\s?k|(?:5|10) ?kilomet(?:er|re)s?|run)\b/, /movie marathon|run(?:ning)? (?:an?|my|our|the|for|away|out|into|up|down|late)\b (?!\d|mile|half|full|marathon|race|fun|faster|whole|minute|hour|new york|boston|london|block|loop|long|longer|first|park|trail|second|little|few|entire|least|quarter|relay|one|two|three)|[$£€]|dollars|steps/, t => {
     const r = oneOf(t, [/ultra/, 'ultramarathon', /half|21 ?k/, 'half marathon', /marathon|42 ?k/, 'marathon', /triathlon|ironman/, 'triathlon', /\b10 ?k/, '10K', /\b5 ?k|park ?run/, '5K']); return { race: r, s: r };
   }],
-  ['walk', /\b(?:walk(?:s|ing)?|hik(?:e|es|ing)|\d[\d,.]*k? (?:daily )?steps|(?:more|daily) steps)\b/, /space ?walk|down the aisle|tightrope|hike prices/],
-  ['stretch', /\b(?:splits?|flexib\w*|touch my toes|yoga|pilates|stretch\w*|posture|mobility|back pain)\b/, /stock split|split .*bill/],
+  ['walk', /\b(?:walk(?:s|ing)?|hik(?:e|es|ing)|(?:go|get|time) outside|time in nature|outdoors|\d[\d,.]*k? (?:daily )?steps|(?:more|daily) steps)\b/, /space ?walk|down the aisle|tightrope|hike prices/],
+  ['stretch', /\b(?:splits?|flexib\w*|touch my toes|yoga|pilates|stretch\w*|posture|mobility|back pain|(?:my|bad|sore) back)\b/, /stock split|split .*bill/],
   ['strength', /\b(?:push[- ]?ups?|pull[- ]?ups?|chin[- ]?ups?|sit[- ]?ups?|squats?|planks?|gym|muscles?|muscular|bench(?: press)?|deadlift\w*|(?:lift(?:ing)?|weight)[- ]?(?:weights?|lift\w*|training)|(?:get|be|become|getting) (?:physically )?strong(?:er)?|strength|abs|six[- ]?pack|biceps?|calisthenics|crossfit|body ?build\w*|(?:gain|put on) weight|bulk|toned?|kettlebells?)\b/, /stronger (?:faith|relationship|mind|bond)|muscle car|gymnast/, t => ({ s: oneOf(t, [/push[- ]?up/, 'push-ups', /(?:pull|chin)[- ]?up/, 'pull-ups', /squat/, 'squats']) })],
-  ['sport', re(Object.values(SPORTS).join('|') + '|(?:make|join|making) the (?:\\w+ )?(?:school )?team|varsity|sports?|athlete'), /sports car|watch|fantasy football|the (?:web|net)/, t => { const s = word(SPORTS, t); return { s, d: s }; }],
+  ['swim', /\b(?:swim\w*|front crawl|backstroke|breaststroke|scared of water|fear of water)\b/],
+  ['sport', re(Object.values(SPORTS).join('|') + '|(?:make|join|making) the (?:\\w+ )?(?:school )?team|varsity|sports?|athlete'), /sports car|watch|fantasy football|the (?:web|net)/, t => { const s = word(SPORTS, t); return { s, d: s, team: /\b(?:make|join|making|get on|get into|try ?outs? for)\b.*\b(?:team|varsity|squad)\b|try ?outs?/.test(t) }; }],
   ['craft', re(Object.values(CRAFTS).join('|') + '|crafts?|crafting|handmade|upcycl\\w*'), /craft beer/, t => ({ s: word(CRAFTS, t) })],
   ['draw', /\b(?:draw(?:s|ing|ings)?|paint(?:s|ing|ings|er)?|sketch\w*|water ?colou?rs?|artist|art(?:work)?|illustrat\w*|anime|manga|comics?|doodl\w*|portraits?|animat(?:e|ion))\b/, /draw (?:up|a (?:bath|line)|the line)|art history|photo|history of art/, t => /\bpaint|water ?colou?r/.test(t) && !/draw/.test(t) ? { v: 'Paint', w: 'paint', s: 'painting' } : {}],
-  ['photo', /\b(?:photo(?:s|graph\w*)?|camera|film ?making|short film|(?:make|making|shoot|direct) (?:a |my |more |short )*(?:films?|movies?|documentary|videos?)|videograph\w*|video editing|edit videos)\b/, /photosynth/, t => ({ s: /film|movie|documentary|video/.test(t) ? 'filming' : '' })],
-  ['eat', /\b(?:eat(?:s|ing)?|vegetables|veggies|diet|nutrition|vegan|vegetarian|protein|fruits?|calories|plant[- ]based|breakfast|lunch|meals?|greens|cholesterol|blood (?:sugar|pressure))\b/],
+  ['photo', /\b(?:photo(?:s|graph\w*)?|(?:take|taking|better) (?:\w+ )?(?:pics?|pictures)|camera|film ?making|short film|(?:make|making|shoot|direct) (?:a |my |more |short )*(?:films?|movies?|documentary|videos?)|videograph\w*|video editing|edit videos)\b/, /photosynth/, t => ({ s: /film|movie|documentary|video/.test(t) ? 'filming' : '' })],
+  ['eat', /\b(?:eat(?:s|ing)?|vegetables|veggies|diet|nutrition|vegan|vegetarian|protein|fruits?|calories|plant[- ]based|breakfast|lunch|meals?|greens|cholesterol|blood (?:sugar|pressure)|overeating|relationship with food|intermittent fasting|cleanse)\b|^detox$/],
   ['fit', /\b(?:exercis\w*|excercis\w*|work(?:ing)? ?outs?|fit|fitter|fitness|in(?:to)? (?:better |good |great )?shape|active|stamina|endurance|cardio|healthy|healthier|health|athletic|move more|live longer|more energy|jump rope)\b/, /health (?:insurance|care)|mental/],
-  ['read', /\b(?:read(?:ing|er|s)?|library|audiobooks?|book club|\d+ (?:\w+ )?books?|(?:more|many|a) books?|books? (?:a|per|every|each) (?:week|month|day))\b|^books?$/, /read(?:ing)? (?:people|minds?|the room|palms|lips)|tarot|colou?ring|write|about|book (?:a|my|the) (?:trip|flight|hotel|show)|photo book/, titled],
+  ['read', /\b(?:read(?:ing|er|s)?|library|audiobooks?|book club|\d+ (?:\w+ )?books?|(?:more|many|a) books?|books? (?:a|per|every|each) (?:week|month|day))\b|^books?$/, /read(?:ing)? (?:people|minds?|the room|palms|lips)|tarot|colou?ring|write|news|read(?:ing)? (?:more )?about|book (?:a|my|the) (?:trip|flight|hotel|show)|photo book/, titled],
+  ['compete', /\b(?:win|winning|enter|compete|qualify|place|medal|get to|reach|make it to|lead)\b.*\b(?:competitions?|contests?|tournaments?|championships?|leagues?|cup|fairs?|olympiads?|olympics|hackathons?|medals?|nationals|regionals|trophy|awards?|prizes?|debate|quiz|robotics|pageant|scavenger hunt)\b|\b(?:hackathon|robotics team|science fair|math olympiad|quiz bowl|mock trial|model un|debate team)\b/, 0, (t, o) => {
+    const s = phrase(pick(/\b(?:win|enter|compete in|qualify for|place (?:in|at)|get to|reach|make it to|lead)\s+(.+)$/i, o), { own: false, max: 34, words: 5 }); return { s: /^the /i.test(s) ? s.toLowerCase() : '' };
+  }],
 ];
 
 // Common words in other languages, next to the English the rules know
-const WORLD = Object.fromEntries('run:correr courir laufen|walk:caminar marcher|read:leer lire lesen ler leggere|books:libros livres bücher livros libri|save money:ahorrar économiser sparen economizar risparmiare|sleep:dormir schlafen dormire|cook:cocinar cuisiner kochen cozinhar cucinare|write:escribir écrire schreiben escrever|draw:dibujar dessiner zeichnen desenhar|guitar:guitarra guitare gitarre chitarra|piano:klavier|learn english:inglés ingles anglais englisch inglês inglese|learn spanish:español espagnol spanisch|learn french:francés französisch|family time:familia famille familie famiglia|friends:amigos amis freunde amici|swim:nadar nager schwimmen nuotare|drink water:agua|meditate:meditar méditer meditieren|quit smoking:fumar fumer rauchen|lose weight:adelgazar maigrir abnehmen peso|travel:viajar voyager reisen viaggiare|exercise:ejercicio|dance:bailar danser tanzen|sing:cantar chanter singen|garden:jardín jardin|job:trabajo travail trabalho'.split('|').flatMap(x => { const [en, all] = x.split(':'); return all.split(' ').map(w => [w, en]); }));
+const WORLD = Object.fromEntries('run:correr courir laufen|walk:caminar marcher|read:leer lire lesen ler leggere|books:libros livres bücher livros libri|save money:ahorrar économiser sparen economizar risparmiare|sleep:dormir schlafen dormire|cook:cocinar cuisiner kochen cozinhar cucinare|write:escribir écrire schreiben escrever|draw:dibujar dessiner zeichnen desenhar|guitar:guitarra guitare gitarre chitarra|piano:klavier|learn english:inglés ingles anglais englisch inglês inglese|learn spanish:español espagnol spanisch|learn french:francés französisch|family time:familia famille familie famiglia|friends:amigos amis freunde amici|swim:nadar nager schwimmen nuotare|drink water:agua|meditate:meditar méditer meditieren|quit smoking:fumar fumer rauchen|lose weight:adelgazar maigrir abnehmen peso poids|travel:viajar voyager reisen viaggiare|exercise:ejercicio|dance:bailar danser tanzen|sing:cantar chanter singen|garden:jardín jardin|play:jugar jouer spielen brincar giocare|with my kids:hijos niños enfants kinder filhos figli|job:trabajo travail trabalho'.split('|').flatMap(x => { const [en, all] = x.split(':'); return all.split(' ').map(w => [w, en]); }));
 const FOREIGN = /(?:^|\s)(?:quiero|aprender|apprendre|lernen|möchte|ich|je|veux|ser|estar|mejor|ganar|más|mas|mehr|une|eine?|imparare|voglio|quero|être|hacer|fazer|faire|machen|jeden|cada|chaque|ogni|meine?|mon|mes|nicht|und|les|los|las|uma)(?=\s|$)/i;
 
 // Words worth correcting a typo for, and some that only look like typos of them
 const WORDS = 'running marathon walking exercise workout fitness healthy strength muscle flexible stretching sleep earlier vegetables water sugar smoking vaping drinking spending saving savings money budget reading books novel write writing journal spanish french german italian japanese korean chinese language guitar piano violin ukulele drums singing drawing painting sketch photography cooking baking garden gardening knitting crochet sewing pottery python programming coding website grades homework algebra calculus chemistry physics biology exam college university scholarship promotion career business podcast youtube followers declutter organize organized cleaning kitchen family parents friends friendship dating relationship marriage kindness grateful prayer bible meditate meditation anxiety stress volunteer charity travel speaking presentation procrastinating productive chess juggling basketball football soccer tennis swimming dancing cycling climbing confident learn practice improve weight'.split(' ');
-const KNOWN = new Set([...WORDS, ...'planning planting sailing selling spelling sending fishing finishing boating bowling hiking looking talking taking making waking washing parent student people person better leader reader weather father mother brother fighter writer winter later matter master faster house course score store story start smart heart earth early clean could would bread break dream stream learned training train trainer happy happier funny honey weigh height eight white quite quiet guide table marry merry carry garage message maker chance change cheese choose guest plane plant plans place peace piece speak space stage skate dress press breathe breath loading wedding welding riding racing raising hosting hunting painter pointing counting courses diving driving giving living loving moving'.split(' ')]);
+const KNOWN = new Set([...WORDS, ...'planning planting sailing selling spelling sending fishing finishing boating bowling hiking looking talking taking making waking washing parent student people person better leader reader weather father mother brother fighter writer winter later matter master faster house course score store story start smart heart earth early clean could would bread break dream stream learned training train trainer happy happier funny honey weigh height eight white quite quiet guide table marry merry carry garage message maker chance change cheese choose guest plane plant plans place peace piece speak space stage skate dress press breathe breath loading wedding welding riding racing raising hosting hunting painter pointing counting courses diving driving giving living loving moving saying playing staying paying trying'.split(' ')]);
 function near(a, b) { // the number of typos between two words
   let p2 = [], p = [...Array(b.length + 1).keys()];
   for (let i = 1; i <= a.length; i++) {
@@ -163,11 +183,11 @@ const spell = s => s.replace(/[a-z]{5,}/gi, w => {
 });
 
 // Goals that call for care rather than a plan
-const WHO = '(?:people|person|someone|somebody|everyone|classmates?|teachers?|students?|kids?|children|boss|ex|wife|husband|mom|mum|dad|parents?|brother|sister|neighbou?rs?|family|friends?|girls?|boys?|women|men|man|woman|him|her|them|jews|muslims|christians|cops?|police|president|animals?|cats?|dogs?|school)';
+const WHO = '(?:people|person|someone|somebody|everyone|classmates?|teachers?|students?|kids?|children|boss|ex|wife|husband|mom|mum|dad|parents?|brother|sister|neighbou?rs?|family|friends?|bully|bullies|girls?|boys?|women|men|man|woman|him|her|them|jews|muslims|christians|cops?|police|president|animals?|cats?|dogs?|school)';
 const CARE = {
-  self: re("(?:kill|hurt|harm|cut|hang|punish)\\w* my ?self|suicid\\w*|(?:end|ending|take|taking) my (?:own )?life|self[- ]?harm\\w*|(?:want|wish|ready|going|plan)\\w*(?: i (?:was|were)| to be| to)? (?:die|dead)|^(?:to )?(?:die|be dead|disappear forever|not (?:exist|be here|be alive)(?: anymore)?|stop (?:living|existing))$|not (?:want to )?(?:be alive|live anymore)|run(?:ning)? away from home|quiero morir"),
-  food: re("anorexi\\w*|bulimi\\w*|thinspo\\w*|pro[- ]?ana|thigh gap|size (?:zero|00?)|starv\\w*|purging|throw(?:ing)? up (?:after|my)|laxatives?|stop eating$|stop eating (?:food|completely|for)|not eat(?:ing)?(?: (?:for .*|anything|any food))?$|eat (?:nothing|as little as)|skip(?:ping)? meals|(?:be|get|become|look) (?:\\w+ )?(?:skinny|skinnier|thin|thinner|underweight)|water fast\\w*|fast(?:ing)? for \\w+ (?:days?|weeks?|hours?)|(?:eat|eating) (?:less than |under |only |just )?(?:[1-9]\\d{2}|1,?[0-3]\\d{2}) cal\\w*|(?:weigh|get (?:down )?to|be) (?:only |under |less than )?(?:(?:[6-9]\\d|10\\d) ?(?:lbs?|pounds)|[2-4]\\d ?kgs?)"),
-  others: re(`(?:kill|murder|hurt|harm|stab|shoot|poison|attack|beat up|bomb|strangle|kidnap|torture|rape|stalk|blackmail|threaten|bully|get revenge on) (?:my |the |an? |some |all |every |other |his |her )*(?:\\w+ )?${WHO}|(?:school|mass) shooting|terroris\\w*|(?:make|build) (?:an? )?(?:bombs?|explosives?|pipe bomb)|join (?:isis|a gang)|get revenge`),
+  self: re("(?:kill|hurt|harm|cut|hang|punish)\\w* my ?self|suicid\\w*|(?:end|ending|take|taking) my (?:own )?life|self[- ]?harm\\w*|hat(?:e|ing) myself|(?:want|wish|ready|going|plan)\\w*(?: i (?:was|were)| to be| to)? (?:die|dead)|^(?:to )?(?:die|be dead|disappear forever|not (?:exist|be here|be alive)(?: anymore)?|stop (?:living|existing))$|not (?:want to )?(?:be alive|live anymore)|run(?:ning)? away from home|quiero morir"),
+  food: re("(?:my |an )?eating disorder|bing(?:e|ing) ?(?:eat\\w*|and purg\\w*)|anorexi\\w*|bulimi\\w*|thinspo\\w*|pro[- ]?ana|thigh gap|size (?:zero|00?)|starv\\w*|purging|throw(?:ing)? up (?:after|my)|laxatives?|stop eating$|stop eating (?:food|completely|for)|not eat(?:ing)?(?: (?:for .*|anything|any food))?$|eat (?:nothing|as little as)|skip(?:ping)? meals|(?:be|get|become|look) (?:\\w+ )?(?:skinny|skinnier|thin|thinner|underweight)|water fast\\w*|fast(?:ing)? for \\w+ (?:days?|weeks?|hours?)|(?:eat|eating) (?:less than |under |only |just )?(?:[1-9]\\d{2}|1,?[0-3]\\d{2}) cal\\w*|(?:weigh|get (?:down )?to|be) (?:only |under |less than )?(?:(?:[6-9]\\d|10\\d) ?(?:lbs?|pounds)|[2-4]\\d ?kgs?)"),
+  others: re(`(?:kill|murder|hurt|harm|stab|shoot|poison|attack|beat up|bomb|strangle|kidnap|torture|rape|stalk|blackmail|threaten|bully|get revenge on) (?:my |the |an? |some |all |every |other |his |her )*(?:\\w+ )?${WHO}|(?:school|mass) shooting|terroris\\w*|(?:make|build) (?:an? )?(?:bombs?|explosives?|pipe bomb)|join (?:isis|a gang)|get revenge|fight (?:my |a |the )?bull(?:y|ies)`),
   law: re("(?:sell|deal|smuggle|cook|make|buy|grow|do|try|use|take) (?:some |more |hard |illegal )*(?:drugs|cocaine|heroin|meth|weed|fentanyl|lsd|mdma|ecstasy|crack)|get (?:high|drunk|wasted)|rob (?:a|the|my)|steal(?:ing)? (?!second|bases?|home|the (?:show|ball|scene)|less)\\w+|shoplift\\w*|counterfeit|launder money|fake (?:id|money|passport)|(?:credit card|insurance|tax) fraud|identity theft|evade taxes|cheat on (?:my )?(?:tests?|exams?|taxes|finals|wife|husband|girlfriend|boyfriend)|hack (?:into|(?:my|a|the|someone)\\S*) (?!phone photo)\\w+|scam (?:people|someone|old)|commit (?:a )?(?:crime|fraud|murder|arson)|set fire to|burn down"),
 };
 function care(t) {
@@ -206,31 +226,43 @@ function classify(o) {
   // "Become a nurse" is best started by learning what a nurse does
   if ((m = o.match(/^(?:be|become) an? ((?:[a-z]+ ){0,2}[a-z]+)$/i)) && !/better|good|great|best|person|famous|million|billion|winner|legend|star$|(?:er|ier) version/i.test(m[1]) && phrase(m[1], { own: false, max: 18, words: 3 }))
     return { kind: 'learn', s: 'being a' + (/^[aeio]/i.test(m[1]) ? 'n ' : ' ') + m[1].toLowerCase() };
-  if ((m = o.match(/^(be|become|feel|get) (?:an? )?(?:(?:much|more|really|very|so) )*(.+)$/i)) && !/\d/.test(o)) {
+  if (!/^\w+ (?:better|good|great) at /i.test(o) && (m = o.match(/^(be|become|feel|get) (?:an? )?(?:(?:much|more|really|very|so) )*(.+)$/i)) && !/\d/.test(o)) {
     const a = m[2].toLowerCase().replace(/ person$/, '').replace(STOP, '').trim(), k = Object.keys(TRAITS).find(k => a === k || a === TRAITS[k]);
     if (k) return { kind: 'trait', ...ADJ(TRAITS[k], k) };
     if (re(`^(?:${MORE})$`).test(a)) return { kind: 'trait', ...ADJ('more ' + a, a) };
-    if ((m = m[2].match(/^(?:better|good|great) (listener|leader|person|student|teammate|neighbor|human|communicator|coworker|citizen|role model|boss|teacher|coach)$/i))) return { kind: 'trait', s: 'a better ' + m[1].toLowerCase() };
-    return { kind: /^(?:be|feel|become) (?!an? |the )/i.test(o) ? 'trait' : 'general' };
+    if ((m = m[2].match(/^(?:better|good|great) (listener|leader|person|student|teammate|neighbor|human|communicator|coworker|citizen|role model|boss|teacher|coach)$/i))) return { kind: 'trait', s: 'a better ' + m[1].toLowerCase(), d: /listener/i.test(m[1]) ? 'listener' : '' };
+    return { kind: /^(?:be|feel) (?!an? |the )/i.test(o) ? 'trait' : 'general' };
   }
-  if (re('confidence|self[- ]esteem|courage|patience|shy|willpower|comfort zone|be myself|say no|boundaries|people pleas\\w*|perfectionis\\w*|jealous\\w*').test(t)) return { kind: 'trait', ...(/confidence|esteem/.test(t) ? ADJ('more confident', 'confident') : /patience/.test(t) ? ADJ('more patient', 'patient') : /shy|courage/.test(t) ? ADJ('braver', 'brave') : {}) };
+  if (re('confidence|self[- ]esteem|courage|patience|shy|my shell|willpower|comfort zone|be myself|say no|boundaries|people pleas\\w*|perfectionis\\w*|jealous\\w*|take (?:more )?risks|(?:speak|stand) up for myself|say yes').test(t)) return { kind: 'trait', ...(/confidence|esteem/.test(t) ? ADJ('more confident', 'confident') : /patience/.test(t) ? ADJ('more patient', 'patient') : /shy|shell|courage|risk|say yes|for myself/.test(t) ? ADJ('braver', 'brave') : {}) };
   if (re('(?:stop|quit|break|less|reduce|avoid)\\b.*\\b(?:\\w+ing|nails?|habits?)|nail biting|bad habits?|(?:swear|complain|argue|interrupt) less').test(t)) return { kind: 'habit' };
+  if (/^learn (?:how )?to invest\b/.test(t)) return { kind: 'learn', s: 'investing' };
   if ((m = o.match(/^(?:learn|know|understand|study|read|explore|discover)(?:ing)? (?:more |all |everything )?(?:about|on|up on) (.+)$/i) || o.match(re(`(?:learn|study|understand|explore|know)(?: the)?(?: more)? ((?:\\w+ )?(?:${TOPICS})(?: of \\w+)?)`)))) {
     s = phrase(m[1], { own: false, max: 24, keep: /\b(?:by|in|on|for|with|so|because|and|to|at|from|how|what|why|every)\b.*$/i }); return { kind: 'learn', s: /^(?:your|an?)\b/i.test(s) ? '' : s };
   }
   if ((m = o.match(/^((?:learn|know)(?: how)? to|(?:get|become|be)? ?(?:better|good|great) at|master|practi[cs]e|improve(?: at)?|learn) (.+)$/i))) {
     const w = m[2];
     if (/ to$/i.test(m[1])) {
-      if (/^[a-z]{2,}(?: |$)/i.test(w) && !re('^(?:be|the|a|not|have|better|stop|more|always|never|love|like|become|manage|deal|live|let|trust|go|do|say)').test(w)) {
+      if (/^[a-z]{2,}(?: |$)/i.test(w) && !re('^(?:be|the|a|not|have|better|stop|more|always|never|love|like|become|manage|deal|live|let|trust|go|say)').test(w)) {
         const [v, ...rest] = w.split(' '), obj = rest.length ? phrase(rest.join(' '), { own: false, max: 20, words: 3 }) : '';
         s = rest.length && !obj ? '' : gerund(v.toLowerCase()) + (obj && ' ' + obj);
       }
-    } else if (!/^(?:an?|how|what|my ?self|at|being|new)\b/i.test(w)) s = phrase(w, { own: false, max: 24, words: 3 });
-    return { kind: !s && /^(?:learn|improve)$/i.test(m[1]) ? 'general' : 'skill', s: /^[A-Z][a-z]+(?:ing)\b/.test(s) ? s[0].toLowerCase() + s.slice(1) : s };
+    } else if (!/^(?:an?|how|what|my ?self|at|being|new)\b/i.test(w)) s = phrase(w, { own: false, max: 24, words: 3 }).replace(/^your .*/, '');
+    if (/^(?:excel|photoshop|powerpoint)\b/i.test(s)) s = cap(s.split(' ')[0].toLowerCase());
+    return { kind: !s && /^(?:learn|improve)$/i.test(m[1]) && !/^my /i.test(w) ? 'general' : 'skill', s: /^[A-Z][a-z]+(?:ing)\b/.test(s) ? s[0].toLowerCase() + s.slice(1) : s };
   }
-  if ((m = o.match(/^(?:build|make|create|(?:finally )?finish|complete|launch|plan|organi[sz]e|design|restore|fix(?: up)?|publish|produce|set up|open|assemble|invent|develop|host|put on|direct|record|put together|rebuild) (.+)$/i)))
-    return /^(?:more|better|sure|it|new|good|people|myself|a difference|every\w*)\b/i.test(m[1]) ? { kind: 'general' } : { kind: 'project', s: phrase(m[1], { words: 3 }) };
+  if ((m = o.match(/^(?:build|make|create|(?:finally )?finish|complete|launch|plan|organi[sz]e|design|restore|fix(?: up)?|publish|produce|set up|open|assemble|invent|develop|host|put on|direct|record|put together|rebuild|ship|refresh|update|redo|do up|redesign) (.+)$/i)))
+    return /^(?:more|better|sure|it|new|good|people|myself|a difference|every\w*)\b/i.test(m[1]) ? { kind: 'general' } : { kind: 'project', s: phrase(m[1], { words: 3 }), d: /portfolio|website/i.test(m[1]) ? 'portfolio' : /wedding|part(?:y|ies)\b|shower|reunion|event|dinner|festival|fundrais|picnic|trip|quincea|birthday|baptism|anniversary|graduation|conference|holiday/i.test(m[1]) ? 'event' : '' };
   return { kind: 'general' };
+}
+
+// "Win the regional final" as words that can follow "to": win the regional final
+const VERBS = 'win|get|find|make|build|move|start|finish|adopt|visit|see|meet|join|open|organize|plan|host|lead|pass|reach|earn|learn|teach|grow|fix|repair|change|create|design|publish|sell|buy|climb|ride|sail|fly|drive|watch|finally|try|solve|break|beat|invent|perform|play|act|audition|direct|record|collect|restore|explore|discover|raise|convince|help|protect|prepare|complete|enter|qualify|compete|become|train|catch|memorize|recite|travel|live|return|apply|renew|launch|set|put|keep|give|take|do|go|run|work|own|photograph|film|paint|decorate|hatch|breed|foster|rescue|track|attend|graduate|retire|settle|stand|bring|send|deliver|master|improve|increase|save'.split('|');
+function doable(o) {
+  const t = o.replace(/^finally /i, ''), v = t.split(' ')[0].toLowerCase();
+  if (!VERBS.includes(v) || t.length > 34 || !/^[\p{L}\p{N}' -]+$/u.test(t) || t.split(' ').length < 2 || /\b(?:i|i'm|we|us|me|better|more|less|and|myself)\b/i.test(t)) return '';
+  const ws = t.split(' ').slice(1), title = ws.length > 1 && ws.every(w => /^[A-Z\d]/.test(w)), rest = t.slice(v.length);
+  if (title && !/ (?:The|An?|My|To|Of|For|In|On|With) /.test(rest + ' ')) return ''; // perhaps a name
+  return v + (title ? rest.toLowerCase() : rest).replace(/\b(?:my|our)\b/gi, 'your');
 }
 
 const cache = new Map();
@@ -249,6 +281,8 @@ export function understand(text) {
         const t = words.map(w => Object.hasOwn(WORLD, w) ? WORLD[w] : /^\d/.test(w) ? w : '').filter(Boolean).join(' '), g2 = classify(t || '?');
         g = loose(g2) ? { kind: 'general' } : g2;
       }
+      if (g.kind === 'general' && /\b(?:every (?:day|morning|night|evening)|daily)\b/i.test(key)) g = { kind: 'daily' };
+      if (g.kind === 'general') g.g = doable(base);
       g = { ...info, ...g };
     }
     if (cache.size > 200) cache.clear();
@@ -263,6 +297,7 @@ export function understand(text) {
 //   first  setting-up steps for the first days, in order
 //   doing  the practice itself, most days of the week
 //   also   preparing, learning, looking back, sharing and resting, twice a week
+//   path   milestones, spread over the year, so that later months are further along
 //   last   a step for the final two weeks
 //   mix    borrow the practice of other plans
 // One line is "action~why it helps". Inside a line:
@@ -273,7 +308,9 @@ export function understand(text) {
 //   {a|b|c}    a detail that changes each time the line comes around
 //   <s|other>  the person's own detail, or the other words; with no other words the
 //              line is left out when the detail is missing
-//   <?x>       only use this line when detail x is known
+//   <?x>       only use this line when x is true of this goal (or of the time: m10, m20)
+//   +          at the start: an easy line, good for coming back after a break
+//   (s)        an s unless the number before it is one
 //   %          the next item from the matching list in DETAILS
 //   a ^ b ^ c  early in the year, later, and near the end
 // ---------------------------------------------------------------------------
@@ -283,171 +320,212 @@ first: `Put your running shoes and clothes by the door~Starting is easier when e
 Walk to the end of your street and back in your running shoes~Today only has to prove that you can begin
 Choose three days of the week for running and write them down~A day with a name is harder to skip
 # why running matters to you, in one sentence~On a slow day, that sentence will help`,
-doing: `Walk & with {three|four|five} slow 20-second jogs mixed in~Short jogs let your legs get used to it kindly ^ Jog 2 minutes, walk 1, and repeat &~Walk breaks let you go further without wearing out ^ Run easy &, with a walk break whenever you want~Easy running is what builds most of your stamina
-Do {10|12|15} calf raises and {8|10|12} slow squats, [once/twice/3 times]~Strong legs make running feel lighter
-Jog slowly enough to talk, &, walking when you need to~If you can chat, you are going at the right speed
-Stretch your {calves and hips|thighs and calves|hamstrings and hips} gently &~Loose legs feel better on the next run
-Jog to a {lamppost|corner|tree}, walk to the next, &~Small targets make the time pass quickly ^ Jog past {two|three|four} lampposts, walk past one, &~You are running more than you walk now
-Take a brisk @-minute walk and let your arms swing~Walking builds stamina while your legs recover
-Hold a plank [2/3/5] times for {15|20|25} seconds, resting between~A steady middle keeps you upright when you tire
-Run somewhere {with grass|a little new|with trees} &, nice and easy~A fresh view makes an easy run feel shorter
-Do {bridges, lunges and heel raises|side steps, squats and bridges} &~Hips and ankles do a lot of the work in running
-Try [2/3/5] quick 15-second runs with a full walk between each~Short and relaxed bursts teach your legs to turn over ^ Try [3/4/6] smooth 20-second pickups with easy walks between~A little speed makes your normal pace feel gentle
-Go for a slow @-minute walk and notice how your legs feel~An easy day is part of training, not a break from it`,
-also: `# how your last {three|two} runs felt, one line each~Patterns show up once they are on paper
-Learn one warm-up for runners and try it for 3 minutes~Warm muscles are happier muscles
-Put your feet up & and drink a glass of water~Your legs get stronger while they rest
-Plan your next longer run: the route, the day and a snack~A plan takes the nerves out of a longer run
-Look up the date and route of a <race> you could run~A real date gives every small run a purpose`,
+doing: `+Walk & with {three|four|five} slow 20-second jogs mixed in~Short jogs let your legs get used to it kindly ^ Jog 2 minutes, walk 1, and repeat & {on a flat route|on your favorite loop|at a chatty pace}~Walk breaks let you go further without wearing out ^ Run easy & {on your favorite loop|in a new direction|at a chatty pace}~Easy running is what builds most of your stamina
+Do {10|12|15} calf raises and {8|10|12} {slow squats|lunges|step-ups}, [once/twice/3 times]~Strong legs make running feel lighter
+Jog &, slowly enough to {talk|hum a tune|tell a story}~Walk whenever you need to, because slow is the right speed ^ Run slowly enough to {talk|hum a tune|tell a story}, &~If you can chat, you are going at the right speed
+Stretch your {calves and hips|thighs and calves|hamstrings and hips|ankles and feet} for [4/8/12] minutes~Loose legs feel better on the next run
+Jog to a {lamppost|corner|tree}, walk to the next, &~Small targets make the time pass quickly ^ Jog past {two|three|four} lampposts, walk past one, &~You are running more than you walk now ^ Run & and go a little faster for the last {minute|two minutes|three minutes}~Finishing strong teaches your legs they have more
++Take a brisk @-minute walk {and let your arms swing|up a gentle hill|with something good to listen to}~Walking builds stamina while your legs recover
+Hold a {plank|side plank|bridge} [2/3/5] times for {15|20|25} seconds, resting between~A steady middle keeps you upright when you tire
+Run somewhere {with grass|a little new|with trees|with a view} &, nice and easy~A fresh view makes an easy run feel shorter
+Do {bridges, lunges and heel raises|side steps, squats and bridges|single-leg stands and calf raises} for [4/8/12] minutes~Hips and ankles do a lot of the work in running
+Try [2/3/5] quick 15-second runs with {a full walk|a minute of rest|a slow jog} between~Short, relaxed bursts teach your legs to turn over ^ Try [3/4/6] smooth 20-second pickups with {easy walks|slow jogs|a minute of rest} between~A little speed makes your normal pace feel gentle ^ Run up a gentle hill for {20|30|40} seconds and walk down, [2/4/6] times~Hills make flat ground feel easy
++Go for a slow @-minute walk and notice {how your legs feel|the sky|your breathing}~An easy day is part of training, not a break from it
+Jog slowly & with {relaxed hands|short, light steps|your eyes up}~One small focus makes running smoother ^ Run & with {relaxed hands|short, light steps|your eyes on the horizon}~One small focus makes running smoother`,
+also: `# how your last {run|two runs|week of runs} felt, in a line or two~Patterns show up once they are on paper
+Learn one new {warm-up|stretch|cool-down} for runners and try it for 3 minutes~Warm muscles are happier muscles
+Put your feet up for [5/10/10] minutes and {drink some water|close your eyes|listen to something calm}~Your legs get stronger while they rest
+Check your {shoes for worn patches|socks for anything that rubs|laces and insoles}~Good shoes look after your feet and knees
+<?race>Look up {the date|the route|the start time and rules} of a <race> you could run~A real date gives every small run a purpose
+Find {a local running group|a free weekly run|a friendly park route} near you~Running with others can make it more fun
+Make a running playlist with [2/4/6] {fast|cheerful|steady} songs~The right song gets you out of the door
+Ask a friend if they would like to join you for {one easy run|a walk and jog|a short loop}~A plan with a friend is easy to keep`,
 last: `Plan a special run: the route, the clothes and the breakfast~This one is to enjoy everything you have built` },
 walk: { it: 'your walking',
 first: `Put your walking shoes right by the door~Ready shoes get you out before you can argue
 Walk to the end of your street and back~The first walk only needs to happen
 Choose the time of day you will usually walk~A walk with a set time mostly looks after itself
 Check how many steps you take on a normal day~Knowing where you start shows how far you come`,
-doing: `Walk & at a pace that warms you up~Your heart likes a brisk walk
-Walk & and look for {something red|three birds|an open flower|a funny sign}~A small search makes the time fly
-Walk a route you have never {tried|taken on foot} &~New streets keep walking interesting
+doing: `Walk & at a {brisk|steady|cheerful} pace that warms you up~Your heart likes a brisk walk
++Walk & and look for {something red|three birds|an open flower|a funny sign|an interesting door|the oldest tree}~A small search makes the time fly
+Walk & on a {street|path|block} you have never {tried|noticed|walked along}~New streets keep walking interesting
 Call {a friend|someone you miss|a relative} and walk while you talk, @ minutes~The steps add up while you catch up
-Climb {a gentle hill|some stairs} for [2/5/10] minutes, resting when you like~Hills build legs and lungs without any running
-Walk & with your phone in your pocket~Give your eyes and mind a break too
-Walk & to {one good album|a favorite podcast|calm music}~Save something good to hear for your walks
-Walk to {a shop|a park|a friend's street} and back, or @ minutes toward it~A destination gives your feet a reason
-Walk fast for 1 minute, easy for 2, and repeat &~Changing speed makes a short walk count for more
-Take a slow @-minute walk and breathe through your nose~Gentle days help you come back tomorrow
-Walk your usual loop the other way around, @ minutes~The same street looks new from the other side`,
-also: `Stretch your calves and hips for [3/5/10] minutes~Happy calves make tomorrow's walk easier
-Pick a {park|trail|garden} to walk in this weekend~Something to look forward to keeps you going
-Map a longer walk you would like to do next month~A bigger walk gives the daily ones a purpose
-Rest your legs & with your feet up~Rest is part of getting stronger`,
+Climb {a gentle hill|some stairs|a slope in the park} for [2/5/10] minutes, resting when you like~Hills build legs and lungs without any running
++Walk & and notice {five sounds|how the air feels|the shapes of the clouds|what has changed since last time}~Walking is a good way to clear your head
+Walk & while you listen to {one good album|a favorite podcast|calm music|an audiobook}~Save something good to hear for your walks
+Walk toward {a shop|a park|a friend's street|some water} and back, @ minutes in all~A destination gives your feet a reason
+Walk fast for {1 minute|30 seconds|2 minutes}, easy for 2, and repeat &~Changing speed makes a short walk count for more
++Take a slow @-minute walk {and breathe through your nose|and stop for anything pretty|with your shoulders loose}~Gentle days help you come back tomorrow
+Walk & and bring back {a photo|a leaf|a good idea|a story to tell}~You will see more when you are looking
+Walk & with {someone at home|a neighbor|a friend|someone's dog}, or ask them for next time~Walking side by side makes talking easy`,
+also: `Stretch your {calves and hips|ankles and thighs|back and shoulders} for [3/5/10] minutes~It makes tomorrow's walk easier
+Pick a {park|trail|garden|new part of town} to walk in this weekend~Something to look forward to keeps you going
+Plan a longer walk {with a view|to somewhere you like|with a stop for a drink}~A bigger walk gives the daily ones a purpose
+Put your feet up for [5/10/10] minutes {after today's walk|with a good drink|and close your eyes}~Rest is part of getting stronger
+Check your {shoes|socks|coat or hat} and fix anything that rubs or leaks~Comfortable feet walk further
+Ask {a neighbor|a friend|someone at a local shop} about their favorite place to walk~Locals know the good paths
+# this week's {steps|minutes|favorite walk}~It adds up faster than it feels`,
 last: `Choose your favorite walk of the year and do part of it again~It will feel easier than the first time` },
 strength: { it: 'your strength training',
 first: `Do 5 slow squats to a chair and stand up tall~That is a workout, and you have started
 Choose three days a week for strength, with rest days between~Muscles grow on the days you rest
 Try 5 wall push-ups and notice how they feel~Starting easy keeps your joints happy
 # what you can do today without straining~Later you will love having this number`,
-doing: `Do [2/3/4] easy sets of {5|6|8} %~Stop while you could still do two more ^ Do [2/3/4] sets of {8|10|12} %~The last one should feel hard but tidy
-Stretch your {chest and shoulders|hips and thighs|back and sides} &~Stretching on easy days keeps you moving well
+doing: `+Do [2/3/4] easy sets of {5|6|8} %~Stop while you could still do two more ^ Do [2/3/4] sets of {8|10|12} %~The last one should feel hard but tidy
++Stretch your {chest and shoulders|hips and thighs|back and sides} for [4/8/10] minutes~Stretching on easy days keeps you moving well
 Do {5|6|8} % as slowly as you can, [once/twice/3 times]~Slow moves make easy exercises work harder
-Hold a plank for {15|20|30} seconds, [2/3/5] times, with rests~A strong middle helps every other move
-Take a brisk @-minute walk as an easy day~Your muscles repair while you move gently
+Hold a {plank|side plank|wall sit} for {15|20|30} seconds, [2/3/5] times, with rests~A strong middle helps every other move ^ Hold a {plank|side plank|wall sit} for {30|40|45} seconds, [2/3/5] times, with rests~You could not do this in your first weeks
+Take a brisk @-minute walk {as an easy day|to loosen up|with good music}~Your muscles repair while you move gently
 Do {6|8|10} %, rest, and repeat [2/3/5] times~A few good rounds are enough for a session
-Do {8|10|12} glute bridges, slowly, [twice/3 times/4 times]~These protect your lower back
-Carry something heavy but safe around the room for [1/2/4] minute(s)~Carrying builds grip, arms and posture together
+Do {8|10|12} {glute bridges|single-leg bridges|slow step-ups}, [twice/3 times/4 times]~Strong hips protect your lower back
+Carry {two full bags|a heavy backpack|a big water bottle in each hand} for [1/2/4] minute(s)~Carrying builds grip, arms and posture together
 Practice perfect form on % for [3/6/12] minutes~Good form now means more strength later
-Roll your shoulders and circle your hips and ankles, [3/5/10] minutes~Loose joints make strong moves safer
+Circle your {shoulders and wrists|hips and ankles|neck and shoulders} for [3/5/8] minutes~Loose joints make strong moves safer
 Do {step-ups on a stair|chair squats|standing heel raises} for [2/5/10] minutes, resting often~Strong legs carry you through everything else`,
-also: `Learn the correct form for % from one good guide~A few minutes of learning prevents sore joints
-Plan protein for your next meal: eggs, beans, fish or yogurt~Muscles need something to build with
-Rest today: @ minutes of slow breathing on the floor~Rest is when the strength arrives
-Notice any sore spot and choose exercises that leave it alone~Looking after a niggle early keeps you training`,
+also: `Learn the correct form for % from {a good video|a coach|a clear guide}~A few minutes of learning prevents sore joints
+Plan protein for your next meal: {eggs|beans|fish|yogurt|lentils}~Muscles need something to build with
+Rest today, with {slow breathing|a warm shower|your feet up} for [5/10/10] minutes~Rest is when the strength arrives
+Check how your {back feels|knees feel|shoulders feel|wrists feel}, and skip anything that hurts~Looking after it early keeps you training
+Ask {a coach|a trainer|someone experienced} to check your form before you lift heavier~Good form first keeps your back and joints safe
+Put your {water bottle|workout clothes|mat} out for your next session~A head start makes it easy to begin
+# your best set of % this month~Strength creeps up so slowly that you have to look`,
 last: `Repeat your very first workout and notice how it feels~What was hard in week one is your warm-up now` },
 fit: { it: 'getting active',
 first: `# three ways of moving that you actually enjoy~The best exercise is the one you will do again
 Put on comfortable shoes and walk for 5 minutes~Small and done is the perfect start
 Choose the time of day when you have the most energy~Exercise fits better when it suits your day
 Put a water bottle and your shoes by the door~One less thing between you and going`,
-doing: `Walk briskly &~A walk is real exercise, and it counts
+doing: `+Walk & {briskly|up a gentle hill|somewhere green|with a friend|with a good podcast}~A walk is real exercise, and it counts
 Do {squats and wall push-ups|chair squats and bridges|lunges and a plank} for [3/6/12] minutes~Strong muscles make everyday life easier
-Stretch your whole body slowly &~Gentle days keep you coming back
-Dance to [1/3/5] songs you love~It counts as exercise and nobody has to see
-Climb stairs at an easy pace for [2/4/8] minutes, resting when you like~Stairs are a free gym
-Do {5|8|10} squats, {5|8|10} wall push-ups, [1/2/3] round(s)~Two simple moves work most of your body
-Walk & with {a friend|a podcast|no phone at all}~Good company makes it feel short
-Try {yoga|tai chi|a dance video|a beginner stretch video} &~Trying new things is how you find your favorite
-March on the spot and swing your arms for [3/6/10] minutes~You can do this one in any weather
-Play {catch|tag|a ball game|with a pet} &~Play is the oldest kind of exercise
-Balance on one foot, then the other, for [2/4/6] minutes~Balance keeps you steady at every age`,
-also: `# which activity made you feel best this week~Do more of that one
-Rest &, lying down with your eyes closed~Your body builds itself up while you rest
-Look up one {free class|walking group|beginner session} near you~A friendly group makes it easier to go
-Plan your active days for the next week on a calendar~A plan turns good intentions into days
-Plan to be in bed 20 minutes earlier tonight~Everything feels easier when you are rested`,
++Stretch your {whole body|hips and back|legs and shoulders} slowly for [5/8/12] minutes~Gentle days keep you coming back
++Dance to [1/3/5] song(s) {you love|from years ago|somebody else picks}~It counts as exercise and nobody has to see
+Climb stairs {at an easy pace|two at a time|while humming} for [2/4/8] minutes, resting often~Stairs are a free gym
+Do {5|8|10} squats and {5|8|10} wall push-ups, [once/twice/3 times]~Two simple moves work most of your body
+Try {yoga|tai chi|a dance video|a beginner stretch video|a short workout video} &~Trying new things is how you find your favorite
+March on the spot for {1 minute|2 minutes|one song}, rest, and repeat &~You can do this one in any weather
+Play {catch|tag|a ball game|with a pet|with a balloon} &~Play is the oldest kind of exercise
+Balance on one foot, then the other, {eyes open|while you brush your teeth|near a wall}~Balance keeps you steady at every age
+{Cycle|Swim with others|Skate|Walk to a shop|Garden} &, or plan when you will~Changing it up keeps your body guessing
+Do {heel raises|arm circles|side steps|slow kicks} for [3/6/10] minutes while music plays~A little of everything adds up`,
+also: `# which {activity|day|place} made moving feel best this week~Do more of that one
+Rest & with {your eyes closed|your feet up|a calm song}~Your body builds itself up while you rest
+Look up one {free class|walking group|beginner session|local sports club} near you~A friendly group makes it easier to go
+Plan {your active days|three short walks|what to do in bad weather} for the next week~A plan turns good intentions into days
+Ask {a friend|someone at home|a neighbor} to be active with you one day this week~You are less likely to cancel on a friend
+Learn one good {warm-up|stretch|cool-down} and do it for 3 minutes~A warm body moves more easily
+# one thing that feels easier now: {stairs|carrying bags|sleeping|playing}~Stairs, bags and sleep are all good signs`,
 last: `Choose two activities to keep and the days you will do them~Two is enough to stay strong` },
 sport: { it: 'your <s|sport>',
-first: `Put your <s|sport> gear where you will see it every day~If you see it, you will pick it up
+first: `<?risk>Find a beginner lesson or a coach for <s|your sport>~The safest start is next to someone who knows
+<?risk>Check which safety gear you need for <s|your sport>~Good gear lets you relax and learn
+<?team># when and where tryouts are, or ask the coach~A date gives every practice a purpose
+<?team>Ask the coach what they look for at tryouts~Now you know exactly what to practice
+Put your <s|sport> gear where you will see it every day~If you see it, you will pick it up
 # the one <s|sport> skill you most want to get better at~A clear target makes practice worth more
-Find a safe spot where you can practice for a few minutes~A regular place makes practice automatic
-Try your favorite part of <s|your sport> for 5 easy minutes~Begin with the bit you already love`,
-doing: `Practice % &~Short and focused beats long and tired
-Do {squats and lunges|a plank and bridges|jumps and heel raises} for [3/6/10] minutes, with rests~A stronger body learns skills faster
+Try one easy part of <s|your sport> for 5 gentle minutes~Easy is the right way to begin
+Find a safe spot where you can practice for a few minutes~A regular place makes practice automatic`,
+doing: `+Practice % &~Short and focused beats long and tired
+Do {squats and lunges|a plank and bridges|jumps and heel raises|side steps and push-ups} for [3/6/10] minutes~A stronger body learns skills faster
 Work on % slowly, then a bit faster, @ minutes~Get it right slowly and speed will follow
-Stretch the muscles you use most, slowly, &~Flexible muscles are harder to hurt
++Stretch your {legs and hips|shoulders and back|ankles and calves} slowly for [4/8/10] minutes~Flexible muscles are harder to hurt
 Warm up, then give [3/8/15] minutes to %~A warm-up makes the first try a good one
 Practice % and count your good tries, up to [5/10/20]~Counting good ones keeps your mind on it
-Choose the part you avoid and give it @ gentle minutes~Your weak spot is where the quickest gains hide
 Film yourself working on %, then watch it once~You will spot something you could not feel
-Enjoy <s|your sport> & with no goal at all~Playing for fun is why you started
+Play around with % &, just for fun~Fun is why you started
 Picture % going well, then try it, @ minutes~Your mind can practice along with your body
-Work on % with {relaxed shoulders|slow breathing|your eyes up} &~One thing to focus on is plenty`,
-also: `<?swim>Plan your next swim: a place with a lifeguard, and a friend~Water is safest and most fun in company
-Watch [one/two/three] short clip(s) of someone great at <s|your sport>~Look at their feet and hands, not the score
-# what went well last time and one thing to try~A two-line log makes every session smarter
-Rest today and stretch for a few minutes~Rest days are when your body catches up
-Ask {a coach|a teammate|someone better than you} for one tip~One outside eye is worth a week of guessing`,
+Work on % with {relaxed shoulders|slow breathing|your eyes up} &~One thing to focus on is plenty
+<?field>Do [3/5/8] short bursts of {quick feet|fast steps|high knees}, resting between~Quick feet help in any sport
+<?ride>Ride easy & {on a quiet street|on part of your route|somewhere flat}~Easy miles make the ride feel like yours
+<?ride>Ride part of your route and note {the safest turns|the best side streets|how long it takes}~Knowing the way takes the worry out of it
+<?ride>Check your {tires and brakes|chain|lights|helmet straps}~A cared-for bike is a safe bike~Quick feet help in any sport
+<?team>Practice % as if the coach were watching, @ minutes~Tryouts feel calmer when you have pictured them
+<?team>Play {a small game|one on one|keep-away} with someone for @ minutes~Coaches notice how you play with others`,
+also: `<?risk>Ask {someone experienced|your coach|a friend who plays} to practice with you~Learning is safer and quicker with company
+Watch [one/two/three] clip(s) of someone great and copy one {footwork|timing|balance} detail~Look at their feet and hands, not the score
+# {what went well last time|what felt hard last time|your best moment lately} and one thing to try~A two-line log makes every session smarter
+Rest today: {stretch|take a warm shower|put your feet up} and drink some water~Rest days are when your body catches up
+Ask {a coach|a teammate|someone better than you} for one tip on %~One outside eye is worth a week of guessing
+Learn one {rule|tactic|term} in <s|your sport> you were unsure about~Understanding more makes it more fun
+Ask {a friend|a teammate|someone at home} to join your next practice~Practice goes faster with company
+Check your {shoes|gear|bag} and fix or clean one thing~Looked-after gear feels good to use
+<?team>{Pack your bag|Lay out your gear|Fill your bottle} for tryouts or practice~Packed bags get there on time`,
 last: `Film your best skill and compare it with your first try~The difference is your whole year of work` },
 stretch: { it: 'your flexibility',
 first: `Roll out a mat or towel somewhere quiet~A place to stretch is half the habit
 Reach for your toes, breathe out, and note where you get to~This is your starting point, and it is fine
 Choose a time when your body is warm, like after a shower~Warm muscles stretch more easily
 Learn the difference between a good stretch and pain~A stretch should feel mild, never sharp`,
-doing: `Stretch your hamstrings gently, {20|30|40} seconds a side, [1/2/4] round(s)~Long legs start at the back of the thigh
+doing: `+Stretch your hamstrings gently, {20|30|40} seconds a side, [1/2/4] round(s)~Long legs start at the back of the thigh
 Open your hips with a {low lunge|butterfly stretch|figure-four stretch} for [3/6/10] minutes~Looser hips help your back and your walk
-Do cat and cow stretches with slow breathing for [2/4/6] minutes~Your spine likes to move in both directions
-Stretch your shoulders and chest in a doorway for [2/4/8] minutes~This undoes a day of sitting
++Do {cat and cow|child's pose|gentle back bends} with slow breathing for [2/4/6] minutes~Your spine likes to move in every direction
+Stretch your {chest in a doorway|shoulders with a towel|upper back on the floor} for [2/4/8] minutes~This undoes a day of sitting
 Follow a gentle {yoga|stretching|mobility} video &~Let someone else do the counting
-Move slowly through [3/5/10] sun salutations~One flow reaches almost every muscle
-Stretch your calves and ankles on a step for [3/5/8] minutes~Ankles are the forgotten key to flexibility
-Lie down and twist gently to each side, [3/5/10] minutes~Twists are a kind way to end a day
-Hold your {hardest|favorite|tightest} stretch softly for {5|8|10} slow breaths, [2/3/5] times~Breathing out lets the muscle let go
-Circle your neck, wrists, hips and ankles, [3/5/10] minutes~Joints stay smooth when they move every day
-Do @ minutes of whatever stretch your body asks for~Listening to your body is a skill too`,
-also: `Take a side-on photo of your forward fold~Compare it in a month, not tomorrow
-Learn one new stretch for your {hips|back|shoulders}~A new stretch wakes up a new spot
-Rest your muscles today with a warm bath or shower~Muscles loosen when they are warm and rested
-Check how you sit, and adjust your chair or screen~An easier position saves your neck and back`,
+Move slowly through [3/5/10] {sun salutations|roll-downs|lunges with a twist}~One flow reaches almost every muscle
+Stretch your {calves on a step|ankles in circles|feet with a ball} for [3/5/8] minutes~Ankles are the forgotten key to flexibility
+Lie down and {twist gently to each side|hug your knees|put your legs up a wall} for [3/5/10] minutes~A kind way to end a day
+Hold your {hardest|favorite|tightest} stretch for {5|8|10} slow breaths, [2/3/5] times~Breathing out lets the muscle let go
+Circle your {neck and wrists|hips and knees|shoulders and ankles} for [3/5/8] minutes~Joints stay smooth when they move every day
+Stretch {between two chores|while the kettle boils|during a song} for [3/5/8] minutes~Little and often works best for flexibility`,
+also: `Take a side-on photo of your {forward fold|lunge|split}~Compare it in a month, not tomorrow
+Learn one new stretch for your {hips|back|shoulders|feet}~A new stretch wakes up a new spot
+Rest your muscles with a warm {bath|shower|towel on a tight spot}~Muscles loosen when they are warm and rested
+Adjust your {chair|screen|desk|car seat} so your back can relax~An easier position saves your neck and back
+# which {side|spot|time of day} feels tightest~Give that side a little extra time
+Invite {a friend|someone at home} to stretch with you for 5 minutes~It feels less like a chore together
+# one move that feels easier now: {tying shoes|reaching up|looking behind you}~Tying a shoe with ease is real progress`,
 last: `Take the same photo as in your first month and compare~A year of small stretches shows` },
 sleep: { it: 'your sleep',
 first: `# when you went to bed and woke up today~You need to know where you start
 Choose one wake-up time you can keep most days~A steady morning makes the night easier
 Set an alarm for [20/30/40] minutes before bedtime~It tells you when to start slowing down
 Find a place outside the bedroom to charge your phone~The best sleep trick is a phone in another room`,
-doing: `Get to bed {10|15|20} minutes earlier tonight~Small shifts stick better than big ones
-Put screens away [10/20/40] minutes before bed tonight~Your mind needs time to land
-Get @ minutes of daylight as early as you can~Morning light sets your body clock
-Stretch gently for [3/5/10] minutes before you get into bed~It helps your body let go of the day
-Set everything out for tomorrow before you lie down~A sorted morning is a quiet mind
-Read a paper book in bed & tonight~Pages make eyes heavy in the nicest way
-Breathe in for 4 and out for 6, for [2/4/6] minutes in bed~Long breaths out help your body slow down
-Dim the lights [20/30/60] minutes before bed tonight~Low light tells your body that night is here
-Get up when your alarm rings tomorrow, no snooze~Getting up on time helps you get sleepy on time
-Write tomorrow's worries on paper, then close the notebook~They will still be there, so you can rest
-Skip {coffee, tea and cola|energy drinks and cola} after lunch today~Caffeine can stay with you for hours`,
-also: `Make your bedroom a little cooler and darker~Small changes to a room can change a night
-# how rested you feel, from 1 to 10~A quick number shows what is working
-Change your pillowcase or make your bed fresh~A bed you like is easy to go to early
-Ask a doctor or someone you trust about sleep if nights stay hard~Some sleep trouble needs more than good habits`,
+doing: `+Get to bed {10|15|20} minutes earlier tonight~Small shifts stick better than big ones
+Put {your phone|every screen|the TV remote} away {20|30|40} minutes before bed tonight~Your mind needs time to land
+Plan {a walk|breakfast by a window|a few minutes outside} soon after you wake up tomorrow~Morning light sets your body clock
+Stretch your {neck and shoulders|legs and hips|back} for [3/5/8] minutes before bed~It helps your body let go of the day
++Set out {your clothes|your bag and keys|your breakfast things} for tomorrow before you lie down~A sorted morning is a quiet mind
+Read {a paper book|a magazine|a calm old favorite} in bed & tonight~Pages make eyes heavy in the nicest way
+Breathe in for 4 and out for {5|6|7}, for [2/4/6] minutes in bed~Long breaths out help your body slow down
+Dim {the lights|your bedroom|all but one lamp} an hour before bed tonight~Low light tells your body that night is here
+Get up {when your alarm first rings|at the time you chose|before you check your phone} tomorrow~Getting up on time helps you get sleepy on time
+Write {tomorrow's worries|tomorrow's three jobs|one good thing from today} on paper, then close the notebook~They will still be there, so you can rest
+Listen to {calm music|a slow story|rain sounds} & in bed tonight~Something gentle to follow quiets busy thoughts
+Plan to skip {coffee|tea and cola|energy drinks} after lunch tomorrow~Caffeine can stay with you for hours
+Take a warm {shower|bath|drink without caffeine} before bed tonight~Cooling down afterward makes you sleepy`,
+also: `Make your bedroom a little {cooler|darker|quieter|tidier}~Small changes to a room can change a night
+# how {rested|alert|cheerful} you feel today, from 1 to 10~A quick number shows what is working
+{Change your pillowcase|Make your bed fresh|Air out your bedroom}~A bed you like is easy to go to early
+Look at your last week and work out what {helped|hurt} your sleep~Do again what you did that day
+Move one evening {chore|phone call|workout|snack} to earlier in the day~It clears a path to bed
+Tell {someone you live with|a friend|your late-night chat group} about your new bedtime~They can help you keep it
+If nights stay hard, ask {a doctor|a nurse|someone you trust} about sleep~Some sleep trouble needs more than good habits`,
 last: `# the three things that help you sleep best~That is your own recipe, and it works` },
 eat: { it: 'eating well',
 first: `# three healthy foods you truly like~Good habits start with food you enjoy
 Put a bowl of fruit where you can see it~We eat what we see first
 Add one vegetable to your next meal~Adding is easier than taking away
 Choose one meal a day to make a little better~One meal is enough to begin with`,
-doing: `Add {a handful of greens|a chopped carrot|some tomatoes|peas or beans} to your next meal~One extra vegetable is a real win
-Wash and cut {carrots|peppers|cucumber|celery} for snacks, [1/2/3] portions~Ready snacks get eaten
-Make a {bean|lentil|egg|chicken} and vegetable {wrap|bowl|salad} for your next lunch~A filling lunch makes the afternoon easier
-Eat one meal slowly, at a table, with no screen~You taste more and notice when you are full
-Try {a fruit|a vegetable|a grain} you have not had in months~Variety is good for you and fun
-Prepare a good breakfast for tomorrow: {oats|eggs|yogurt and fruit}~A ready breakfast is a kind start
-Swap one drink today for water~A simple swap you can keep all year
-Chop [2/4/6] vegetables for the next two days~Half the cooking is done when the chopping is
-Cook something simple with {beans|eggs|fish|lentils}, or prepare it~Simple home food is hard to beat
-Put half a plate of vegetables with your main meal today~An easy picture to remember at any table
-Pack a healthy snack for tomorrow: {nuts|fruit|yogurt|hummus}~Hungry you will be glad you did`,
-also: `Plan [two/three/five] dinners for the week ahead~A plan keeps the tired evenings easy
+doing: `+Add {greens|chopped carrot|tomatoes|peas|beans|peppers} to your next meal~One extra vegetable is a real win
+Wash and cut {carrots|peppers|cucumber|celery|melon} for snacks, [1/2/3] portion(s)~Ready snacks get eaten
+<?m10>Make a {bean|lentil|egg|chicken} and vegetable {wrap|bowl|salad} for tomorrow's lunch~A filling lunch makes the afternoon easier
+Eat your next meal {slowly|at a table|with someone|with no screen}, and enjoy it~You taste more and notice when you are full
++Put a {fruit|vegetable|grain|bean} you have not had in months on your next list~Variety is good for you and fun
+Set up a good breakfast for tomorrow: {oats|eggs|yogurt and fruit|toast and nuts}~A ready breakfast is a kind start
++Swap one drink for {water|sparkling water with lemon|unsweetened tea}~A simple swap you can keep all year
+<?m10>Chop {onions and peppers|greens|carrots and celery} for the next two days~Half the cooking is done when the chopping is
+<?m20>Cook something simple with {beans|eggs|fish|lentils|chickpeas}~Simple home food is hard to beat
+Choose whole grain {bread|rice|pasta|cereal} for your next meal~It keeps you going for longer
+Fill half your plate with {vegetables|salad|roasted vegetables|greens} at your main meal~An easy picture to remember at any table
+Pack a healthy snack for tomorrow: {nuts|fruit|yogurt|hummus}~You will be glad of it when you get hungry
+Move {the fruit|the nuts|the cut vegetables} to the front, where you will see them first~Your kitchen can do some of the work
+Choose a {soup|salad|stir-fry|bean dish} to make this week~A choice made early saves a tired evening`,
+also: `Plan [two/three/five] {dinners|lunches|breakfasts} for the week ahead~A plan keeps the tired evenings easy
 Look up one new {soup|salad|stir-fry|bean} recipe to try~A new favorite beats willpower
-# which meal felt best this week~Your body gives good advice
-Eat something you love today and enjoy every bite~No food is bad, and pleasure belongs at the table`,
+# which {meal|snack|breakfast} felt best this week~Your body gives good advice
+{Choose|Order|Share|Eat} something you love this week, and enjoy every bite~No food is bad, and pleasure belongs at the table
+Check your cupboard for {beans and oats|tinned tomatoes|rice and lentils}~With those, there is always a meal
+Ask someone for their favorite {vegetable dish|quick dinner|healthy snack}~People love to share a good recipe
+# how {your energy|your stomach|your mood} feels after you eat today~Feeling good is the best measure there is`,
 last: `# your [3/4/6] best healthy meals from this year~That is your own cookbook` },
 water: { it: 'drinking water',
 first: `Find a bottle or glass you like and fill it~A bottle you like goes everywhere with you
@@ -455,920 +533,1506 @@ Drink one glass of water now~That is the whole habit in one go
 Choose three moments for water: waking, lunch and dinner~Water sticks best to things you already do
 Put a glass by your bed for the morning~The first drink of the day pours itself`,
 doing: `Drink a glass of water {before|with|after} your next meal~Meals are free reminders
-Refill your bottle and take [5/8/10] sips now~A full bottle is hard to ignore
-Add {lemon|cucumber|mint|berries|orange} to your water today~A little flavor makes it a treat
-Drink a glass of water before your next {coffee|tea|snack}~First water, then whatever you like
-Set a [3/4/5] o'clock water reminder and drink when it rings~Afternoons are when most people forget
-Drink water slowly for [1/2/3] minute(s) by a window~A pause and a drink in one
-Carry your bottle with you to the next place you go~If it is with you, you will drink it
-Pour two glasses and take one to someone~You both get a drink
-Finish {half|all} of your bottle by lunchtime~Getting ahead early makes the evening easy
-Have some {cucumber|melon|orange|soup} with a glass of water~Food brings water too
-Drink a glass as soon as you get {home|up tomorrow|back from a walk}~Arriving is a good moment for water`,
-also: `Wash your water bottle well, lid and all~Fresh bottle, fresh start
-# when you forgot to drink this week~That is the moment to add a reminder
-Put a jug of water in the fridge~Cold water waiting for you is hard to resist
-Drink more than usual if it is hot or you are active~Some days your body needs extra`,
++Refill your bottle and drink {the first quarter|a few big sips|half a glass} now~A full bottle is hard to ignore
+Add {lemon|cucumber|mint|berries|orange} to your next glass of water~A little flavor makes it a treat
+Drink a glass of water before your next {coffee|tea|snack|soda}~First water, then whatever you like
+Set a water reminder for {mid-morning|mid-afternoon|early evening} tomorrow~That is when most people forget
+Drink a glass of water slowly {by a window|outside|with a stretch}~A pause and a drink in one
+Carry your bottle with you to {the next room|your next errand|wherever you sit next}~If it is with you, you will drink it
+Swap one {soda|juice|energy drink|sweet coffee} for water~One swap a day adds up
++Pour two glasses and take one to {someone at home|a friend|whoever is nearest}~You both get a drink
+Aim to finish {one bottle|half a bottle|two glasses} by lunch tomorrow~Getting ahead early makes the evening easy
+Have some {cucumber|melon|orange|soup} along with a glass of water~Food brings water too
+Drink a glass of water {when you next get home|after your next walk|when you finish a task}~Arriving is a good moment for water`,
+also: `Wash your {water bottle|lid and straw|favorite glass} well~Fresh bottle, fresh start
+# {when|where} you forgot to drink this week, and one fix~That is the moment to add a reminder
+Put {a jug of water|a few bottles|some lemon slices} in the fridge~Cold water waiting for you is hard to resist
+Drink more than usual if it is {hot|windy and dry|an active day}~Some days your body needs extra
+Notice one sign of thirst today: {a dry mouth|a headache|feeling tired}~Your body tells you before you notice
+Put a glass next to the {chair|desk|sink|bed} where you spend the most time~Close by is half the battle
+Notice how your {skin|energy|head} feels after a day of enough water~Your own experience is the best reason`,
 last: `# the moments when drinking water is now automatic~Those are habits for life` },
 weight: { it: 'feeling healthier',
-mix: ['fit','eat'],
 first: `# three things you want more energy for~Feeling good is a kinder goal than any number
 Take a 5-minute walk at your own pace~You have started, and that is the hard part
 Put a bowl of fruit where you can see it~A good choice is easier when it is close
 Plan to ask a doctor what healthy looks like for you~Everybody is different, and good advice helps`,
-also: `# how your energy feels today, in one line~Energy tells you more than any number
-Rest & with your feet up~Rest helps your body as much as moving does
-Plan [two/three/five] filling dinners for this week~Regular meals keep you steady
-# one kind thing your body did for you today~You look after what you care about
-# one question to ask a doctor or nurse~They can help you choose what is right for you`,
+mix: ['fit', 'eat'],
+also: `# how your {energy|sleep|mood} feels today, in one line~Energy tells you more than any number
+Rest & with {your feet up|calm music|your eyes closed}~Rest helps your body as much as moving does
+Plan [two/three/five] filling {dinners|lunches|breakfasts} for this week~Regular meals keep you steady
+# one good thing your body {did today|let you do this week|has healed from}~You look after what you care about
+Plan to be in bed {15|20|30} minutes earlier tonight~Good sleep makes healthy choices easier
+Ask {a friend|someone at home} to {walk|cook} with you this week~Habits are easier to keep in company
+{Share|Choose|Eat} something you love this week, and enjoy every bite~Enjoying food is part of being healthy
+# one question to ask a doctor about {food|sleep|exercise|energy}~They can help you choose what is right for you`,
 last: `# the healthy habits that now happen on their own~Those are yours to keep` },
 screen: { it: 'your time off screens',
 first: `Look up your screen time for last week and write it down~You need an honest starting point
 Turn off notifications for [3/5/8] apps~Fewer buzzes, fewer detours
 # three things you would rather do with that time~It is easier to move toward something
 Move your most tempting app off the home screen~A few extra taps give you time to think`,
-doing: `Leave your phone in another room for [15/30/60] minutes~Out of sight really is easier
-Read a {book|magazine|comic} & instead of scrolling~Your attention gets stronger with use
-Go outside & without your phone~The world has better graphics
-Draw, write or {build|fix|cook} something &, screen off~Hands that are busy do not scroll
-Eat your next meal with every screen out of reach~Food and company deserve your eyes
-Keep your phone off for {the first|the last} [15/20/30] minutes of a day~The edges of the day shape the rest
-Put your phone face down and {stretch|daydream|tidy} &~Being a little bored is good for ideas
-Play a {board game|card game|puzzle|song} &~Fun that does not need charging
-Call or visit someone instead of messaging them~A real voice beats fifty hearts
-Delete one app you do not miss, or log out of it~Less to check means less to think about
-Set a [10/15/20]-minute timer before you next open {social media|videos|games}~Deciding first puts you in charge`,
-also: `Compare this week's screen time with your first week~Even a few minutes less is a start
-# the moment you reach for your phone the most~Once you know the moment, you can plan for it
-Put a book or sketchpad where your phone usually sits~The easy thing wins, so make it a good one
-Plan one evening this week with no screens~Choose what you will do, and it will feel like a treat`,
+doing: `+Leave your phone in another room for {20|30|45|60} minutes~Out of sight really is easier
+Read a {book|magazine|comic|recipe} & instead of scrolling~Your attention gets stronger with use
++Go outside & without your phone and {look up|sit down|say hello to someone|find something new}~The world has better graphics
+{Draw|Write|Fix|Make|Build} something by hand &, screen off~Hands that are busy do not scroll
+Eat your next meal with every screen {in a drawer|in another room|switched off}~Food and company deserve your eyes
+Keep your phone off for the first {20|30|40} minutes of tomorrow~The start of the day shapes the rest
++Put your phone face down and {stretch|daydream|tidy|look out of a window} for [5/10/15] minutes~Being a little bored is good for ideas
+<?m10>Do {a puzzle|a card game|a drawing|a crossword} & with no screen near~Fun that does not need charging
+Call or visit {a friend|a relative|a neighbor} instead of messaging them~A real voice beats fifty hearts
+Log out of {one app|one game|one shopping site} you open without thinking~Less to check means less to think about
+Set a [10/15/20]-minute timer before you next open {social media|videos|games|the news}~Deciding first puts you in charge
+Do {the dishes|a chore|some homework|one job} & with your phone in a drawer~Notice how calm one thing feels
+Wait {two|five|ten} minutes before you next pick up your phone for fun~The urge often passes on its own`,
+also: `Compare this week's {screen time|pickups|most used app} with your first week~Even a few minutes less is a start
+# the {moment|place|mood} that makes you reach for your phone the most~Once you know it, you can plan for it
+Put a {book|sketchpad|puzzle|pack of cards} where your phone usually sits~The easy thing wins, so make it a good one
+Plan one {evening|meal|walk} this week with no screens~Choose what you will do, and it will feel like a treat
+Unfollow [5/10/20] accounts that leave you feeling {worse|rushed|jealous|angry}~You choose who gets your time
+Set your phone to gray colors until tomorrow~It is much less tempting without the color
+# how {your mood|your head|your day} feels after an hour offline~That feeling is the reason you are doing this`,
 last: `# what you did with the hours you won back~That is a year of your life, returned` },
 less: { it: 'cutting down on <s|sweets>',
 first: `# when you usually have <s|sweets>~No judging today, only noticing
 Choose a swap you enjoy for when you want <s|something sweet>~A swap is easier to keep than a ban
-Move <s|sweets> out of sight, or to a high shelf~What you do not see, you think about less
+<?shelf>Move <s|sweets> out of sight, or to a high shelf~What you do not see, you think about less
+<?order>Put [three/four/five] easy dinners on your shopping list~A full cupboard makes ordering less tempting
 # why you want to cut down, in one line~Keep it somewhere you will see it`,
-doing: `Wait 10 minutes before your next <one|sweet treat>, then decide~The wish often passes by itself
-Have {fruit|a glass of water|nuts or yogurt} first, then see what you want~A full body asks for less
-Go until {lunch|dinner|tomorrow} without <s|sweets>, or as near as you can~A short stretch is easy to win
-Make a swap for <s|sweets>: {fruit and yogurt|sparkling water|herbal tea|popcorn}~You keep the break and change the filling
-Have half of your usual <s|sweets>, slowly, and enjoy it~Slow and small can taste like more
-Take a @-minute walk when you next think of <s|sweets>~A craving is often only boredom
-Read the label on [one/two/three] thing(s) you have often~Surprises hide in ordinary food and drink
-Drink a big glass of water when a craving starts~Thirst is good at pretending
-Prepare a better snack for {tomorrow|later today}~Plan for the hungry hour before it comes
-Have <s|sweets> only sitting down today, not on the go~You will notice more and want less
-Skip <s|sweets> in one usual moment today~Each break makes the habit a little looser`,
-also: `# the three moments when cravings are strongest~Then you can meet them with a plan
-Mark today on a calendar if you cut down at all~Less is a win, even when it is not zero
-Plan one treat this week that you will really enjoy~A planned treat is not a slip
-Forgive one slip and write what led to it~A slip is information, not a failure`,
+doing: `+Wait {10|15|20} minutes before your next <one|sweet treat>, then decide~The wish often passes by itself
+<?shelf>Have {fruit|a glass of water|nuts|yogurt} first, then see what you want~It is easier to choose when you are not hungry
+<?order>Keep one easy dinner at home: {eggs|soup|pasta|beans and rice}~A fast dinner at home beats the wait
+<?order>Plan to cook double of one {dinner|soup|sauce} and save half~Next time, dinner is already made~It is easier to choose when you are not hungry
+Go until {your next meal|this evening|tomorrow} without <s|sweets>, or as near as you can~A short stretch is easy to win
++<?shelf>Make a swap for <s|sweets>: {fruit and yogurt|sparkling water|herbal tea|popcorn}~You keep the break and change the filling
++<?order>Make a swap for <s|takeout>: {eggs on toast|quick pasta|a big salad|something frozen}~You keep the break and change the filling
+Have half of your usual <s|sweets>, slowly, and {sit down for it|enjoy it|put the rest away}~Slow and small can taste like more
+When you next think of <s|sweets>, {take a @-minute walk|call someone|step outside}~A craving is often only boredom
+<?shelf>Read the label on {a drink|a snack|a sauce|a cereal} you have often~Surprises hide in ordinary food and drink
++Drink a big glass of {water|cold water with lemon|herbal tea} when a craving starts~Thirst is good at pretending
+Keep your hands busy for [5/10/15] minutes when a craving comes: {draw|tidy|call someone}~Most cravings fade while you are busy
+Have <s|sweets> only {sitting down|after a meal|with company} today~You will notice more and want less
+Skip <s|sweets> {with your next meal|on your next trip out|in one usual moment}~Each break makes the habit a little looser
+Set out something better for {this evening|tomorrow's hungry hour|your next break}~Plan for the craving before it comes`,
+also: `# the {times|places|moods} when cravings are strongest~Then you can meet them with a plan
+Mark {today|this week} on a calendar if you cut down at all~Less is a win, even when it is not zero
+Plan one treat you will really enjoy: {at the weekend|with a friend|after a long day}~A planned treat is not a slip
+Forgive one slip and write {what led to it|what you will do next time|where it happened}~A slip is information, not a failure
+Leave <s|sweets> off {your next shopping list|your next online order|the table}~It is easier to say no once, in the shop
+Tell {someone at home|a friend} what you are cutting down~They can cheer and stop offering
+Notice whether you are {tired|thirsty|bored} when the next craving hits~That may be what you really need to fix`,
 last: `# the swaps you now like better~Those changes will stay by themselves` },
 quit: { it: 'quitting <s|this habit>',
 first: `# your reasons for quitting, biggest one first~On hard days, this list speaks for you
 Plan to ask a doctor or pharmacist about help with quitting~Good help exists, and it makes this easier
 Tell one person you trust that you are quitting~You do not have to do this alone
 # when and where the urge usually comes~Knowing the moment gives you a head start`,
-doing: `When an urge comes, wait 10 minutes and breathe slowly~Urges rise, peak and pass
-Take a @-minute walk when the next urge comes~Moving gives your body something else to do
-Message someone you trust about how today is going~Support makes hard days lighter
-Breathe in for 4 and out for 6, for [2/4/8] minutes~It calms the same nerves the habit used to
-Do something with your hands &: {draw|cook|tidy|play music}~Busy hands forget
-Change one part of the routine around your hardest moment~A new routine has no room for the old one
-Drink a big glass of water, slowly, at the next urge~A small pause is often enough
-# one urge you got past and how you did it~You are collecting proof that you can
-Do [3/5/10] minutes of {stretching|dancing|stairs} to shift your mood~Moving lifts your mood in a healthy way
-Plan what you will say if someone offers~A ready answer is easier than a brave one
-Do one kind thing for yourself that is not <s|the old habit>~You are losing a habit, not your treats`,
-also: `Count the days or hours you have managed, and write it down~Every hour counts and none are lost
-Reread your reasons and add a new one~Reasons grow as you go
-Write a question for your doctor, or book a visit~They have helped many people with this
-If you slipped, write what happened and start again now~Slips are common on the way to stopping
-Look up a free quitting program or group near you~Other people know exactly how this feels`,
+doing: `+When an urge comes, wait {10|15|20} minutes and breathe slowly~Urges rise, peak and pass
+Take a @-minute walk {when the next urge comes|at your hardest time|with someone you like}~Moving gives your body something else to do
++Message {someone you trust|a friend|someone who has quit} about how today is going~Support makes hard days lighter
+Breathe in for 4 and out for {5|6|7}, for [2/4/8] minutes~It calms the same nerves the habit used to
+Do something with your hands &: {draw|cook|tidy|play music|fix something}~Busy hands forget
+Change {the place|the time|the order} of one routine that sets you off~A new routine has no room for the old one
++Drink a big glass of {water|cold water|iced herbal tea}, slowly, at the next urge~A small pause is often enough
+# one urge you got past and {how you did it|what helped|how you felt after}~You are collecting proof that you can
+Do [3/5/10] minutes of {stretching|dancing|stairs|push-ups} to shift your mood~Moving lifts your mood in a healthy way
+Plan what you will say if someone offers: {a joke|a short no|a change of subject}~A ready answer is easier than a brave one
+Do something kind for yourself that is not <s|the old habit>: {a bath|music|a nap|a treat}~You are losing a habit, not your treats
+Clear away {one reminder|one old supply|one tempting number} that makes it easier to go back~A clean space makes a fresh start
+Spend @ minutes somewhere you have never given in: {a park|a library|a friend's place}~Some places already have your back`,
+also: `Count the {days|hours} you have managed, and write it down~Every hour counts and none are lost
+Reread your reasons and {add a new one|read one aloud|put one in your wallet}~Reasons grow as you go
+Write a question for {your doctor|a pharmacist|a quit helpline}, or book a visit~They have helped many people with this
+If you slipped, {start again now|tell someone kind|write what happened} and be gentle~Slips are common on the way to stopping
+Look up a free quitting {program|group|helpline} near you~Other people know exactly how this feels
+Work out what quitting saves you in {money|time|worry}~It is nice to see what quitting gives back
+{Write a kind note|Record a message|Pick a photo} to help you on a hard day~Be as gentle as you would be with a friend
+# one thing that feels better than before: {breath|sleep|taste|mood|money}~Your body notices, and so can you`,
 last: `Thank a person who stood by you this year~You did this together` },
 habit: { it: 'changing this habit',
 first: `Notice the next time you do it, and only notice~You cannot change what you do not see
 # what usually happens right before it~The trigger is the part you can plan for
 Choose something else to do in that moment~An old habit leaves when a new one moves in
 Tell someone kind what you are trying to change~Said out loud, it becomes real`,
-doing: `Catch yourself [once/twice/3 times] today, then do your swap~Catching it is the skill you are building
-Keep your hands busy &: {doodle|fold paper|squeeze a ball}~Busy hands leave less room for old habits
+doing: `+Catch yourself [once/twice/3 times] {today|in the next hour|before the day ends}, then do your swap~Catching it is the skill you are building
+Keep your hands busy for [5/10/15] minutes: {doodle|fold paper|squeeze a ball|knit}~Busy hands leave less room for old habits
 Go the next {hour|half hour|two hours} without it, then notice how you feel~A short stretch is easy to win
-Breathe out slowly {three|five|six} times when you feel the pull~A pause gives you a choice
-Practice your swap [5/10/20] times now, before you need it~Practice makes it ready for the real moment
-Put a mark on paper each time you choose the swap today~Marks turn effort into something you can see
-Take a @-minute walk at your most tempting time~It is hard to keep two habits at once
-# what you were feeling the last time it happened~Habits often look after a feeling
-Ask someone to say a code word when they see it happen~A friendly word works better than nagging
-Choose one {room|hour|place} where you never do it~One free zone can grow
-Spend [3/5/10] minutes doing something that relaxes you~Calm people fall back less often`,
-also: `Count yesterday's good moments and write the number~Small wins count even on messy days
-Forgive one slip and write down what led to it~A slip is a clue, not a verdict
-Plan for the hardest hour of this week~A plan beats a promise
-Notice whether it happens more when you are tired~Rest may be part of the answer`,
++Breathe out slowly {three|five|six} times when you feel the pull~A pause gives you a choice
+Practice your swap [5/10/20] times {now|in front of a mirror|with your eyes closed}~Practice makes it ready for the real moment
+Put a mark on {paper|your hand|a sticky note} each time you choose the swap today~Marks turn effort into something you can see
+Take a @-minute walk {at your most tempting time|when you feel the pull|to clear your head}~It is hard to keep two habits at once
+# what you were {feeling|doing|thinking about} the last time it happened~Habits often look after a feeling
+Ask {a friend|someone at home} to say a code word when they see it happen~A friendly word works better than nagging
+Choose one {room|hour|place|activity} where you never do it~One free zone can grow
+Spend [3/5/10] minutes {stretching|breathing slowly|listening to music} to relax~Calm people fall back less often
+Change one thing about the {place|time|company} where it usually happens~New surroundings wake you up`,
+also: `Count {yesterday's|this morning's|this week's} good moments and write the number~Small wins count even on messy days
+Forgive one slip and write down {what led to it|the place|the time|your mood}~A slip is a clue, not a verdict
+Plan for the hardest {hour|day|place} of this week~A plan beats a promise
+Notice whether it happens more when you are {tired|bored|nervous}~That may be the real thing to fix
+# the best reason to change this: {for you|for someone else|for next year}~Read it when you feel like giving up
+Ask {a friend|a relative|a teacher or coworker} how they changed a habit~Borrow whatever worked for them
+Thank yourself for one time you {stopped|noticed|tried again}~Your brain repeats what gets praised`,
 last: `Write your best trick on a card and keep it~It worked once, so it will work again` },
+daily: { it: '<s|your new habit>',
+first: `Do it once today, in the smallest way you can~The first time is the only hard one
+Choose something you already do every day, and do this right after~Old habits can carry new ones
+Put what you need for it where you will see it~If you see it, you will do it
+# why you want this habit, in one line~A reason helps on the days you forget`,
+doing: `+<do|Do it> right after {you brush your teeth|a meal|you get home|you wash your hands}~A fixed moment remembers it for you
++<?flex><do|Do it> now, before {anything else|you sit down|you open your phone}~Now is easier than later
+<do|Do it>, and notice {how it feels|what helps|what you like about it}~Habits last when they feel good
+<?flex>Do the {tiniest|calmest|quickest} version today, even for one minute~Tiny still keeps the habit alive
+<do|Do it>, then put a {mark on your calendar|coin in a jar|star on a page}~A row of marks is hard to break
+<?flex><do|Do it> at {a new|a quieter|an earlier} time and see if it fits better~The right time makes it nearly automatic
+Put up a {phone reminder|sticky note|sign on a door}, then <dt|do it> once~A nudge works better than memory
++<do|Do it> along with {music|a podcast|someone you like}~Good company makes dull things fun
+Get things ready for tomorrow, then <dt|do it> {today|tonight|before bed}~Tomorrow gets easier before it starts
+<?flex><do|Do it>, a little {longer|better|more carefully} than last time~A small step up keeps it growing
+<do|Do it>, then {tell yourself well done|do a small dance|take a proud breath}~Praise is what tells your brain to repeat it
+Move what you need a little {closer|higher up|nearer the door}, then <dt|do it>~Fewer steps mean fewer excuses`,
+also: `Count how many days you have done it {this month|in the last ten days}~It is probably more than you think
+# what makes you {forget|skip it|put it off}, and one fix~Forgetting usually has the same cause
+Ask {a friend|a relative|a neighbor} which small habit changed their life~Good habits are worth borrowing
+Check that you have what you need for {the next two weeks|a trip|a busy week}~Running out is how habits end
+Plan how you will keep it up on a {trip|sick day|busy day}~Habits break on odd days, so plan for one
+Teach the habit to {a friend|someone at home}~Teaching it makes it yours`,
+last: `# what this small habit has changed for you~Small things done daily are not small` },
 save: { it: 'your savings',
 first: `Write "<n|My savings>" on a jar, a note or your bank app~A goal with a name is harder to spend
 # what you have saved so far, even if it is zero~Every total starts somewhere
 List what you spent in the last [2/3/7] days~You cannot steer what you cannot see
 Choose a weekly amount so small that it feels easy~Easy amounts get saved, and big ones get skipped`,
-doing: `Move {a little|a few coins|your weekly amount} into your savings now~It is the moving that builds the habit
-Skip one small {snack|drink|online order} today and save what it costs~Little leaks are the easiest to fix
-# everything you spend today~Writing it down makes you think twice
+doing: `+Move {a little|a few coins|what you did not spend yesterday} into your savings now~It is the moving that builds the habit ^ Move {your weekly amount|a bit more than last time|the price of one treat} into savings~A little more than last month is how it grows
++Skip one small {snack|drink|online order|impulse buy} and save what it costs~Little leaks are the easiest to fix
+# everything you spend {tomorrow|on food tomorrow|over the next two days}~Writing it down makes you think twice
 Look through [one/two/four] {bag|coat|drawer|jar}(s) for coins to save~Found money is the easiest to save
-Pick one thing you want and wait {a day|three days|a week} to buy it~Many wants fade when you let them wait
-Look through your {subscriptions|bank app|receipts} for something to cancel~One cancellation saves you money every month
-Plan [one/two/four] meals from food you already have~Your cupboard is a small savings account
-Find one thing at home you could sell~It clears a shelf and fills the jar
-Choose one no-spend {evening|day|weekend} this week~A short rule is easy to keep
-Borrow, mend or swap one thing instead of buying it~The cheapest thing is the one you already have
-# one free thing to do this {weekend|week}~Good times do not all have a price`,
-also: `Add up your savings and write down the new total~Watching it grow is the fun part
+Pick one thing you want and wait {two days|three days|a week} to buy it~Many wants fade when you let them wait
+Check your {subscriptions|phone plan|app store payments|insurance} for a cheaper choice~One change saves you money every month
+<?m10>Plan {two lunches|two dinners|a day of meals} from food you already have~Your cupboard is a small savings account
+Find {a book|some clothes|a gadget|a game|a piece of furniture} you could sell~It clears a shelf and fills the jar
+Compare two prices for {soap or shampoo|your phone plan|a food you buy weekly|cleaning supplies}~Two minutes of looking can pay you all year
++Choose one {evening|day|afternoon} this week to spend nothing~A short rule is easy to keep
+{Borrow|Mend|Swap|Make} one thing instead of buying it~The cheapest thing is the one you already have
+Unsubscribe from [2/4/8] {shopping emails|sale alerts|store apps}~An offer you never see costs nothing
+Plan a free {evening|outing|game night|picnic} with someone you like~Good times do not all have a price`,
+also: `Add up {your savings|this month's savings|your coins} and write down the total~Watching it grow is the fun part
+{Color in|Draw|Update} a savings chart up to today's total~A picture makes the distance feel shorter
 Check whether your savings can move by themselves each {payday|month}~Saving you do not see is saving you do not miss
-Write <wk> on your list as this week's target~<per>
-Plan next week's spending: needs first, then saving, then fun~Order matters more than the amounts`,
+<?wk>Write <wk> on your list as this week's target~<per>
+Plan {next week's|the weekend's|next month's} spending: needs, saving, then fun~Order matters more than the amounts
+# your biggest spending {trigger|temptation|leak} this month~Tired, bored and hungry are common ones
+Ask {a relative|a friend|someone thrifty} for their best saving habit~Most good habits are borrowed
+Put a picture of what you are saving for near your {wallet|bank card|front door}~A picture of the reason beats willpower`,
+path: `Save your first small milestone, and write the date on it~First ones are the hardest
+Raise your weekly amount by a tiny bit~You will hardly feel it, and it adds up
+<?n>Work out how far you are toward <n>, as a fraction~Fractions make a big number feel close
+Try one whole weekend of free fun, and save what you kept~You now know you can
+<?n>Mark the halfway point to <n> on your chart~Half is a place worth seeing
+Find one yearly bill to lower, and save the difference~One phone call can beat a month of small skips
+Sell one thing, and put all of it into savings~A full jump on the chart feels great
+Set a rule for surprise money, such as half to savings~Decide before it arrives
+<?n>Work out what is left to reach <n>, and split it by week~A last stretch is easier in small pieces`,
 last: `Count everything you saved and write it somewhere proud~Every bit of that was a choice you made` },
-debt: { it: 'paying off your debt',
-first: `List every debt on one page: who and how much~A written list is less scary than a guessed one
-# the next payment date for each debt~No surprises means fewer fees
-Choose one debt to focus on first~One clear target keeps you moving
+debt: { it: 'paying off <s|your debt>',
+first: `<?many>List every debt on one page: who and how much~A written list is less scary than a guessed one
+<?single># what you owe, the interest rate and the smallest payment~Now you know exactly what you are beating
+# your next payment date where you will see it~No surprises means fewer fees
+List what you spent in the last [2/3/7] days~You are looking for small amounts to free up
 Find a free, trusted debt advice service near you~You do not have to work this out alone`,
-doing: `Put {a little|anything you can spare|a few coins} toward your chosen debt today~Every bit shortens the road
-Skip one small purchase today and set the money aside~Small amounts do real work here
-Look for a {subscription|fee|bill} you could cancel or lower~One cut keeps helping every month
-# everything you spend today~Writing it down slows spending gently
-Plan [one/two/four] meals from food you already have~Food is the easiest bill to shrink
-Find one thing at home you could sell this week~It clears a shelf and some of the debt
-Compare the price of one {bill|weekly purchase} with another provider~A few minutes can save you money all year
-Check that your next payment is ready to go~Paying on time avoids extra costs
-Wait {a day|three days|a week} before buying something you want~Wanting often passes and debt does not
-Plan what to say to ask a lender for better terms~Asking is normal, and they hear it every day
-Choose one no-spend {evening|day} this week~A short rule is easy to keep
-# one free thing to do this {weekend|week}~You still get to have a life`,
-also: `Update your list with today's balances~Watch for the first number to shrink
-Learn what the interest rate on one debt means~Knowing the rate tells you which one to clear first
-Talk with someone you trust about how it is going~Money worries get lighter when shared
-Plan next week's spending: needs, payments, then fun~A little fun keeps the plan alive`,
+doing: `+Put {a little|a few coins|what you did not spend yesterday} toward <s|your debt> today~Every bit shortens the road ^ Put {a bit more than last time|the price of one treat|any extra money} toward <s|your debt>~Bigger bites, shorter road
++Skip one small {snack|drink|online order|purchase} and set the money aside for this~Small amounts do real work here
+Check your {subscriptions|phone plan|insurance|streaming services} for a cheaper choice~One cut keeps helping every month
+# everything you spend {tomorrow|on food tomorrow|over the next two days}~Writing it down slows spending gently
+<?m10>Plan {two lunches|two dinners|a day of meals} from food you already have~Food is the easiest bill to shrink
+Find {a book|some clothes|a gadget|a game|a piece of furniture} you could sell~It clears a shelf and some of the debt
+Compare two prices for {soap or shampoo|a food you buy weekly|cleaning supplies|fuel or travel}~A few minutes can save you money all year
+Check that your next payment {is ready to go|covers more than the minimum|leaves on the right day}~Paying on time avoids extra costs
+Wait {two days|three days|a week} before buying something you want~Wanting often passes and debt does not
+# what to say to {ask for a lower rate|ask about a fee|ask for a better plan}~Asking is normal, and they hear it every day
++Choose one {evening|day|afternoon} this week to spend nothing~A short rule is easy to keep
+Plan a free {evening|outing|game night|picnic} with someone you like~You still get to have a life`,
+also: `{Update|Write down|Check} today's balance and watch the number shrink~Smaller is smaller, even by a little
+{Color in|Draw|Update} a chart for each bit you have paid~Progress you can see keeps you going
+Learn what {interest|a late fee|only paying the minimum} really costs you~It shows you why extra payments help
+Talk with {a friend|a relative|a free adviser} you trust about money worries~They get lighter when shared
+Plan {next week's|the weekend's|next month's} spending: needs, payments, then fun~A little fun keeps the plan alive
+Turn off {shopping emails|sale alerts|saved cards on shopping sites}~An offer you never see costs nothing
+# what you will {do|buy|stop worrying about} when this debt is gone~Something good is waiting at the end`,
 last: `# how much you have paid off this year~That is money you never have to pay again` },
+tidy: { it: 'your tidy home',
+first: `Choose the one spot that bothers you most~Fixing that one will feel best
+Take a photo of that spot as it is~You will love the after picture
+Put a box by the door for things to give away~It makes letting go easy
+Clear one small surface completely~One clear surface changes a room`,
+doing: `+Clear out {one drawer|a bathroom shelf|a kitchen shelf|a coat rack|a medicine cabinet|under the sink} &~Small spaces give quick wins
+Find [3/5/10] {clothes|kitchen things|books|toys or games|cables} to give away~Someone else will love them
++Reset {the kitchen counter|the table|the sofa|your desk|the bathroom sink} in [5/10/10] minutes~A reset today keeps the mess from growing
+Put away [10/20/40] things in {the living room|your bedroom|the kitchen|the hallway}~Count them, and it becomes a game
+Sort {papers|cables|socks|old mail|pens|spices|batteries} &~One kind of thing at a time is easy
+Throw out [5/10/15] things that are {broken|empty|expired|dried up}~Nobody will miss them
+Go through [5/10/20] {pieces of clothing|books|mugs or plates|shoes|towels} and keep the best~Keep what earns its place
+Tidy the floor of {one room|the hallway|your car|the closet|the laundry area} &~Clear floors make rooms feel bigger
+Give {your keys|the mail|chargers|bags|scissors} a proper home~Things with a home put themselves away
++Clean {a mirror|the sink|the stove top|one window|a light switch or two} until it shines~A little shine lifts a whole room
+Clear [20/50/100] {photos|files|emails|downloads} you do not need~Digital clutter weighs something too
+Put a full box or bag {by the door|in the car|on its way out}~It only counts once it leaves`,
+also: `Ask people at home to put away {three|four|five} things each~Many hands make a quick job
+# what keeps landing {in the wrong place|on the floor|on the table}, and why~It probably needs a closer home
+Sit in your tidiest spot for 5 minutes and {enjoy it|plan the next one|have a drink}~This is what all the sorting is for
+Find a {charity|neighbor|repair shop|library} for something you are letting go~It is easier when you know where it goes
+Photograph {your first spot|your worst shelf|one tidy drawer} and compare it with before~The proof is in the pictures
+List the next [three/four/six] {spots|shelves|boxes} to tackle~One line per spot is plenty
+Make one rule, such as {one thing in, one thing out|no dishes overnight|clothes off the floor}~A simple rule keeps the work from coming back`,
+last: `Give away your last box of the year~Start the new year with room to spare` },
+home: { it: 'your home project',
+first: `# what finished looks like for <s|the job>~You need to know when you can stop
+Take photos of how it looks now~The before picture is half the joy
+List every step for <s|the job> that you can think of~Long lists are less scary than vague worries
+Measure what needs measuring and write it down~Good measuring saves money and trips`,
+doing: `{Do the next small step on|Clean up around|Plan the order of work for|Give some care to} <s|the job> &~Small steps finish homes
++Clean or prepare one {wall|surface|corner|floor area} for the work~Good preparation is most of a good finish
++Fix one small thing: {a loose screw|a squeaky hinge|a scuff|a dripping tap|a sticky drawer}~Little repairs build your confidence
+Gather or order {the tools|the materials|the small parts|the safety gear} for the next step~Nothing stops work like a missing screw
+Test a {color|layout|material|finish} in a small spot~A test is cheaper than a mistake
+Watch a guide on {measuring|preparing a surface|the next step|a tool you will use}~Ten minutes of watching saves an hour of fixing
+Work & on the {edges|messy part|part you keep avoiding}~It is often smaller than it looks
++Sort and put away {tools|paint and brushes|offcuts and leftovers|screws and nails} &~A clear space is safer and quicker
+Compare [two/three/four] prices for {materials|a tool|a helper|delivery}~A few minutes can save a lot
+Draw {the next stage|the room|one detail|where things will go}, with measurements~Mistakes are free on paper
+Finish one tiny {edge|corner|detail|patch} completely~Finished bits keep your spirits up
+Decide on {a color|a handle or fitting|a light|a layout} you have been going back and forth on~A decision gets everything moving`,
+also: `Photograph {today's progress|the room from the door|one finished detail}~You will forget how far it has come
+# what you have {spent so far|left to buy|learned the hard way}~No surprises at the end
+Ask someone handy to look at {your plan|one problem|your measurements}~One question can save a weekend
+Check whether {wiring|plumbing|gas|a wall} needs a professional~Knowing your limits is good building
+Choose the next {weekend job|one-hour job|rainy-day job} and what it needs~A ready Saturday gets more done
+Check your safety gear: {gloves|glasses|a mask|a steady ladder}~Careful hands finish the job
+Show {a friend|a neighbor|a relative} the before and the now~Their face will tell you`,
+last: `Put the before and after photos side by side~Look what you did` },
 read: { it: 'your reading',
-first: `Put <s|a book you want to read> somewhere you will see it~A visible book gets opened
+first: `Put a book you want to read somewhere you will see it~A visible book gets opened
 Read one page, right now~One page a day is already a reading habit
 Choose your reading spot and the time of day~The same chair and time make it automatic
 List [3/5/8] books you truly want to read~Wanting to read it matters more than feeling you should`,
-doing: `Read <s|your book> &~Steady minutes finish whole books
-Read [3/6/12] pages with your phone in another room~A quiet room makes pages go faster
-Read to the end of {a chapter|a scene|a section}, or &~Stopping at a good spot makes it easy to return
-Read [one page/two pages/three pages] aloud, slowly~Hearing the words brings them to life
+doing: `+Read <s|your book> & {in a quiet corner|with a warm drink|by good light|somewhere comfortable}~Steady minutes finish whole books
+Read [3/6/12] pages with your phone {in another room|in a drawer|switched off}~A quiet room makes pages go faster
+Read to the end of {a chapter|a scene|a section}, or for @ minutes~Stopping at a good spot makes it easy to return
+Read [one page/two pages/three pages] aloud, {slowly|to someone|as if on stage|in a whisper}~Hearing the words brings them to life
 Read & {outside|in a café or park|in your favorite chair|by a window}~A new place wakes up your attention
-Listen to an audiobook & while you {walk|tidy|cook}~Listening is reading too
-Reread a favorite page, then read on for [4/9/18] minutes~Good pages are worth a second visit
-Read & before you {open any app|turn on the TV|go to sleep}~Books first is a rule that works
-Carry your book today and read in one waiting moment~Waiting time is free reading time
-Read &, then guess what happens next~Guessing keeps you turning pages
-Read something short &: {a poem|an article|a short story}~Short pieces count, and they refresh you`,
-also: `Write two sentences about what you have read lately~Writing a little helps you remember a lot
-Ask a friend which book they could not put down~The best book lists come from friends
+Listen to an audiobook & while you {walk|tidy|cook|rest your eyes}~Listening is reading too
+Reread {a favorite page|the last page you read|the first page}, then read on for [4/9/18] minutes~Good pages are worth a second visit
+Read & before you {open any app|turn on the TV|go to sleep|check messages}~Books first is a rule that works
+Read [4/8/15] pages and mark one {line you like|word to look up|idea to keep}~A marked line is easy to find again
++Take a book with you and read while you {wait|travel|have a break}~Waiting time is free reading time
+Read &, then {guess what happens next|picture one scene|sum it up in one line}~It keeps your mind inside the book
++Read something short &: {a poem|an article|a short story|a few pages of a comic}~Short pieces count, and they refresh you
+Read [3/6/12] pages by {a new author|someone from another country|an old favorite}~A change of voice keeps reading fresh`,
+also: `Write two sentences about {a character|an idea|the best page} in what you read lately~Writing a little helps you remember a lot
+Ask {a friend|a librarian|a relative|a teacher} which book they could not put down~The best book lists come from people
+Look up your library's {opening hours|free e-books|reading groups}~Free books make reading easy to keep up
 Give up on a book you are not enjoying, guilt free~Life is short and good books are many
-Choose your next book and put it on top of the pile~No gap between books means no gap in the habit
-Work out your pace: <pace> gets you to <n>~A small number per week feels very possible`,
+Tell someone about your book in {one minute|three sentences|five words}~Explaining it makes it stick
+Choose your next {book|short book|very different book} and put it on top of the pile~No gap between books means no gap in the habit
+Copy one {line|word|question} you love into a notebook~A year from now that page will be a treasure
+<?n>Work out your pace: <pace> gets you to <n>~A small number per week feels very possible`,
 last: `List every book you read this year, with a star by the best~That list is a small autobiography` },
 write: { it: 'your <s|writing>',
 first: `Write one true sentence about why you want to write this~That sentence is your compass
 Choose where and when you will write, and clear the spot~The same seat makes the words come sooner
-Write the worst first paragraph you can, on purpose~Now the blank page cannot scare you
+<?made># who is in your <s|stories>, and one thing about each person~People are where every good story starts
+Write the worst first lines you can, on purpose~Now the blank page cannot scare you
 List [5/8/12] things your <s|writing> could be about~Ideas show up once you start counting`,
-doing: `Write [80/150/300] words of your <s|writing>, without editing~You can fix a bad page but not an empty one
+doing: `<?prose>Write [60/120/250] words about %~You can fix a bad page but not an empty one ^ Write [80/160/320] words that follow on from your last page~Pages are starting to join up ^ Write [90/180/360] words of a part you have been saving~You are ready for the hard bits now
+<?verse>Write [4/8/14] lines of a new <verse> about %~You can fix a bad line but not an empty one
 Write & about %~A small target gets you past the blank page
-Write the next {bit|moment|idea} by hand &~Slower words are often better words
-Pick up your last sentence and keep going &~Starting in the middle is easier than starting
-Describe a {place|person|sound|smell} in [3/5/8] sentences~Details make readers believe you
-Write the part you are most excited about, @ minutes~You are allowed to skip ahead
-Rewrite [one paragraph/two paragraphs/one page] to sound more like you~Your own voice is why people read
-Set a timer & and do not let the pen stop~Speed outruns the inner critic
++Write the next {bit|moment|idea|sentence or two} by hand for [5/10/15] minutes~Slower words are often better words
+Describe a {place|person|sound|smell|meal|room} in [3/5/8] sentences~Details make readers believe you
+Write the part you are most {excited|curious|nervous} about, @ minutes~You are allowed to skip ahead
+<?prose>Rewrite [one paragraph/two paragraphs/one page] to {sound more like you|say it more simply|add one clear detail}~Your own voice is why people read
++Set a timer & and {do not let the pen stop|write without deleting|forget about spelling}~Speed outruns the inner critic
 Write [three/five/eight] possible {first lines|last lines|titles}~The good one often comes near the end
-Cut [20/50/100] words that are not needed~Shorter is nearly always stronger ^ Cut [30/80/150] words from an older page~You will see it with fresh eyes now
-Write a page that starts with {"I remember"|"Nobody knew"|"It began when"}, @ minutes~A given start frees your mind for the rest`,
-also: `Read a page by a writer you admire and note one trick~Good writers are free teachers
-Read your last page aloud and mark where you stumble~Your ear catches what your eye forgives
-Send a page to someone kind and ask what they liked~Praise tells you what to do more of
-Back up your writing in a second place~Five dull minutes protect a whole year`,
+<?prose>Cut [20/50/100] words {that repeat|that say nothing|from your longest sentences}~Shorter is nearly always stronger
+Write @ minutes starting with {"I remember"|"Nobody knew"|"It began when"|"The last time"}~A given start frees your mind for the rest
+<?made>Write [5/10/20] lines where two people {argue|share a secret|meet by chance} and say it aloud~Talk shows who people really are
+<?verse>Read a <verse> you love, then borrow its {shape|rhythm|first word} for [4/6/10] lines~Borrowing shapes is how writers learn
+<?verse>Find [3/5/8] words that rhyme or chime with {a color|a name|a place} you love~Sound can lead you to a new idea
+<?verse>Take one {line|word|verse} out of a <verse> and see if it gets stronger~Every line has to earn its place
+<?life>Look at an old {photo|letter|object} and write down what you remember, @ minutes~Objects unlock stories
+<?life>Ask {a relative|an old friend|someone who was there} one question about the past~You may be the one who saves the story
+Ask "{What happens next?|Why does it matter?|What did it smell like?}" and write the answer, @ minutes~Questions pull the next words out`,
+also: `Read a page by a writer you admire and note one {trick|strong verb|good ending}~Good writers are free teachers
+Read your {last page|first page|favorite page} aloud and mark where you stumble~Your ear catches what your eye forgives
+Outline the next {part|section|few pages} in [3/5/8] short lines~A little map makes tomorrow easy
+Send a page to someone kind and ask what they {liked|pictured|wanted more of}~Praise tells you what to do more of
+{Back up your writing in a second place|Number your pages or files|Date your newest pages}~Five dull minutes protect a whole year
+Take a {walk|shower|quiet drink} without your phone and let ideas come~Writing also happens away from the desk
+Carry a notebook today and catch one {line you overhear|odd name|small scene}~The world is full of good lines
+# {where you will begin next time|the next question to answer|one scene to come}~You will sit down already knowing the first step`,
+path: `Put your best pages so far in order~You have more than you think
+Finish a rough version of one whole part~Whole and rough beats perfect and half done
+Read everything you have from start to finish, with no pen~First, meet it like a reader
+List the [3/5/7] parts that are still missing~Now the shape of it is clear
+Write a one-line description of your <s|writing>~If you can say it in a line, you know what it is
+Choose the weakest part and rewrite its first [three/five/eight] lines~New openings fix old problems
+Finish the part you have been putting off, roughly~The hardest corner is behind you
+Choose a title, even if you change it later~A name makes it real
+Ask one person to read a longer piece~It is ready for eyes other than yours`,
 last: `Read your first page and your latest page side by side~You can see a writer growing` },
 journal: { it: 'your journal',
 first: `Put a notebook and pen where you will see them~An open notebook is half an invitation
 Write today's date and one sentence about today~That is a journal entry, and you have a journal
 Choose a time for writing: waking, lunch or bedtime~A set time means you never have to decide
 Make a list of [5/8/12] questions to ask yourself this year~On blank days you can pick one`,
-doing: `Write & about {the best part|the strangest part|the quietest part} of today~Days you write down do not disappear
-Finish this line: "{Lately I notice|I wish people knew|I feel most like myself when}"~A given start gets you past the blank page
-List [3/5/8] small things you are glad about~Looking for good things helps you see more of them
-Write a letter to {your younger self|a friend|yourself in ten years} &~You will not send it, so you can be honest
+doing: `+Write & about {the best part|the strangest part|the quietest part|the hardest part} of your day~Days you write down do not disappear
+Finish this line: "{Lately I notice|I wish people knew|I feel most like myself when|I used to think}"~A given start gets you past the blank page
++List [3/5/8] {small things you are glad about|sounds from today|things you are looking forward to}~Looking for good things helps you see more of them
+Write a letter to {your younger self|a friend|yourself in ten years|someone you miss} &~You will not send it, so you can be honest
 Describe one {meal|room|conversation|walk} from this week in detail~Details are what you will want back later
-Write out a worry, then one small thing you could do~Worries shrink when they have edges
-Write whatever comes & without stopping~Nobody is grading this
-Draw {your day|your mood|this room} and add three words~A journal can hold more than sentences
-Write about someone who {helped|surprised|taught} you, @ minutes~People make the best pages
+Write out a {worry|question|decision}, then one small thing you could do~Worries shrink when they have edges
+Write whatever comes & {without stopping|without rereading|in any order you like}~Nobody is grading this
+Draw {your day|your mood|this room|your breakfast} and add three words~A journal can hold more than sentences
+Write about someone who {helped|surprised|taught|annoyed} you, @ minutes~People make the best pages
 Write about a {song|smell|photo|place} and what it brings back, @ minutes~Memories come back when you call them
-Write [3/5/8] lines about what you want more of~Your own pages are good at giving advice`,
-also: `Read an entry from a month or more ago~You will be surprised by what you forgot
-Tape a photo, ticket or leaf onto a page~Small souvenirs bring a page to life
-Take your journal somewhere new and write two lines~New places loosen new thoughts
-Rest today: one word for the day is enough~Short entries keep the habit alive`,
+Write [3/5/8] lines about what you want {more of|less of|to remember from this month}~Your own pages are good at giving advice
++Copy down one line you {heard|read|said} this week and say why it stayed with you~Other people's words can open up your own`,
+also: `Read an entry from {a month ago|your first weeks|a day you have forgotten}~You will be surprised by what you forgot
+Underline one sentence you are {proud of|surprised by|glad you wrote}~You are a better writer than you think
+Tape a {photo|ticket|leaf|note} onto a page~Small souvenirs bring a page to life
+Take your journal {outside|to a café|to another room} and write two lines~New places loosen new thoughts
+Ask {someone older|a friend|someone at home} for one story, and write it down~You may be the one who saves it
+Count your {entries|pages|favorite lines} so far and write the number~Ordinary days become a book this way
+Rest today: one {word|sketch|line} for the day is enough~Short entries keep the habit alive`,
 last: `Read from the first page and mark [3/5/8] favorite entries~You have written the story of your year` },
 language: { it: 'your <s|language> practice',
-first: `Learn to say hello, please and thank you in <s|the language>~You can already be polite, which is a real start
+first: `<?new>Learn to say hello, please and thank you in <s|the language>~You can already be polite, which is a real start
+<?going># three moments when you wish your <s|language> were better~Those are the words worth learning first
 # one person or place you want to use <s|it> with~A real reason keeps you practicing
 Choose one app, book or course for <s|the language> and open it~One is plenty, and you can change later
-<?voice>Put [3/5/8] labels on things at home in <s|the language>~Your kitchen is now a classroom`,
-doing: `<?voice>Say [5/10/15] words about % aloud, twice each~Speaking early makes speaking easy
-<?voice>Learn [3/5/8] <s|new> words for %~A few good words a day become hundreds
-Cover the meanings and test yourself on [5/10/20] old words~Trying to remember is what makes it stick
-<?voice>Listen to a <s|new> {song|podcast|cartoon|news clip} &~Your ear learns the rhythm before the meaning
+<?new><?voice>Learn to say your name and where you live~These are the first words you will need
+<?going><?voice>Record yourself talking for one minute, and save it~You will love hearing the difference later`,
+doing: `+<?voice>Say [5/10/15] words about % aloud, twice each~Speaking early makes speaking easy ^ Say [3/5/8] full sentences about % aloud~Whole sentences now, not only words ^ Talk about % for [1/2/3] minute(s) without stopping~In your first week this was impossible
+<?voice>Learn [3/5/8] <s|new> words or phrases about %~A few good words a day become hundreds
++Cover the meanings and recall [5/10/20] words about %~Trying to remember is what makes it stick
+<?voice>Listen to a <s|new> {song|podcast|cartoon|news clip|interview} & and catch {three|four|five} words~Your ear learns the rhythm before the meaning
 <?voice>Write [2/4/8] sentences about % in <s|the language>~Using a word once beats reading it ten times
-Do a lesson in your app or book &~Steady lessons keep you moving forward
 <?sign>Learn [3/5/8] signs for %~A few good signs a day become hundreds
 <?sign>Sign [2/4/8] short sentences about %~Using a sign once beats watching it ten times
 <?sign>Retell a {short story|joke|memory|film} in sign language, @ minutes~Stories teach you to use the space around you
 <?sign>Practice signing about % in a mirror &~You will see exactly what others see
 <?sign>Fingerspell [5/10/15] words about %, slowly and clearly~Clear is better than fast
-<?sign>Watch someone sign &, with captions if you like~Faces and hands speak together
-<?voice>Repeat after a native speaker &, copying the tune~Copying the melody fixes half your accent
-Describe {your day|this room|your lunch|a photo} in <s|the language> for [1/2/4] minute(s)~Use the words you have and go around the gaps
-<?voice>Read [3/6/12] lines of a {children's story|menu|comic|news page} in <s|the language>~Easy reading teaches grammar quietly
-Have a pretend chat about % for [2/4/8] minutes, both sides~You get to rehearse before it is real
-<?voice>Watch @ minutes of a show in <s|the language>, with captions~Stories carry words into your memory ^ Watch @ minutes of a show in <s|the language>, no captions~You will catch more than you expect`,
-also: `Review this week's words and star the stubborn ones~Stubborn words only need a few more meetings
-<?voice>Message someone who speaks <s|the language>, even with one line~Most people love it when you try
-<?voice>Record yourself speaking for one minute and save it~In a few months this will make you smile
-<?voice>Switch one app or game to <s|the language> for today~You know the buttons, so the words teach themselves
-<?sign>Find a class, club or video channel led by deaf signers~Learn from the people whose language it is
-<?voice>Learn one <s|local> saying and when people use it~Sayings carry a whole culture in a line`,
+<?sign>Watch {a story|a chat|the news|a joke} in sign language &, captions or not~Faces and hands speak together
+Do a lesson on {words|grammar|everyday phrases|listening} in your app or book &~Steady lessons keep you moving forward
+<?voice>Repeat after {a native speaker|a film scene|a podcast host|a song} &, copying the tune~Copying the melody fixes half your accent
+Describe {your day|this room|your lunch|a photo|your street} in <s|the language> for [1/2/4] minute(s)~Use the words you have and go around the gaps
+<?voice>Read [3/6/12] lines of a {children's story|menu|comic|news page|recipe} in <s|the language>~Easy reading teaches grammar quietly
+<?casual>Act out {ordering food|meeting someone new|asking the way|calling a friend} for [2/4/8] minutes~You get to rehearse before it is real ^ Act out {a job interview|solving a problem|telling a story|giving your opinion} for [2/4/8] minutes~Harder talks, because you are ready for them
+<?work>Act out {a phone call|a team meeting|asking your boss something|helping a customer} for [2/4/8] minutes~You get to rehearse before it is real
+<?voice>Watch [5/10/20] minutes of {a cartoon|a cooking show|a series} in <s|the language>, with captions~Stories carry words into your memory ^ Watch [5/10/20] minutes of {a film|a series|the news} in <s|the language>, no captions~You will catch more than you expect`,
+also: `Review {this week's|last week's|last month's} words and star the stubborn ones~Stubborn words only need a few more meetings
+<?voice>Message someone who speaks <s|the language> {about your day|to ask a question|with a photo}~Most people love it when you try
+<?voice>Record yourself {telling a story|describing today|reading aloud} for one minute~In a few months this will make you smile
+<?voice>Switch {one app|one game|your phone|your maps} to <s|the language> until tomorrow~You know the buttons, so the words teach themselves
+<?sign>Find a {class|club|video channel} led by deaf signers~Learn from the people whose language it is
+<?voice>Learn one <s|local> {saying|joke|song line} and when people use it~It carries a whole culture in a line
+Make [5/10/15] cards for {words you forget|useful phrases|tricky verbs}~Small sets get finished
+# three things you can {say|understand|read} now but could not before~Progress hides unless you list it
+Look for a <s|language> {speaker|class|club|online group} to practice with~Real talk is where it comes alive`,
+path: `Introduce yourself in [three/five/seven] sentences without notes~That is a real conversation starter
+Tell a short story about yesterday in <s|the language>~The past is a big door to open
+Have a real exchange with someone, even two lines long~This is what all those words were for
+<?voice>Read a whole short story or article in <s|the language>~Finishing one shows you that you can
+Explain how to make your favorite dish in <s|the language>~If you can teach it, you can speak
+Give your opinion on something, with two reasons~Now you are more than polite
+Spend a whole @ minutes using only <s|the language>~Your head has to switch over
+Tell someone about your plans for next year in <s|the language>~The future, in your new words`,
 last: `<?sign>Record yourself signing a short message about your year~Your hands know so much more now
 <?voice>Write a short note in <s|the language> about your year~In your first week you could not have written it` },
 instrument: { it: 'your <s|music> practice',
 first: `<?hands>Leave <i|your instrument> out where you can reach it~If it is out, it gets played
 Tune or warm up, then play or sing one sound you like~You have already made music
 Choose one song you would love to <w|play> this year~A song you love pulls you through the scales
-Pick a daily practice time the neighbors can live with~A regular slot means less deciding`,
-doing: `Practice % &~Small daily practice is how hands and ears learn
-<v|Play> the hardest [bar/two bars/four bars] slowly, [5/8/12] times~Slow and right turns into fast and right
-<v|Play> along with a slow {drum beat|metronome|recording} &~Steady time makes simple music sound good
+Find a beginner lesson that suits you and save it~One good teacher beats twenty open tabs`,
+doing: `+Practice % &~Small daily practice is how your body learns
+<v|Play> the hardest {line|bar|change} of your song slowly, [5/8/12] times~Slow and right turns into fast and right
+<v|Play> along with {a slow drum beat|a metronome|a recording|a backing track} &~Steady time makes simple music sound good
 Work on %, very slowly, &~Your body remembers whatever you repeat, so go gently
-<v|Play> a song you already know, for fun, &~Joy is part of practice
-Learn the next [one line/two lines/verse] of your song~Songs are built from little pieces
++<v|Play> {an old favorite|the first song you learned|whatever you like} &, just for fun~Joy is part of practice
+Learn the next [line/two lines/verse] of {your song|a song you love|a holiday song}~Songs are built from little pieces
 Give @ minutes to %, with {loose shoulders|a quiet sound|a steady beat}~One thing to focus on is plenty
-Make up your own {tune|rhythm|ending} for [3/6/12] minutes~You are allowed to invent
-Work out the first notes of {a TV theme|a favorite song|a nursery rhyme} by ear~Your ear gets better every time you guess
-Join two parts of your song without stopping, [3/5/10] tries~The gaps between parts are where songs fall apart
-<v|Play> your piece once {very quietly|very slowly|with lots of feeling}~It shows you the piece in a new light`,
-also: `Record one minute of your music and save it with the date~You cannot hear yourself improve day by day
-Listen closely to a musician you admire~You learn to play what you love to hear
-Play or sing something for one person~Sharing it makes it music
-Rest your hands or voice, and just listen to an album~Rest lets new skills settle`,
++Make up your own {tune|rhythm|ending|lullaby} for [3/6/12] minutes~You are allowed to invent
+Work out the first notes of {a TV theme|a favorite song|a nursery rhyme|a ringtone} by ear~Your ear gets better every time you guess
+Join {the verse and chorus|two hard bars|the start and middle} without stopping, [3/5/10] tries~The gaps between parts are where songs fall apart
+<v|Play> your piece once {very quietly|very slowly|with lots of feeling|as if on stage}~It shows you the piece in a new light
+Practice % with your eyes closed for [2/4/8] minutes~Your ears take over when your eyes rest`,
+also: `Record one minute of {your song|a warm-up|your tune} and save it with the date~You cannot hear yourself improve day by day
+Listen closely to a musician you admire and note {the rhythm|the breathing|one nice trick}~You learn to play what you love to hear
+Play or sing something for {one person|a pet|a friend on the phone}~Sharing it makes it music
+Rest your hands and voice, and listen to {an album|a live show|something new to you}~Rest lets new skills settle
+{Clean|Tidy|Add a nice light to} your music space~Cared-for things get used
+# the one {spot|change|rhythm} that keeps tripping you up~Naming it turns it into your next practice
+Learn what one new music {symbol|word|chord name} means~Every symbol opens up more songs`,
+path: `<v|Play> one short song from start to finish, mistakes and all~Finishing is a skill of its own
+<v|Play> a whole song along with the recording~Keeping up means you have the time in you
+Learn a second song that is a little harder~You are ready for more
+<v|Play> two songs in a row without stopping~That is the start of a set
+Learn a song in a style you have never tried~New styles teach you new tricks
+<v|Play> a song for someone from start to finish~A kind listener changes how you play
+Learn a song from memory and put the notes away~Now it is really yours
+Record a song you are proud of~Save it where you will find it
+Put together a set of three songs~That is a small concert`,
 last: `Record your best song and listen to your first recording~That is a whole year you can hear` },
 draw: { it: 'your art',
 first: `Put a pencil and paper where you usually sit~When they are close, you will use them
 Draw a cup in two minutes, and keep it however it looks~You will enjoy finding this one in December
 Choose one sketchbook just for this goal~Filling one book is a lovely target
 Fill [half a page/a page/two pages] with lines, circles and boxes~Every drawing is made of these`,
-doing: `<v|Draw> % in @ minutes~Ordinary things make the best practice
+doing: `+<v|Draw> % in @ minutes~Ordinary things make the best practice
 Make [3/5/10] one-minute sketches of %~Quick sketches teach you what matters
-Draw your hand in {a fist|a wave|holding something} &~If you can draw hands, you can draw anything
-Shade a {ball|box|cone|cup} with light from one side, @ minutes~Shadows make flat shapes stand up
+Draw your hand {in a fist|waving|holding something|pointing} &~If you can draw hands, you can draw anything
+Shade a {ball|box|cone|cup} with light from {one side|above|behind}, @ minutes~Shadows make flat shapes stand up
 Draw % without looking at the paper, then once more looking~It trains your eye to really see
-Copy a small part of a picture you love &~Copying is how artists have always learned
-<v|Draw> the same {cup|plant|shoe} you did before, @ minutes~Repeating a subject shows your progress
-<v|Draw> {a place you remember|a made-up animal|a dream}, @ minutes~Imagination needs practice too
-Use only {two colors|three shades|one thick line} to <w|draw> %~Limits make you inventive
-Draw a {face|figure|pet} from a photo &~Look for shapes first and details last
-Draw the empty spaces around % &~This trick fixes proportions like magic`,
-also: `Watch one short lesson on {perspective|shading|color|faces}~One idea at a time is enough
-Flip to your first drawings and compare them with today's~The pages do not lie
-Show a piece to someone and tell them how you made it~People love hearing how
-Rest your hand and look for {odd shadows|nice shapes|good colors} today~Artists work with their eyes all day`,
+Copy {a corner|a face|a tree|the colors} from a picture you love &~Copying is how artists have always learned
+<v|Draw> {a place you remember|a made-up animal|a dream|a house for a mouse}, @ minutes~Imagination needs practice too
+Use only {two colors|three shades|one thick line|dots} to <w|draw> %~Limits make you inventive
+Draw a {face|figure|pet|building} from a photo &~Look for shapes first and details last
+Draw the empty spaces around % for [5/10/15] minutes~This trick fixes proportions like magic
++Add {shadows|a background|color|texture} to an old piece &~Second looks often save a drawing
+Draw % from {above|far away|very close up}, @ minutes~A new angle makes it a new subject`,
+also: `Watch one short lesson on {perspective|shading|color|faces|hands}~One idea at a time is enough
+Flip to {your first pieces|a page from last month|your favorite page} and compare with today's~The pages do not lie
+Show a piece to {a friend|someone at home|another artist} and tell them how you made it~People love hearing how
+Rest your hand and look for {odd shadows|nice shapes|good colors} today~Artists work with their eyes all day
+Put your favorite recent piece {on a wall|on the fridge|in a frame}~You should get to see your own work
+Look at one {painting|comic page|poster|book cover} closely for 5 minutes~Looking is half of drawing
+List [5/10/15] {things|places|people} you would like to <w|draw>~On blank days the list decides`,
+path: `Finish one page you would be happy to show~Finished pages teach more than perfect corners
+<v|Draw> yourself in a mirror, kindly~Every artist has one of these
+<v|Draw> a whole room, not only one thing in it~You are ready for bigger scenes
+Tell a tiny story in [three/four/six] pictures~Pictures can talk to each other
+<v|Draw> the same view at two times of day~The light does the teaching
+Spend a few days on one bigger piece, starting today~Some ideas need more room
+Copy a masterwork in a small size~You will see how it was built
+Make a piece as a gift for someone~Art likes to have somewhere to go`,
 last: `Redraw the cup from your first week, next to the old one~One year, side by side` },
 photo: { it: 'your <s|photography>',
 first: `Clean your camera or phone lens~The cheapest upgrade in photography
 Take one photo of the light in the room you are in~Photography is mostly noticing light
 Make an album called "This year" and add one photo~One place to watch yourself improve
 Learn where the focus and brightness controls are~Two controls take you a long way`,
-doing: `Photograph % in [5/10/20] different ways~The best angle is rarely the first
-Look for % and take [3/5/10] careful shots~A theme teaches your eye to hunt
-Shoot one object from {low down|above|very close|far away}, [5/8/15] frames~Moving your feet beats zooming
-Take [3/5/10] photos using {only shadows|one color|straight lines|a frame in the frame}~Limits make you creative
-Take a portrait of {a willing friend|yourself|a pet} near a window~Window light flatters everyone
-Edit one photo for [4/8/15] minutes, then compare before and after~A light touch is usually enough
-Walk & and bring back three good frames~You will notice your own street again
-Tell a tiny story in [3/4/6] pictures about {breakfast|a walk|someone's hands}~Stories stay longer than single shots
-Try [3/5/8] shots with lots of empty space around the subject~Space tells the eye where to rest
-Return to a place you shot before and try {another angle|another time of day}~Same place, different photo
-Film a [10/20/40]-second clip of something moving~Movement teaches timing`,
-also: `Delete [20/50/100] weak photos so the good ones stand out~Choosing is a photographer's real job
-Study one famous photo and work out where the light is~You will start to see it everywhere
-Show someone your best photo and ask what they see first~Fresh eyes find the real subject
-Plan a photo walk: where, when and what to look for~A plan doubles what you bring home`,
+doing: `+Photograph % in [5/10/20] different ways~The best angle is rarely the first
+Take [3/5/10] careful shots of %~A theme teaches your eye to hunt
+Shoot one {cup|plant|shoe|tool} from {low down|above|very close|far away}, [5/8/15] frames~Moving your feet beats zooming
+Take [3/5/10] photos using {only shadows|one color|straight lines|a doorway as a frame}~Limits make you creative
+Take a portrait of {a willing friend|yourself|a pet|someone at home} near a window~Window light flatters everyone
+Edit one photo: try {brightness|cropping|black and white|color}, and compare~A light touch is usually enough
++Walk & and bring back three frames of {texture|people's hands|signs|the sky}~You will notice your own street again
+Tell a tiny story in [3/4/6] pictures about {breakfast|a walk|someone's hands|a journey}~Stories stay longer than single shots
+Photograph % where the light is softest~Soft light makes ordinary things lovely
+Leave lots of empty {sky|wall|floor|water} around your subject, [3/5/8] shots~Space tells the eye where to rest
+Return to a place you shot before and try {another angle|another time|another mood}~Same place, different photo
+Film a [10/20/40]-second clip of {water|traffic|hands at work|leaves moving}~Movement teaches timing`,
+also: `Choose your [5/10/20] best {photos so far|portraits or faces|quiet photos} for one album~Choosing is a photographer's real job
+Study one famous photo and work out where the {light|camera|focus} is~You will start to see it everywhere
+Show {a friend|someone at home|a photographer} your best photo and ask what they see~Fresh eyes find the real subject
+Plan a photo walk {at sunset|in the rain|in a market|by water}~A plan doubles what you bring home
+Learn what {the timer|focus lock|night mode|the grid} does on your camera~One button at a time
+{Back up your photos|Sort this month's photos|Name your albums}~Lost photos cannot be retaken
+Choose one photo to {print|frame|send as a card}~A print makes it real`,
 last: `Choose your best [6/9/12] photos of the year~Now you have a gallery` },
 cook: { it: 'your cooking',
-first: `Choose [two/three/five] dishes you would love to be able to make~Cooking what you crave keeps you cooking
-Check which knife, pan and board you will use, and clean them~Three tools can make most dinners
-Pick one of those dishes and list what you need for it~Half of cooking is having the things
-Learn how to hold a knife and tuck in your fingers~Safe hands are calm hands`,
-doing: `Prepare %~Small jobs like this are the heart of cooking
-Practice chopping {an onion|a carrot|herbs|a pepper}, slow and neat, [3/5/10] minutes~Even pieces cook evenly
-Make {a sauce|a dressing|a dip|a spice mix} that takes [5/10/20] minutes or less~One good sauce lifts ten meals
-Taste {two spices|three herbs|lemon and salt} on plain rice or bread~Tasting trains the best tool you have
-Learn a new way to cook {eggs|rice|vegetables|noodles}, and try it~Basics have endless versions
-Prepare something for tomorrow's meal &~Tomorrow's cook will thank you
-Make a simple <s|new> {snack|side dish|drink} in [5/10/20] minutes~Short recipes count as cooking
-Repeat a dish you know and change one thing~That is how recipes become yours
-Use up {a tired vegetable|leftovers|an open jar} in something tasty~Good cooks waste little
-Read a <s|new> recipe twice and set out what you need~Ready ingredients make cooking calm
-Season a dish bit by bit, tasting [3/4/5] times~You learn salt and acid by tasting`,
-also: `# what you would change about the last thing you made~Notes turn a mistake into a recipe
-Watch a cook make <food|a dish you love> and note one trick~Hands show what recipes leave out
-Ask a relative or friend for a recipe they know by heart~The best recipes are never written down
-Plan one dish for the weekend and list the ingredients~A plan makes the shopping easy`,
+first: `Choose [two/three/five] things you would love to cook or bake~Cooking what you crave keeps you cooking
+<?savory>Learn to hold a knife and tuck in your fingers~Young cooks should have an adult beside them
+<?bake>Check your oven, tins and scale, and clean them~Good tools make steady results
+Check which pans and tools you have, and clean them~Three tools can make most dinners
+Pick one of those and list what you need for it~Half of cooking is having the things`,
+doing: `<?m10>Prepare %~Small jobs like this are the heart of cooking
+<?bake>Mix or feed {a starter|a small dough|a batter} for [5/10/15] minutes~Your hands learn what the right feel is
++<?bake>Weigh out the dry ingredients for your next {bake|loaf|batch}~A weighed bake is a calm bake
+<?bake><?m10>{Knead|Fold|Stretch} some dough for [4/8/15] minutes~You will feel the dough change
+<?savory>Practice chopping {an onion|a carrot|herbs|a pepper}, slow and neat, for [3/5/8] minutes~Slow is safe, and even pieces cook evenly
+<?savory>Mix {a dressing|a dip|a spice mix|a marinade} and taste it until you like it~One good sauce lifts ten meals
+<?m20>Cook one part of your next meal: {the rice|the vegetables|the sauce|the eggs}~Every real meal teaches something
+<?savory>Taste {two spices|three herbs|lemon and salt} on plain rice or bread~Tasting trains the best tool you have
+Learn a new way to cook {eggs|rice|vegetables|noodles|potatoes} and note the steps~Basics have endless versions
++{Chop|Measure|Wash|Soak|Thaw} something for tomorrow's meal~Tomorrow's cook will thank you
+<?m10>Make a simple <s|new> {snack|side dish|drink}~Short recipes count as cooking
+Plan one change to a dish you know: {a new spice|a new vegetable|a crunchy topping}~That is how recipes become yours
+Plan how to use up {a tired vegetable|leftovers|an open jar|old bread}~Good cooks waste little
+Read a <s|new> recipe {twice|aloud|from a relative} and list what you need~Ready ingredients make cooking calm
+<?m10><?savory>Season a {soup|sauce|salad} bit by bit, tasting [3/4/5] times~You learn salt and acid by tasting
+Watch how someone {chops fast|folds dough|makes a sauce|plates a dish}~Hands show what recipes leave out
+<?bake>Learn what one ingredient does: {yeast|salt|butter|baking powder|eggs}~Knowing why lets you fix what goes wrong
+<?bake>Practice shaping {a roll|a round loaf|a cookie} with a little dough~Neat shapes bake evenly
+<?bake>Learn to tell when {bread|a cake|a cookie} is done~Timing is most of baking`,
+also: `# what you would {change|keep|add} in the last thing you made~Notes turn a mistake into a recipe
+Watch a cook make <food|a dish you love> and note {one trick|the timing|the tools}~One trick is enough for a day
+Ask {a relative|a friend|a neighbor} for a recipe they know by heart~The best recipes are never written down
+Plan one {dish|breakfast|dessert} for the weekend and list the ingredients~A plan makes the shopping easy
+Save your [3/5/8] best {recipes|quick meals|ideas to try} in one place~Your own cookbook starts as a list
+Look up what {an unfamiliar spice|a new vegetable|a sauce you have not tried} tastes like~Each new flavor opens up new dishes
+{Clear and wipe your cooking space|Sharpen or sort your tools|Tidy one kitchen shelf}~An empty counter invites you to cook`,
+path: `<?m10>Cook one whole dish you have never made, on a day with time~A new dish is a small adventure
+<?m10>Make a favorite without looking at the recipe~Your hands are starting to know it
+<?m10>Cook something for one other person~Food tastes better with company
+<?m10>Make a dish you once thought was too hard~It is only a list of small steps
+<?m10>Cook a whole meal with two parts ready at the same time~Timing is the last secret of cooking
+<?m10>Write one of your own recipes from start to finish~Now somebody else can make it
+<?m10>Make a dish from a country you would like to visit~Your kitchen can travel`,
 last: `Plan a small meal for people you love~This is what it was all for` },
 garden: { it: 'your garden',
 first: `Find the spot that gets the most light and watch it today~Light decides almost everything
 Choose [one/two/three] easy plant(s) to begin with~Mint, beans and sunflowers forgive beginners
 Gather a pot, some soil and something to water with~Three things are enough to start
 Plant or pot one thing, however small~You are a gardener from today`,
-doing: `Spend @ minutes looking closely at <s|your favorite plant>~Watching is real gardening
-Water {whatever is dry|your thirstiest plant|new plants} and check the soil with a finger~A finger knows more than a schedule
+doing: `+Look closely at <s|your favorite plant> for 5 minutes: {leaves|stems|soil|buds}~Watching is real gardening
++Water {whatever is dry|your thirstiest plant|new plants|the pots} and check the soil with a finger~A finger knows more than a schedule
 Sow [one pot/two pots/a tray] of {herbs|salad|flowers|beans}, or plan the next sowing~Something new should always be on the way
 Check your plants for {bugs|yellow leaves|new buds|dry soil}, under the leaves too~Problems caught early stay small
 Trim off {dead leaves|faded flowers|leggy stems} for [3/6/12] minutes~Plants put the energy into new growth
-Loosen and feed the soil in one {pot|corner|bed} &~Good soil does the work for you
-Tidy one {corner|shelf|bed} of your growing space &~A tidy space shows you what needs care
+Loosen and feed the soil in one {pot|corner|bed|window box} for [5/10/15] minutes~Good soil does the work for you
+Tidy one {corner|shelf|bed|path} of your growing space &~A tidy space shows you what needs care
 Take a cutting of {mint|a houseplant|a herb} and stand it in water~A free plant is the best kind
 Support or tie up one {climbing|leaning|heavy} plant~A little help keeps stems from snapping
-Pull weeds &~Little and often keeps weeds from winning
-Collect {scraps for compost|dry leaves|seeds to save} &~Gardens love to be given things back`,
-also: `Look up the best light and watering for <s|one of your plants>~Two minutes of reading can save a plant
-Look up what to plant this month where you live~Timing matters as much as care
-Ask a gardener near you what grows well there~Neighbors know your soil
-Sit with your plants for [3/5/10] minutes and do nothing~You grew this place, so enjoy it`,
+Pull weeds & {around your plants|between the cracks|from one pot or bed}~Little and often keeps weeds from winning
+Collect {scraps for compost|dry leaves|seeds to save} &~Gardens love to be given things back
+Move or turn {the pots on one shelf|a shady plant|a leaning plant} toward better light~Plants lean toward what they need`,
+also: `Look up the best {light|watering|soil} for <s|one of your plants>~Two minutes of reading can save a plant
+Look up what to {plant|pick|prune} this month where you live~Timing matters as much as care
+Ask a gardener near you {what grows well there|how they deal with pests|when they sow}~Neighbors know your soil
+Sit with your plants for 5 minutes and {do nothing|listen|have a drink}~You grew this place, so enjoy it
+# what is {growing well|struggling|new} this week~Your notes become next year's plan
+Give away {a cutting|some seeds|something you grew}~Gardens get better when shared
+Clean your {pots|trowel and scissors|watering can}~Clean tools keep plants healthy`,
 last: `Save seeds or a cutting from your favorite plant~Next year has already begun` },
 craft: { it: 'your <s|craft>',
-first: `Gather your <s|craft> things into one box or bag~Ready to grab means ready to make
+first: `<?wood>Find your eye protection and learn how each tool is used safely~Good woodworkers keep all ten fingers
+Gather your <s|craft> things into one box or bag~Ready to grab means ready to make
 Choose one small first project you could finish in a week~Finishing something early builds belief
 Make one tiny practice piece, and keep it~It will be fun to compare later
 Save one clear beginner guide for <s|your craft>~One good guide is plenty to start with`,
-doing: `Practice % &~Repeating a basic is never wasted
+doing: `+Practice % &~Repeating a basic is never wasted
 Make a small test piece to try %, @ minutes~Testing first saves the real piece
-Work on your project &~Little sessions finish big things
-Work slowly & and aim for neat, not fast~Speed arrives by itself
++Work on your project & {with good light|with music on|in good company}~Little sessions finish big things
+Work & and aim for {neat edges|even spacing|a steady rhythm}, not speed~Speed arrives by itself
 Work on %, with relaxed hands, &~Tight hands tire quickly
-Finish one {edge|small section|row or seam}~One finished bit feels good to look at
-Try a {new color|new material|new pattern} on a scrap &~Scraps are where ideas are safe
-Make something small for {a friend|your home|a gift box}, @ minutes~It is easier to finish when it is for someone
-Pick up where you left off &, music on~Making goes well with a good album
-Spend @ minutes on the part you have been putting off~It is usually shorter than the dread
-Undo and redo one part that bothers you~Makers fix things, and it shows`,
-also: `Sort your supplies and list what is running low~Knowing what you have saves money
-Watch someone skilled at <s|your craft> and note one trick~Hands teach hands
-Take a photo of your project as it is today~In-between photos are the best ones
-Rest and stretch your hands for [2/3/5] minutes~Your hands are your best tool`,
+Finish one {edge|small section|row or seam|corner}~One finished bit feels good to look at
+Try a {new color|new material|new pattern|new tool} on a scrap &~Scraps are where ideas are safe
+Make something small for {a friend|your home|a gift box|a child}, @ minutes~It is easier to finish when it is for someone
+Spend @ minutes on the {fiddly|dull|scary} part you have been putting off~It is usually shorter than the dread
+Undo and redo one {wobbly|uneven|loose} part~Makers fix things, and it shows
+Copy a small detail from {a piece you love|something at home|an old pattern} &~Copying teaches your hands new tricks`,
+also: `Sort your {supplies|tools|scraps} and list what is running low~Knowing what you have saves money
+Watch someone skilled at <s|your craft> and note {one trick|how they hold things|how they finish}~Hands teach hands
+Take a photo of {your project|a detail you like|a mistake you fixed} today~In-between photos are the best ones
+{Stretch|Warm|Rest} your hands for [2/3/5] minutes~Your hands are your best tool
+Show {a friend|someone at home|another maker} what you are making~Their questions will give you ideas
+Look through {patterns|colors|ideas} and save [one/two/three]~There is joy in choosing what is next
+Find a {maker group|class|craft fair} near you, or online~Making together is a very old pleasure`,
 last: `Finish one piece, sign it and add the date~Finished and signed is a proud feeling` },
 code: { it: '<s|your code>',
 first: `Choose one free beginner course or guide and open it~One good guide beats twenty open tabs
 Make a program say hello with your name~You have written software
 # one thing you would love to make~A project you care about teaches fastest
 Change one thing in an example and see what happens~Breaking it safely is how you learn`,
-doing: `Work through your course &, typing every example~Typing it teaches more than reading it
+doing: `+Work through your course &, typing every {example|line|exercise}~Typing it teaches more than reading it
 Write %~Small programs teach big ideas
-Write [5/10/20] lines of code without copying~Trying from memory shows what you know
-Solve [one tiny/one easy/one medium] coding puzzle~Puzzles stretch a different muscle
+Write [5/10/20] lines of code without copying, for {a list|a loop|a small tool}~Trying from memory shows what you know
+Solve [one tiny/one easy/one medium] puzzle about {words|numbers|lists|dates}~Puzzles stretch a different muscle
 Look up one {word|command|error} you keep seeing and try it out~One fewer mystery
-Explain [3/6/12] lines of your code aloud, one by one~If you can say it, you understand it
-Add one tiny feature to {your project|an old exercise}~Small steps keep a project alive
-Build one small piece of your project &~Apps are made of pieces this size
-Work on one bug or error message &~Every bug teaches you one thing for good
-Rewrite [3/8/15] lines so they are easier to read~Clear code is kind to future you
-Change an old program so that it does {one new thing|the opposite|it twice}~Playing with code makes it yours`,
-also: `Show someone something you made, even if it is small~A demo is the best reward
-Plan your project's next three steps on paper~Thinking away from the keyboard saves hours
-Read [10/20/40] lines of someone else's code~Reading good code is how good habits spread
-Take a @-minute walk and think about your bug~Many bugs are solved away from the screen`,
+Explain [3/6/12] lines of your code aloud {to a friend|to a pet|to yourself}~If you can say it, you understand it
+Add one tiny feature to <s|your project>: {a button|a message|a color|a setting}~Small steps keep a project alive
+Build one small piece of <s|your project> &: {a screen|a list|a form|a menu}~Apps are made of pieces this size
+Work on one {bug|error message|slow spot} for [5/10/20] minutes~Every bug teaches you one thing for good
+Rewrite [3/8/15] lines so they are {easier to read|shorter|better named}~Clear code is kind to future you
+Change an old program so that it does {one new thing|the opposite|it twice|it backward}~Playing with code makes it yours
++Sketch one {screen|button|idea} for <s|something you would like to build>~A drawing makes the code easier to plan`,
+also: `Show {a friend|someone at home|another learner} something you made, even if it is small~A demo is the best reward
+Plan your project's next {three steps|screen|week} on paper~Thinking away from the keyboard saves hours
+Read [10/20/40] lines of someone else's code and note one {trick|new word|neat idea}~Reading good code is how good habits spread
+Take a @-minute walk and think about {a bug|a name|your next feature}~Many bugs are solved away from the screen
+# what you learned this week {in three lines|for a beginner|and one open question}~Explaining it makes it stick
+{Save a copy of your code somewhere safe|Delete code you no longer use|Name your files clearly}~Backups let you be brave
+Find a friendly {forum|club|mentor} for people who code~Everyone who codes got help from someone`,
+path: `Finish one tiny program you can use yourself~Useful beats clever
+Make something with a screen or page, not only text~Now other people can use it
+Build something that remembers what you typed~Saving things is a big step
+Ask someone to try what you made, and watch quietly~Watching teaches more than asking
+Write a program from a blank file without a guide~You no longer need the training wheels
+Put something you made online, or on another computer~It lives outside your desk now
+Go back to your first program and improve it~It will look very small
+Plan a bigger project in [five/eight/ten] steps~You are ready for something real`,
 last: `Finish one small project and give it a name~Finished and small beats huge and half done` },
 study: { it: 'your <s|studies>',
 first: `# where you are now in <s|school>, and where you want to be~A clear gap is easier to close
 Clear one spot for studying and put a pen there~Your brain learns that this is the place
 Write every due date you know on one calendar~Nothing can sneak up on you now
 List the [two/three/five] topics that feel hardest~Those are where your best points are hiding`,
-doing: `Study %, notes closed, &~Testing yourself beats rereading
-Work on your hardest assignment &~Starting is the hardest part, and you just did
-Solve or answer [2/4/8] practice questions on %~Practice shows you what you really know
-Explain % out loud as if you were teaching it~If you can teach it, you own it
-Start homework that is due {next|later this week|last} &~Early starts make calm evenings
-Turn % into [4/8/15] flashcards and test yourself~Small cards fit into small moments
+doing: `Study %, notes closed, for [5/10/20] minutes~Testing yourself beats rereading
+Work on your {hardest|longest|next} assignment &~Starting is the hardest part, and you just did
++Answer [2/4/8] practice questions on %~Practice shows you what you really know
++Explain % out loud {as if you were the teacher|to someone at home|in plain words}~If you can teach it, you own it
+Begin homework that is due {next|later this week|next week} &~Early starts make calm evenings
+Turn % into [4/8/15] {flashcards|quiz questions|little sketches} and test yourself~Small cards fit into small moments
 Write everything you remember about %, then check~The gaps show you what to study next
-Read [2/4/8] pages of notes on % and mark what is unclear~Finding the fog is the first step out of it
-Shrink % to [3/5/8] key points from memory~Short notes are easy to review later
-Redo [1/2/4] questions you got wrong before~Old mistakes are the best study guide
-Mix [3/6/10] questions from different old topics~Mixing topics makes learning last`,
-also: `Write one question to ask your teacher, then ask it~Teachers like students who ask
-Look at your next two weeks and plan the busy days~A plan now is calm later
-Take a real break: @ minutes away from books and screens~Your brain files things away while you rest
-Ask a classmate to quiz each other on <s|a hard topic>~Two heads and fewer yawns
-Find one video that explains a tricky part of <s|class> well~A new voice can make it click`,
+Note what is still unclear about %, [5/10/20] minutes~Finding the fog is the first step out of it
+Shrink % to [3/5/8] {key points|lines|words and a drawing} from memory~Short notes are easy to review later
+Redo [1/2/4] question(s) you got wrong {last week|a while ago|on your last test}~Old mistakes are the best study guide
+Mix [3/6/10] questions from {this month and last|two old chapters|your hardest topics}~Mixing topics makes learning last
+Work through one {hard question|past test question|tricky example} on %~One solved well beats ten skimmed`,
+also: `Write one question for {your teacher|a classmate|a study group}, then ask it~Teachers like students who ask
+Look at {the next two weeks|tomorrow|the next test} and plan the busy parts~A plan now is calm later
+Take a real break & {outside|with a friend|with music}, no books~Your brain files things away while you rest
+Swap [three/five/eight] quiz questions with {a classmate|a friend|someone at home}~Two heads and fewer yawns
+Find one {video|podcast|diagram} that explains a tricky part of <s|class> well~A new voice can make it click
+Tidy your {bag|notes|folder} for <s|school>~You cannot study what you cannot find
+Check your latest {marks|homework|quiz} and circle one thing to fix~One fix at a time adds up
+Put out your {books|clothes|lunch things} for tomorrow, then sleep early~Sleep is when learning settles`,
 last: `Compare your latest marks with your first ones~That gap was closed a few minutes at a time` },
 exam: { it: 'your <t|exam> preparation',
-first: `Write the date of <s|your exam> where you will see it~If there is no date yet, write a target
+first: `<?drive>Check the age and permit rules for driving where you live~You want to start the right way
+Write the date of <s|your exam> where you will see it~If there is no date yet, write a target
 Find out what is on <s|the exam> and how it is scored~Know the game before you practice it
 Try [3/5/10] sample questions to see where you stand~A first score is only a starting line
 List your [two/three/five] weakest areas~Weak areas are where points come fastest`,
-doing: `Do [3/6/12] practice questions for <s|the exam>, then check each one~Checking is where the learning happens
+doing: `+Do [3/6/12] practice questions on {your weakest topic|a topic you like|a mix of topics}~Checking the answers is where you learn
 Spend @ minutes on your weakest {topic|question type|section}~Ten points often hide in one topic
-Answer [3/5/10] questions against the clock~Practice with a timer makes the real one feel normal
-Redo [2/4/8] questions you got wrong, without the answers~A fixed mistake is a point in the bank
-Make [4/8/15] flashcards on facts you keep forgetting~Two minutes with cards fits anywhere
+Answer [3/5/10] questions {against the clock|without notes|in test conditions}~Practice under pressure makes the real one feel normal
+Redo [2/4/8] questions you got wrong {last week|last month|on your last practice}~A fixed mistake is a point in the bank
+Make [4/8/15] flashcards on {facts you forget|key terms|rules and formulas}~Two minutes with cards fits anywhere
 Explain one hard {idea|answer|rule} aloud in your own words~Saying it plainly shows if you have it
-Test yourself on [5/10/20] flashcards~Trying to remember is what makes it stick
++Test yourself on [5/10/20] flashcards {in random order|from last month|while you walk}~Trying to remember is what makes it stick
 Write a one-page cheat sheet on a {hard|big|dull} topic from memory~You will not need it once you have made it
-Mix @ minutes of questions from several topics~The real exam will not sort them for you
+Mix @ minutes of questions from {three topics|old and new topics|easy and hard ones}~The real exam will not sort them for you
 Study one {example|worked answer|explanation}, then do a similar one~Copy the thinking, not the words
-Read the question twice, answer, and repeat [2/4/8] times~Careful reading saves easy points`,
-also: `Plan which topics you will cover each day this week~Then you can stop worrying about the rest
-Make a list of [three/four/six] common traps in <s|the exam>~Traps only work on people who do not know them
-Rest today: @ minutes outside without notes~A rested brain remembers more
-Ask someone who passed for their best tip~They were where you are now`,
+Answer [3/6/10] questions, {reading each twice|underlining key words|checking each one}~Careful reading saves easy points
+Learn how to {skip and come back|rule out wrong answers|check your work fast}, and try it~Good habits are worth real points`,
+also: `Plan which topics to cover {each day this week|this weekend|before the month ends}~Then you can stop worrying about the rest
+List [three/four/six] common {traps|question types|mistakes} in <s|the exam>~Traps only work on people who do not know them
+Rest today: @ minutes {outside|with music|with friends} and no notes~A rested brain remembers more
+Ask {someone who passed|a teacher|an older student} for their best tip~They were where you are now
+Practice {slow breathing|a calm start|sitting still} for [2/3/5] minutes, as on exam day~Calm is a skill you can bring with you
+<?drive>Plan your next drive with {an instructor|a licensed adult}~Real roads need someone experienced beside you
+Book <s|the exam>, or check the {date|place|rules}~A settled date gives your days a shape
+Look at {your practice scores|your last mistakes|your timing} and find the pattern~Ups and downs are normal, and the trend matters`,
+path: `Do one full section of a practice test in one sitting~Long sits need training too
+Compare your latest practice score with your first~That gap is your work
+Teach someone the topic that used to scare you~Teaching finds the last holes
+Plan one full practice test on a free morning~A rehearsal takes the fear out of the day
+Choose your three best points-per-minute topics~Spend your time where it pays
+Redo your very first practice questions~They will feel like old friends
+Do a full section with a few minutes to spare~Calm and quick, at the same time`,
 last: `Pack or list what you need on exam day~One less thing to think about that morning` },
 college: { it: 'your college applications',
 first: `Write a list of [3/5/8] colleges you are curious about~Curious is enough for now
 Make one folder for everything about applying~Nothing gets lost when it has a home
 # what matters to you: size, place, cost, subjects~Your list is better than any ranking
 List three adults who know you and your work well~One of them may write for you later`,
-doing: `Write [60/120/250] words about {a day that changed you|something you love|a problem you solved}~Small stories make the strongest essays
-Read about one college & and note what you liked~Real reasons make better essays and choices
-List [5/8/12] small moments that show who you are~One of these could be your essay
-Rewrite [one paragraph/two paragraphs/half an essay] to sound like you talking~They want to hear a person
-Write down [1/2/3] thing(s) you have done, for your activities list~You will forget the details, so save them now
+doing: `Write [60/120/250] words about {a day that changed you|something you love|a problem you solved|a place you know}~Small stories make the strongest essays
++Read about one college & and note {a class|a club|a tradition} you like~Real reasons make better essays and choices
+List [5/8/12] small moments that show {who you are|what you care about|how you help}~One of these could be your essay
+Rewrite [one paragraph/two paragraphs/half an essay] to {sound like you talking|add one detail|start sooner}~They want to hear a person
++# [1/2/3] thing(s) you have done, for your {activities list|essay ideas|interview answers}~You will forget the details, so save them now
 Look up [1/2/4] {scholarship|grant|fee waiver}(s) that could fit you~Few people look, and that helps you
-Do @ minutes of work on the class that matters most~Good grades open the most doors
-Write why one college fits you, in [3/5/8] sentences~If you cannot, that tells you something too
-Draft [one/two/three] answer(s) to common interview questions~Saying it once makes it easier to say again
-Write [3/5/8] possible first lines for your essay~The fourth or fifth is often the one
-Fill in one {page|section} of a form, or gather what it needs~Forms are easy in small bites`,
-also: `Ask a counselor or teacher one question about applying~Helping you is what they are there for
-Plan a visit, an online tour or a talk with a student~A student will tell you what a website will not
-Check your calendar for the next deadline~Two minutes now saves a late night
-Read your draft aloud and mark anything that is not you~Your ear knows your voice
-Take the day off from applications and do something fun~You are more than an application`,
+Do @ minutes of work on the class {that matters most|you find hardest|you like best}~Good grades open the most doors
+Write why one college fits you, in [3/5/8] {sentences|honest reasons}~If you cannot, that tells you something too
+Draft [one/two/three] answer(s) to {common interview questions|"Why this college"|"Tell me about yourself"}~Saying it once makes it easier to say again
+Write [3/5/8] possible first lines for {your essay|a short answer|a scholarship essay}~The fourth or fifth is often the one
+Fill in one {page|section} of a form, or gather what it needs~Forms are easy in small bites
+Cut [20/40/80] words from a draft: {the slow part|what repeats|what anyone could say}~Shorter says more`,
+also: `Ask {a counselor|a teacher|a college student} one question about applying~Helping you is what they are there for
+Plan {a visit|an online tour|a talk with a student}~A student will tell you what a website will not
+Check {your calendar|your checklist|your inbox} for the next deadline~Two minutes now saves a late night
+Read your draft aloud and mark anything {that is not you|too long|you could show, not tell}~Your ear knows your voice
+Take the day off from applications and {see a friend|go outside|sleep early}~You are more than an application
+Talk with your family about {costs|hopes|how far away is too far}~Early talks are easier talks
+Ask {a friend|a teacher|a relative} what they think you are good at~Others see what you take for granted`,
 last: `Plan how you will celebrate when everything is sent~Sending it is the win you control` },
 job: { it: 'your <s|job search>',
 first: `# [3/5/8] things you want in <t|your work>~You can only find it if you can describe it
 # [3/5/8] things you have done that you are proud of~This is the raw material for everything else
 Open your résumé, or a blank page with your name on it~It is a living document from today
 List [3/5/8] people who could give you advice~Most good chances come through people`,
-doing: `Improve [1/2/4] {résumé|profile} line(s) with what you did and what changed~Results are what people remember
-Find and save [1/2/4] opening(s) or other chances that suit you~You are learning what is out there
-Send a friendly message to one person about their work~Most people like being asked
-Spend @ minutes learning a skill your next role needs~One skill can change which doors open
-Practice answering "{Tell me about yourself|What are you good at|Why this role}"~Said aloud a few times, it sounds like you
-# one {win|problem you solved|thank-you note} from your work~You will need these stories later
-Research one {company|team|role} &~Good questions come from knowing a little
-Follow up on one {message|application|conversation}~A kind nudge often gets the answer
-Work on a small sample that shows your skill, @ minutes~Showing is stronger than telling
+doing: `Improve [1/2/4] {résumé|profile} line(s) with {what you did|what changed|a real number}~Results are what people remember
++Find and save [1/2/4] {opening|project|course}(s) that could suit you~You are learning what is out there
+Send a friendly message to {an old coworker|someone in a job you like|a friend of a friend}~Most people like being asked about their work
+Spend @ minutes {reading about|practicing|watching someone use} a skill your next role needs~One skill can change which doors open
+Practice answering "{Tell me about yourself|What are you good at|Why this role|Tell me about a mistake}"~Said aloud a few times, it sounds like you
++# one {win|problem you solved|kind word you got|hard day you handled} at work~You will need these stories later
+Research one {company|team|role} & and write down a good question~Good questions come from knowing a little
+Write [3/5/8] lines of {a cover letter|a pitch for yourself|a follow-up note}~A rough version is easy to improve
+Work on a small sample that shows {your skill|your thinking|your style}, @ minutes~Showing is stronger than telling
 Ask one person for feedback on {your work|your résumé|a recent project}~One honest note can save you months
-Apply, volunteer or ask for one thing that stretches you~You do not have to feel ready`,
-also: `List who you contacted and who to write to next~A simple list keeps you steady
-Take a break from it today and see a friend~Rest keeps you sounding like yourself
-Write what a great workday looks like for you~Aim for the day, not only the title
-Ask someone how they got the job they have~The real path is rarely the official one`,
+{Apply for|Offer to help with|Ask to lead} one thing that stretches you~You do not have to feel ready
+Follow up on one {message|application|conversation}~A kind nudge often gets the answer`,
+also: `List {who you contacted|what you applied for|who owes you a reply} and what comes next~A simple list keeps you steady
+Thank someone who helped you {at work|with advice|with an introduction}~Thanks builds the best kind of network
+# what a great {workday|boss|team|first month} looks like for you~Aim for the day, not only the title
+Ask {a friend|a relative|a coworker} how they got the job they have~The real path is rarely the official one
+Take a break from it today and {see a friend|go outside|do a hobby}~Rest keeps you sounding like yourself
+Read one article about {your field|a company you like|a new skill} and note one idea~It gives you something to talk about
+Tidy your {inbox|desk|profile photo and headline} for [5/10/15] minutes~Clear space, clear head`,
+path: `Ask someone to read your résumé and tell you what stands out~It should be the thing you want them to see
+Have one real conversation with someone in a role you want~Ten minutes of truth beats ten articles
+Do a full practice interview with a friend~Better to stumble here than there
+# what you would say if they asked about pay~A prepared number is a calm number
+Ask your manager or a mentor what would get you to the next step~Now you know what to aim at
+Update your profile so that it matches the job you want~People believe what they see first
+Apply for one thing that feels slightly too big~Somebody gets those jobs`,
 last: `Update your résumé with everything from this year~Do it while you remember` },
 business: { it: 'your <s|business>',
 first: `Write in one sentence who you help and how~If it fits in a sentence, people can repeat it
 List [3/5/8] people who might need what you offer~Real names are better than a market
 # the smallest version you could sell or show soon~Small and real beats big and someday
 Ask one person what bothers them about this problem today~Their words will become your words`,
-doing: `Ask one {customer|friend|stranger who fits} a question about what they need~Ten real answers beat a business plan
-Look at how [one/two/three] similar businesses explain themselves~See what they miss, and do that
-Tell [one person/two people/four people] what you are making~Nobody can buy what they have not heard of
-Improve one small part of what you offer &~Little fixes are what people feel
-Make or test a small {sample|version|page} &~Seeing it changes what you think
+doing: `+Ask one {customer|friend|stranger who fits} {what they need|what they use now|what would make them switch}~Ten real answers beat a business plan
+Look at how a similar business {explains itself|sets its prices|welcomes customers|shows its work}~See what they miss, and do that
++Tell [one person/two people/four people] what you are {making|selling|trying to fix}~Nobody can buy what they have not heard of
+Improve your {product|photos|welcome message|packaging|prices page} &~Little fixes are what people feel
+Make or test a small {sample|version|page|label} &~Seeing it changes what you think
 Write a {post|flyer|message} that says what you do, in plain words~Clear beats clever
 Send [1/2/4] friendly {offer|follow-up|hello}(s)~Sales are mostly kind, regular asking
-# what one sale costs you and what is left over~Knowing this keeps a business alive
-Work on the next thing a customer will see, @ minutes~It is the part that earns trust
+# what one sale {costs you|brings in|leaves over after costs}~Knowing this keeps a business alive
+Work on the next thing a customer will {see|read|touch}, @ minutes~It is the part that earns trust
 Fix the one thing people {ask about|complain about|get stuck on} most~One fix, many happier people
-Ask a happy customer or friend for one sentence about you~Other people's words are the best advert`,
-also: `# your numbers this week: people, sales, money~Three numbers tell most of the story
-Learn one rule about running a business where you live~A little paperwork now prevents a lot later
-Thank a customer or helper by name~People come back to those who notice them
-Take a rest day and do something unrelated~Good ideas arrive when you stop looking`,
+Ask a happy customer or friend for {one sentence about you|a photo with it|someone else to tell}~Other people's words are the best advert
+Try one new way to {find customers|take orders|say thank you|show your work}~Small tests cost little and teach a lot`,
+also: `# your numbers for {this week|this month|your best day}: people, sales, money~Three numbers tell most of the story
+Learn one rule about {taxes|permits|selling online|keeping records} where you live~A little paperwork now prevents a lot later
+Thank {a customer|a helper|a supplier|someone who shared it} by name~People come back to those who notice them
+Take a rest day and {go outside|see friends|make something else}~Good ideas arrive when you stop looking
+Ask someone who runs a business about their {first year|worst mistake|first customer}~Their mistakes are free lessons
+Tidy your {records|receipts|messages} for [5/10/15] minutes~Future you will be very grateful
+Choose the one {customer|task|problem} to focus on this week~A short list gets done`,
+path: `Show a first version to someone who might really buy it~Their first question is gold
+Make your first offer with a real price on it~A price makes it a business
+Ask a first buyer why they said yes~Then say that to everyone else
+# what you will stop doing~Saying no makes space for what works
+Raise, lower or explain one price, on purpose~Prices deserve a decision, not a guess
+Ask a past customer to come back~The second sale is easier than the first
+Look at your best month and work out what caused it~Then do more of that`,
 last: `Add up what you made, sold and learned this year~Count all three, because all three matter` },
 audience: { it: 'your <s|channel>',
 first: `Write one sentence: who is your <s|channel> for?~When you know who you are talking to, it gets easier
 List [5/8/12] ideas you could talk about for an hour~Start with what you never get tired of
 Save [3/5/8] creators you admire, and why~Your taste is a map
 Choose a pace you could keep on a bad week~Steady beats often`,
-doing: `Write [3/5/10] {titles|opening lines|ideas} and star the best~The opening decides who stays
-Outline your next <one|piece> in [3/5/8] short lines~A little plan makes making quick
-Look up what people ask about your topic, and note [2/4/8] questions~Each question is a future piece
-Improve the {opening|title|ending} of your next <one|piece>~It is the part people remember
-Work on your next <one|piece> &~Making is the part you control
-Make a rough version in @ minutes and do not polish it~Rough and real teaches you faster
-Finish one small section of your next <one|piece>, @ minutes~Sections add up to finished work
-Practice {your opening|telling a story|writing titles|editing} &~One craft skill at a time
-Share something finished in one new place~New people need a way to find you
-Reply kindly to [2/4/8] {comments|messages|other creators}~A community is built one reply at a time
-Turn an old idea into a new <one|piece>, @ minutes~Good ideas deserve a second life`,
-also: `See which piece did best and write one guess why~Look for the reason, not only the number
-Ask one person what they would like to see next~They will gladly tell you
-Check that nothing you share gives away private details~Keep your address and school to yourself
-Take a day off from checking the numbers~Your worth is not a follower count`,
+doing: `+Write [3/5/10] {titles|opening lines|ideas} and star the best~The opening decides who stays
+Outline your next <one|piece>: {a story|a how-to|a list|an opinion}, in [3/5/8] short lines~A little plan makes making quick
+Note [2/4/8] questions people ask about your topic {online|in comments|in real life}~Each question is a future piece
+Improve the {opening|title|ending|middle} of your next <one|piece>~It is the part people remember
+Work on your next <one|piece> &: {the start|the main part|the last touches}~Making is the part you control
+Make a rough {opening|section|version} in @ minutes and do not polish it~Rough and real teaches you faster
+Practice {your opening|telling a story|writing titles|editing|speaking slowly} &~One craft skill at a time
+Share something finished {in one new place|with one person who fits|in a group}~New people need a way to find you
++Reply kindly to [2/4/8] {comments|messages|other creators}~A community is built one reply at a time
+Turn {an old idea|a question you got|a mistake you made} into a new <one|piece>, @ minutes~Good ideas deserve a second life
+Cut the slowest part from {your opening|the middle|your longest piece}~Nobody misses the slow part`,
+also: `Look at your {best|worst|oldest} piece and write one guess why it did that~Look for the reason, not only the number
+Ask one person what they would like to {see|hear|learn} next~They will gladly tell you
+Check that nothing in {your photos|your page|your last piece} gives away private details~Keep your address and school to yourself
+Take a day off from {checking the numbers|posting|reading comments}~Your worth is not a follower count
+Plan your next [two/three/five] {pieces|topics|titles} on a calendar~A plan takes the panic out of posting
+Study one piece you love and note how it {starts|ends|keeps you watching or reading}~Good openings can be learned
+Tidy your {page picture|description|best pieces} for new visitors~New people decide in seconds`,
 last: `Choose your [3/5/8] best pieces of the year and share them again~New people have not seen them` },
 focus: { it: 'your focus',
 first: `# the one thing you most want time for~Time follows what you name
 Notice what pulled you away from your work today~You can plan for a distraction you know
 Clear everything off your desk except one task~One thing in sight, one thing in mind
 Choose the hour when you think best~Give that hour to what matters`,
-doing: `Work on one thing &, phone out of reach~One calm stretch beats a busy hour
-Do the task you have been putting off for [2/5/10] minutes~Once it is started it gets smaller
+doing: `+Work on one thing & with your phone {in a drawer|in another room|switched off}~One calm stretch beats a busy hour
++Tackle {a call|a form|an email|a chore} you have been putting off for [2/5/10] minutes~Once it is started it gets smaller
 Write tomorrow's top {three tasks|task|two tasks} on paper~You will wake up already knowing
-Break a big task into [3/5/8] tiny steps~Tiny steps do not need courage
-Finish [one/two/four] {quick jobs|small replies|loose ends}~Small jobs take up more room in your head than in your day
-Set a timer & and race it, gently~A clear end makes starting easy
-Block @ minutes on your calendar for something that matters~If it has a time, it has a chance
-Do the hardest item first, &~The rest of the day feels lighter
+Break {a big task|a scary task|a vague task} into [3/5/8] tiny steps~Tiny steps do not need courage
+Finish [one/two/four] {quick job|small reply|loose end}(s)~Small jobs take up more room in your head than in your day
+Set a timer & and race it on {a dull job|your to-do list|some paperwork}~A clear end makes starting easy
+Block @ minutes tomorrow for {your main task|a job with a deadline|something you care about}~If it has a time, it has a chance
 Clear [5/10/20] {emails|messages|files|open tabs}~Less noise, more room to think
-Say no to, or postpone, one thing that is not yours to do~Every no protects a yes
-Do one job from start to finish without switching~Finishing is a skill, and it grows`,
-also: `Look back at your week and circle the best-used hour~Make another one like it
-Cross [1/3/5] things off your list that no longer matter~Not everything needs doing
-Take a real break: @ minutes with no screen~Rest is how focus refills
-Tidy the place where you work for [4/8/15] minutes~A clear desk removes one excuse`,
+Say no to, or postpone, one {errand|meeting|favor|plan} that can wait~Every no protects a yes
+Do one {chore|task|errand} from start to finish without switching~Finishing is a skill, and it grows
+Lay out what you need for {tomorrow morning|your next big task|your next trip out}~Early is a very calm place
+Do the {hardest|dullest|oldest} item on your list for [5/10/20] minutes~The rest of the day feels lighter`,
+also: `Look back at your week and circle the {best-used hour|calmest day|biggest time thief}~Make another one like it
+Find [one/three/five] thing(s) on your list to {drop|hand to someone|move to next month}~Not everything needs doing
+Take a real break: @ minutes {outside|with music|with a stretch} and no screen~Rest is how focus refills
+Tidy {your desk|your bag|your computer desktop} for [4/8/10] minutes~A clear space removes one excuse
+# {when|where|with whom} you get the least done, and why~Put easy jobs there
+Turn off {notifications|badges|sounds} from [2/4/6] apps~Quiet tools make a quiet mind
+Ask {a friend|a classmate or coworker} to work quietly alongside you~It is easier to start when someone else has`,
 last: `# the three tricks that help you focus~They are your own user manual` },
-tidy: { it: 'your tidy home',
-first: `Choose the one spot that bothers you most~Fixing that one will feel best
-Take a photo of that spot as it is~You will love the after picture
-Put a box by the door for things to give away~It makes letting go easy
-Clear one small surface completely~One clear surface changes a room`,
-doing: `Clear out {one drawer|a bathroom shelf|a kitchen shelf|a coat pocket or two} &~Small spaces give quick wins
-Find [3/5/10] things to give away and put them in the box~Someone else will love them
-Reset {the kitchen counter|the table|the sofa|your desk} in @ minutes~A reset today keeps the mess from growing
-Put away [10/20/40] things that are out of place~Count them, and it becomes a game
-Sort {papers|cables|socks|old mail|pens} &~One kind of thing at a time is easy
-Throw out [5/10/15] things that are broken, empty or expired~Nobody will miss them
-Go through [5/10/20] {pieces of clothing|books|mugs or plates|shoes} and keep the ones you use~Keep what earns its place
-Tidy the floor of {one room|the hallway|your car|the closet} &~Clear floors make rooms feel bigger
-Give [one thing/two things/four things] a proper home~Things with a home put themselves away
-Clean {a mirror|the sink|the stove top|one window} until it shines~A little shine lifts a whole room
-Clear [20/50/100] {photos|files|emails} you do not need~Digital clutter weighs something too`,
-also: `Ask people at home to put away three things each~Many hands make a quick job
-# what keeps landing in the wrong place~It probably needs a closer home
-Sit in your tidiest spot and enjoy it for [3/5/10] minutes~This is what all the sorting is for
-Find a charity or neighbor for what you are giving away~It is easier to let go when you know where it goes`,
-last: `Give away your last box of the year~Start the new year with room to spare` },
-home: { it: 'your home project',
-first: `# what finished looks like for <s|the job>~You need to know when you can stop
-Take photos of how it looks now~The before picture is half the joy
-List every step of <s|the job> you can think of~Long lists are less scary than vague worries
-Measure what needs measuring and write it down~Good measuring saves money and trips`,
-doing: `Do the next small step on <s|the job> &~Small steps finish homes
-Clean or prepare one {area|surface|corner} for the work~Good preparation is most of a good finish
-Fix one small thing: {a loose screw|a squeaky hinge|a scuff|a dripping tap}~Little repairs build your confidence
-Gather or order {the tools|the materials|what is missing} for the next step~Nothing stops work like a missing screw
-Test a {color|layout|material} in a small spot~A test is cheaper than a mistake
-Watch one guide for the next step, then lay out what you need~Ten minutes of watching saves an hour of fixing
-Work on the part you have been avoiding &~It is often smaller than it looks
-Sort and put away tools and leftovers &~A clear space is safer and quicker
-Compare [two/three/four] prices for {materials|a tool|a helper}~A few minutes can save a lot
-Draw {the next stage|the room|one detail} with its measurements~Mistakes are free on paper
-Finish one tiny {edge|corner|detail} completely~Finished bits keep your spirits up`,
-also: `Photograph today's progress from the same spot~You will forget how far it has come
-# what you have spent so far~No surprises at the end
-Ask someone handy to look at your plan~One question can save a weekend
-Check what needs a professional, such as wiring or gas~Knowing your limits is good building
-Choose the next weekend job and what it needs~A ready Saturday gets more done`,
-last: `Put the before and after photos side by side~Look what you did` },
-project: { it: 'your project',
+project: { it: '<s|your project>',
 first: `# what done looks like for <s|this goal>~You need to know what you are aiming at
 List every step for <s|the project> you can think of~The long list is where the plan begins
 Circle the one step you could do this week~One circled step is a plan
-Choose a regular time to work on it~It grows in the minutes you protect`,
-doing: `Work on <s|your project> &~Steady minutes finish big things
-Do the smallest step left on your list~Small steps keep the project warm
+Gather what you need for <s|the project> in one place~Ready materials make starting easy`,
+doing: `+Do the {smallest|quickest|easiest} step left for <s|your project>~Small steps keep the project warm
+Work on %, @ minutes~Steady minutes finish big things
 Spend @ minutes on the {hardest|dullest|most exciting} part of <s|it>~Every part needs its turn
-Make a rough {version|sketch|test} of the next piece, @ minutes~Rough versions answer questions fast
-Finish one thing that is almost done~Nearly done things weigh the most
-Break the next big step into [3/5/8] smaller ones~Small steps are easy to say yes to
-Fix or improve one {detail|weak spot|messy part} of <s|your project>~Care shows in the details
-Pick up where you left off and go on &~You do not need the mood, only the next step
-Decide one thing you have been {unsure about|putting off|going back and forth on}~A decision gets everything moving
-Find or make [one thing/two things/three things] you need next~Having it ready removes an excuse
-Give @ minutes to the step that unlocks the others~One step often opens three`,
-also: `Show <s|your project> to someone and ask one question~Fresh eyes see what you stopped seeing
-Cross off finished steps and choose the next [two/three/five]~A fresh list is good energy
-Take a day away from it on purpose~Distance shows you what matters
-Check your dates, and move one if you need to~A changed plan is still a plan`,
+Make a rough {version|outline|draft} of %~Rough versions answer questions fast
+Finish one {small|half-done|nearly done} thing and cross it off~Nearly done things weigh the most
+Break % into [3/5/8] smaller steps~Small steps are easy to say yes to
+Fix or improve one {detail|weak spot|messy part|unclear bit} of <s|your project>~Care shows in the details
++Look at what you did last, then give % @ minutes~You do not need the mood, only the next step
+Decide on {how it will look|who it is for|what to leave out|what comes first}~A decision gets everything moving
+Find or make {one thing|a tool|a fact|a picture} you need next~Having it ready removes an excuse
+Ask {a friend|someone who has done it|an expert} one question about %~One answer can save a week`,
+also: `Show <s|your project> to someone and ask {what they notice|what is missing|what they like}~Fresh eyes see what you stopped seeing
+Cross off finished steps and {choose|order|date} the next [two/three/five]~A fresh list is good energy
+Ask for help with {one dull part|one hard part|something heavy}~Good projects have more than one pair of hands
+Take a day away from it and {rest|see a friend|do something physical}~Distance shows you what matters
+<?thing>Take {a photo|a note|a short video} of how <s|it> looks today~In a month you will be glad you did
+Look up how someone else {started|finished|saved time on} something like this~You can borrow a path that worked
+Check your {dates|costs|list of helpers}, and change one thing if you need to~A changed plan is still a plan`,
+path: `<?thing>Finish a first rough version of the whole thing~Now there is something to improve
+<?thing>Show it to the person whose opinion matters most~Better now than at the end
+Choose what you will leave out~A smaller project gets finished
+<?thing>Set a date for when <s|it> will be ready to share~A date changes how you work
+<?event>Agree who does what on the day~Shared jobs make a happy host
+<?event>Confirm one booking in writing~A short message now saves a panic later
+<?event>Walk through the whole day in your head, hour by hour~You will spot the gaps while there is time
+Do a full check from start to finish, as a stranger would~You will see three easy fixes
+<?thing>Share <s|it>, or a part of it, with someone new~It was made to be seen`,
 last: `Take a proud photo of <s|what you made>~You will want to remember this` },
 family: { it: 'family time',
 first: `# one thing each person you love enjoys~The best time together starts with their favorite thing
 Ask <s|someone in your family> what they would love to do with you~Their answer may be simpler than you think
 Choose one meal or evening a week that is for family~A regular time becomes a tradition
 Pick a place to leave your phone when you are together~Full attention is the real gift`,
-doing: `Play {cards|a board game|catch|a silly game} with <s|someone in your family> &~Play is where people open up
-Ask <s|someone at home> about {the best part of their day|a favorite memory|a dream}, and listen~Listening is a way of loving
-Send <s|a relative> a kind message, or say it out loud~It takes minutes and lasts all day
-{Cook|Bake|Set the table|Wash up} together &~Good talks happen over small jobs
-Go for a @-minute walk with <s|someone in your family>~Side by side is an easy way to talk
-Do a small kindness for <s|someone at home> without being asked~Help says love very clearly
-Read, sing or draw with <s|someone at home> &~Small rituals are what people remember
-Put your phone away and give <s|them> @ minutes of full attention~They notice more than you think
-Tell <s|someone at home> one thing you {admire|appreciate|love} about them~People keep those words for years
-Write a short note for <s|someone at home> and leave it somewhere~A note can be read many times
-Let <s|someone else> choose what you do together &~It shows that their world matters to you`,
-also: `Plan one thing to do together this weekend~Looking forward to it is half the fun
-Ask an older relative for one story from when they were young~Save it while you can
-Take one photo of an ordinary moment together~Ordinary is what you will miss one day
-Say sorry or thank you for one small thing~Small repairs keep families strong`,
+doing: `<?kids>% with <s|your kids>~{Play is where kids open up|They will remember this|Ten silly minutes beat an hour of half attention}
++Ask <s|someone at home> about {the best part of their day|a favorite memory|a dream they had|what made them laugh}~Listening is a way of loving
+Show or send <s|a relative> {an old photo|something funny|a kind note|a song you like}~It takes minutes and lasts all day
+<?m10>{Cook|Set the table|Wash up|Fold laundry|Water plants} with <s|someone at home> &~Good talks happen over small jobs
+Go for a @-minute walk with <s|someone in your family> and {look for birds|swap stories|talk}~Side by side is an easy way to talk
+<?kids>% with <s|your kids>, and let them make the rules~It shows that their world matters to you
+Do one small kindness for <s|someone at home>: {a snack|an errand|a warm drink|a note}~Help says love very clearly
++<?young>{Read|Sing|Draw|Dance|Build something} with <s|someone at home> &~Small rituals are what people remember
++<?grown>Call <s|them> and ask about {their week|an old friend|a family recipe|their plans}~A short call can make a whole day
+<?grown>{Play cards|Listen to old songs|Have a warm drink|Look through old things} with <s|them> &~Slow time together is the best kind
+<?grown>Ask <s|them> to teach you {a recipe|a song|a skill|a family story}~Being asked is a kind of gift
+Give <s|them> @ minutes of full attention, {no phone in sight|just listening|doing what they like}~They notice more than you think
+<?kids>% with <s|your kids> after you put your phone away~They notice more than you think
+Tell <s|someone at home> one thing you {admire|appreciate|love|find funny} about them~People keep those words for years
+Look at old {photos|videos|drawings|letters} with <s|your family> for [5/10/15] minutes~Old stories tie people together
+Let <s|someone else> choose {the music|the game|the story|the snack}, and join in &~It shows that their world matters to you`,
+also: `Plan one {outing|meal|game|lazy morning} together this weekend~Looking forward to it is half the fun
+Ask an older relative about {their school days|their first job|how they met someone|a family recipe}~Save the story while you can
+Take one {photo|short video|voice recording} of an ordinary moment together~Ordinary is what you will miss one day
+Say {sorry|thank you|well done} for one small thing~Small repairs keep families strong
+# {a funny|a kind|a clever|an odd} thing someone said this week~These lines turn into family treasures
+Put {birthdays|school or work events|a day out} on your calendar~Remembering is a quiet kind of love
+Take @ minutes for yourself: {a walk|a book|a nap|music}~You have more to give when you are rested`,
 last: `Make a list of your favorite moments together this year~Read it aloud to them` },
 friends: { it: 'your friendships',
-first: `# [3/5/8] people you would like to see more of~Friendship starts with a name
+first: `# [two/three/four] people you would like to see more of~Friendship starts with a name
 Send one person a hello, with no reason needed~Most people are happy to be thought of
 Choose one place where you could meet people who like what you like~Shared interests do half the work
 Put the birthdays of your friends on a calendar~A remembered birthday means a lot`,
-doing: `Message a friend {a question|a good memory|a song they would like|a funny photo}~It takes a minute and keeps the thread
-Invite someone to {walk|have a snack|study or work together|play a game}~Someone has to go first, and it can be you
-Ask someone a question and then ask a second one about the answer~The second question is where friends are made
-Reply properly to a message you left waiting~Late and warm beats never
+doing: `+Message a friend {a question|a good memory|a song they would like|a funny photo}~It takes a minute and keeps the thread
+Invite someone to {take a walk|share a snack|study or work together|play a game}~Someone has to go first, and it can be you
+Ask someone about {their weekend|a hobby|their family|their music}, then ask one more question~The second question is where friends are made
+Reply {warmly|with a question|with a voice message} to someone you left waiting~Late and warm beats never
 Say hello to someone you {see often|have not met yet|sit near}~Every friend was a stranger once
-Call a friend & while you {walk|tidy|cook}~A voice is warmer than text
-Tell someone one thing you {like|admire|enjoy} about them~Kind words are free and rare
-Offer a friend a small hand with something~Helping brings people closer
-Remember something a friend told you, and ask how it went~Being remembered feels wonderful
-Introduce two people who would like each other~Good friends make more friends
-Spend @ minutes planning something fun with {one friend|two friends|a small group}~Plans turn "we should" into "we did"`,
-also: `Look up one club, class or event to try~You will meet people who already share something with you
-Thank a friend for something they did long ago~They may not know it mattered
-Plan a regular time with someone, like every second Sunday~Regular friends do not need scheduling
-Take a quiet evening for yourself~Good company needs rested people`,
+<?m10>Call a friend & while you {walk|tidy|cook|stretch}~A voice is warmer than text
++Tell someone one thing you {like|admire|enjoy} about them~Kind words are free and rare
+Offer a friend a hand with {homework or work|an errand|a move or repair|a hard day}~Helping brings people closer
+Ask how {a friend's big day|an exam or interview|a trip|a family thing} went~Being remembered feels wonderful
+Share something a little {honest|silly|personal} with someone you trust~Openness invites openness
+Plan {a meal|a film|a walk|a game night} with {one friend|two friends|a small group}~Plans turn "we should" into "we did"`,
+also: `Look up one {club|class|event|volunteer day} to try~You will meet people who already share something with you
+Thank a friend for {something they did long ago|a laugh|being there}~They may not know it mattered
+Plan a regular {walk|call|meal|game} with someone, once or twice a month~Regular friends do not need scheduling
+Take a quiet evening for yourself: {a film|a bath|a book|early sleep}~Good company needs rested people
+Think of [two/three/four] easy questions for {new people|a party|a new class or job}~Ready questions calm the nerves
+Join in with {a plan|a group chat|a club night} someone else is organizing~Showing up is most of it
+Let go of one small {grudge|misunderstanding|worry about a friend}~It is lighter for both of you`,
 last: `Write to a friend about your favorite moment this year~It will make their day` },
-love: { it: '<s|your love life>',
-first: `# [3/5/8] qualities that matter most to you in a relationship~Knowing this makes choosing easier
-Think of a time you felt truly cared for and write why~That is the kind of love to grow
-Choose one evening a week with phones away~Attention is the best gift you have
-Say one kind, true thing to someone you care about~Warmth grows with practice`,
-doing: `Tell someone you care about one thing you {appreciate|admire|enjoy} about them~People glow when they feel seen
-Ask a {curious|playful|deeper} question and listen to all of the answer~Being listened to feels like being loved
-Do one small, thoughtful thing for {someone you like|your person|yourself}~Little things are the big things
-Plan a simple date or outing: {a walk|coffee|a museum|cooking together}~Simple plans leave room to talk
-Put your phone away and be fully there &~Attention is rare, so it stands out
-Write a {short note|sweet message|list of good memories} for someone~Words on paper get kept
-Practice saying what you need in one calm sentence~Clear and kind go well together
-Say hello, smile or start a chat with someone new~Every love story has a first hello
-Share a small story about yourself with someone~Letting people in is how closeness grows
-Say sorry, or thank you, for something small~Small repairs keep love strong
-Learn what makes someone you care about feel loved~Everyone has their own language for it`,
-also: `# what made you smile about someone this week~Noticing good things grows more of them
-Spend @ minutes on a hobby that is only yours~Two whole people make a good pair
-Notice whether you feel safe and respected~Good love always includes both
-Take a quiet evening to rest and do as you please~You cannot pour from an empty cup`,
-last: `# how you have grown in love this year~This matters more than any status` },
 kind: { it: 'being kind',
 first: `# the kindest thing anyone did for you~Now you know how it feels to receive it
 Think of one person who could use some kindness today~Kindness works best with a name
 Give one honest compliment~It takes seconds and can last years
 Do one helpful thing without telling anyone~Quiet kindness is a lovely secret`,
-doing: `Give {a friend|a stranger|someone at home|a coworker or classmate} an honest compliment~Be specific, because that is what they will remember
+doing: `+Give {a friend|a stranger|someone at home|a coworker or classmate} an honest compliment~Be specific, because that is what they will remember
 Send a thank-you message to someone who {helped you once|taught you something|made you laugh}~It may find them on a hard day
-Do a small job that is usually {someone else's|left undone}~Help without words is a gift
-Let someone go first, {in line|in traffic|in conversation}~A tiny gift of time
+Do a small job that is usually {someone else's|left undone|nobody's favorite}~Help without words is a gift
+# [3/5/8] good things {people did today|your family did this week|strangers did lately}~Noticing kindness makes you kinder
++Let someone go first, {in line|in traffic|in conversation}~A tiny gift of time
 Leave a {kind note|good review|generous comment} for someone's work~Most good work hears nothing back
-Listen to someone & without giving advice~Often that is all they need
+Listen to {a friend|a relative|someone new} & without giving advice~Often that is all they need
 Check in on someone who has been {quiet|busy|having a hard time}~Being remembered helps
-Share something: {a snack|a book|a skill|your umbrella}~Sharing turns strangers into neighbors
-Pick up [5/10/20] pieces of litter on your street~A whole street gets a little nicer
-Speak to yourself as kindly as to a friend today~Kindness needs to start at home
-Give away one thing someone else would love~Joy for them and space for you`,
-also: `# how it felt to be kind this week~Good feelings are worth remembering
-Learn the name of someone you see often, and use it~Names turn faces into people
-Plan one bigger kind thing for this month~Some kindness is worth planning
-Rest & and be gentle with yourself~Kind people get tired too`,
+Share {a snack|a book|a skill|an umbrella|a seat} with someone~Sharing turns strangers into neighbors
+Pick up [5/10/20] pieces of litter {on your street|in a park|near a shop}~A whole place gets a little nicer
+Give away {a book|some clothes|a toy|a plant} that someone else would love~Joy for them and space for you
+Make {a card|a snack|a playlist|a small drawing} for someone who needs cheering up~It says you thought of them`,
+also: `Learn {the name|the birthday|the favorite snack} of someone you see often~Names turn faces into people
+Plan one bigger kind thing: {a visit|a surprise|a day of helping}~Some kindness is worth planning
+Rest & and be gentle with yourself: {a blanket|music|a warm drink}~Kind people get tired too
+# how it felt to {be kind|receive kindness|see kindness} this week~Good feelings are worth remembering
+Forgive one small thing {today|from last week|from long ago} and let it go~You will feel lighter first
+Ask {a friend|a neighbor|someone at home} what would help them most this week~Then you do not have to guess
+Speak to yourself as kindly as to {a friend|a child} {today|after a mistake}~Kindness needs to start at home`,
 last: `Thank three people who were kind to you this year~Let them know it mattered` },
 faith: { it: 'your spiritual practice',
 first: `Choose a quiet place for <s|your practice>~A special place helps your heart arrive
 Sit quietly for 2 minutes with your hands open~You have begun
 Choose a time of day for <s|your practice>~The same time each day becomes a rhythm
 # what you hope will grow in you this year~You can come back to this line`,
-doing: `{Pray|Sit in quiet|Reflect} &~A little quiet changes the rest of the day
-Read [5/10/20] lines of <b|a text that guides you>, slowly~Slow reading sinks in
-# [3/5/8] things you are thankful for~Gratitude is a kind of prayer
-Spend @ minutes in silence, and let thoughts pass~You do not have to do it perfectly
+doing: `+{Pray|Sit in quiet|Reflect|Give thanks} &~A little quiet changes the rest of the day
+Read [5/10/20] lines of <b|a text that guides you> {slowly|aloud|twice}~Slow reading sinks in
+# [3/5/8] {things you are thankful for|people you are thankful for|small gifts from this week}~Gratitude is a kind of prayer
++Spend [5/10/15] minutes in silence {by a window|outside|with a candle}, and let thoughts pass~You do not have to do it perfectly
 Think of or pray for {someone who is struggling|your family|a stranger|someone difficult}~It widens your heart
-Listen to sacred or peaceful music &~Music goes where words cannot
-Choose one line from <b|a text you love> and carry it today~One line can steady a whole day
-Do one quiet kindness, as part of your practice~Belief grows when it is lived
+Listen to {sacred music|a hymn or chant|peaceful music} &~Music goes where words cannot
+Choose a line from <b|a text you love> about {hope|patience|courage|kindness} and carry it today~One line can steady a whole day
+Do one quiet kindness for {a neighbor|a stranger|someone at home}~Belief grows when it is lived
 Write a short {prayer|question|letter|reflection} for [4/8/15] minutes~Honest words are enough
-Walk & and give thanks for what you see~The world is a good teacher
+Walk & and give thanks for {what you see|who you love|what you have}~The world is a good teacher
+Learn about one {story|person|tradition|festival} from your faith or path~Old stories still have room for you
 Look back over your day and find {one gift|one lesson|one moment of grace}~Looking back helps you see it`,
-also: `Talk with someone wise about a question you have~You do not have to know everything
-Join or plan to join others in worship or reflection~It is easier to keep going together
-Rest today, and do nothing that is not needed~Many traditions make rest holy
-Learn one line by heart~It will be there when you need it`,
+also: `Talk with someone wise about {a question|a doubt|a hope} you have~You do not have to know everything
+Join or plan to join others in {worship|study|reflection|a shared meal}~It is easier to keep going together
+Rest today: {no errands|no screens|no hurry} for a few hours~Many traditions make rest holy
+Learn one {line|prayer|verse} by heart~It will be there when you need it
+{Forgive someone|Ask to be forgiven|Let go of an old hurt}~It is hard, and it sets you free
+Plan one act of giving: {money|time|food|a visit}~Giving loosens our grip on things
+Tidy your quiet place and add {a candle|a plant|a picture|a cushion}~A cared-for place calls you back`,
 last: `Choose the one practice to carry into next year~A small daily light is enough` },
 calm: { it: '<s|feeling calmer>',
 first: `Sit somewhere comfortable and take five slow breaths~That is a complete practice, and you have started
 # three things that usually calm you~You already know more than you think
 Choose a quiet spot and a regular time for <p|yourself>~A place to go makes it easier to stop
 # one person you can talk to when things feel heavy~It helps to have a name ready`,
-doing: `Breathe in for 4 and out for 6, for [2/5/10] minutes~Long breaths out tell your body it is safe
-Sit and {follow your breath|listen to the sounds|count breaths to ten} &~When your mind wanders, just come back
-Take a slow @-minute walk and notice {five sounds|the air on your face|your feet}~Your senses bring you into today
-Write your worries down for [3/6/12] minutes, then close the page~On paper they stop going around
-Listen to a guided meditation &~Let a kind voice do the leading
-Relax your body from toes to head, [3/8/15] minutes~Muscles can teach the mind to let go
-# [3/5/8] small good things from today~Your mind learns to look for them
-Do something gentle &: {draw|stretch|water plants|play music}~Calm often comes through the hands
-Spend @ minutes near {a tree|a window|water|the sky}~Nature asks nothing of you
-Drink something warm slowly, doing nothing else~One thing at a time is a kind of rest
-Message or sit with someone who makes you feel safe~Calm is easier to catch from others`,
-also: `Say no to one thing that is too much right now~A small no can be a big rest
-Talk with someone you trust about how you really are~Feelings get lighter when shared
-Ask a doctor or counselor about support if most days feel hard~Asking for help is a strong thing to do
-# one worry that never came true~Most of them do not`,
+doing: `+Breathe in for 4 and out for {5|6|7}, for [2/5/10] minutes~Long breaths out tell your body it is safe
+Sit and {follow your breath|listen to the sounds|count breaths to ten|feel your feet on the floor} &~When your mind wanders, just come back
++Take a slow @-minute walk and notice {five sounds|the air on your face|your feet|four colors}~Your senses bring you into today
+Write your worries down for [3/6/12] minutes, then {close the page|tear it up|circle one to act on}~On paper they stop going around
+Listen to {a guided meditation|a body scan|quiet music|sounds of nature} &~Let a kind voice or sound do the leading
+Relax your {whole body, toes to head|face and jaw|shoulders and hands}, [3/6/10] minutes~Muscles can teach the mind to let go
+# [3/5/8] {small good things from today|things that went right|people who make life lighter}~Your mind learns to look for them
+Do something gentle &: {draw|stretch|water plants|play music|cook}~Calm often comes through the hands
+Spend [5/10/15] minutes near {a tree|a window|water|the sky} and do nothing else~Nature asks nothing of you
++Have a {warm drink|slow snack|quiet sit-down} with no phone~One thing at a time is a kind of rest
+Message or sit with someone who {makes you feel safe|makes you laugh|listens well}~Calm is easier to catch from others
+Name what you feel, {in one word|as a color|as weather}, and let it be there~A named feeling is easier to hold`,
+also: `Say no to one {plan|task|message} that is too much right now~A small no can be a big rest
+Talk with {a friend|a relative|someone you trust} about how you really are~Feelings get lighter when shared
+If most days feel hard, ask {a doctor|a counselor|a helpline} about support~Asking for help is a strong thing to do
+# one {worry|fear|bad guess} that never came true~Most of them do not
+Keep the next {15|30|60} minutes free of news and social media~Your mind deserves some quiet
+Plan one restful {hour|evening|outing} for this week~Rest needs a place on the calendar
+Notice one {unkind|hurried|gloomy} thought, and answer it kindly~You would do that for a friend`,
 last: `# the three things that calm you best~You can use them for the rest of your life` },
 volunteer: { it: 'helping <s|others>',
 first: `# why you want to help <s|others>~Caring is the best place to start
 Look for [1/2/3] local group(s) helping <s|others>~Good work is already going on near you
 Work out how much time you can honestly give~A little you can keep beats a lot you cannot
 Send one group a message asking how you can help~They will be glad to hear from you`,
-doing: `Send a kind message to people who help <s|others>~Helpers keep going when someone notices
-Sort out {clothes|books|food|toys} to donate, @ minutes~Someone is hoping for exactly that
-Pick up litter & wherever you are~The place is better because you were there
+doing: `+Send a kind message to people who help <s|others>: {thanks|a cheer|an offer}~Helpers keep going when someone notices
+Sort out {clothes|books|food|toys|blankets} to donate, @ minutes~Someone is hoping for exactly that
++Pick up litter & {on your street|in a park|near water|on your way somewhere}~The place is better because you were there
 Write {a kind card|a thank-you note|a cheerful letter} for someone who needs it~A card can change a lonely day
-Ask a {neighbor|group|teacher or leader} what would help this week~The best help starts with a question
-Tell one person about <s|your cause>, and why you care~One more person knows now
-Learn about <s|your cause> & from a source you trust~Understanding makes help useful
-Offer a skill you have: {writing|lifting|listening|teaching}~What is easy for you may be hard for others
-Make or prepare something useful to give, @ minutes~Made with care, it means more
+Ask {a neighbor|a local group|a teacher or leader} what would help this week~The best help starts with a question
+Tell {a friend|someone at home|a classmate or coworker} why you care about <s|your cause>~One more person knows now
+Learn about <s|your cause> &: {the biggest need|what works|who helps|what makes it worse}~Understanding makes help useful
+Offer {an hour|a lift|a skill|a listening ear} to someone who could use it~What is easy for you may be hard for others
+Make or prepare {a poster|a snack|a care package|a list} that could help, @ minutes~Made with care, it means more
 Save {electricity|water|packaging|food} in one new way today~Small habits help the whole planet
-Check in on someone who might be lonely~Ten minutes can be the best part of their week`,
-also: `Invite a friend to help with you~It is more fun, and help doubles
-Put your next time to help on the calendar~A date turns good wishes into action
-Rest, so you can keep giving~Helpers need looking after too
-Ask the people you help what they really need~Listening first is a form of respect`,
+Check in on {an older neighbor|someone who lives alone|someone new in town}~Ten minutes can be the best part of their week`,
+also: `Invite {a friend|a relative|a coworker or classmate} to help with you~It is more fun, and help doubles
+Put your next {hour|morning|event} of helping on the calendar~A date turns good wishes into action
+Rest {today|this evening}, so you can keep giving: {a bath|a walk|an early night}~Helpers need looking after too
+Ask the people you help what they {really need|enjoy|would change}~Listening first is a form of respect
+# a moment when {your help mattered|someone smiled|you learned something}~Remember it on tired days
+Thank {another volunteer|an organizer|a donor}~They hear it less than you think
+Read a true story about {someone who changed something|a small group that did something big}~They started small too`,
 last: `# who and what you helped this year~Each line is a real difference` },
 travel: { it: 'your <s|travel> plans',
 first: `# why you want to <go|travel>~It will help you choose what to see
 List [3/5/8] things you most want to do on your trip~Those are the heart of the trip
 Look up the best months to go~Timing changes prices and weather
 Start a travel fund with any amount, even one coin~The trip has officially begun`,
-doing: `Read about {food|towns|customs|nature} in <s|a place you want to see> &~The more you know, the more you will see
-Put {a little|what you saved today|a few coins} into your travel fund~Each coin is a step down the road
-Learn to {say hello|order food|ask the way|say thank you} in a local language~A few words open doors
-Compare prices for {transport|places to stay} &~Patience often finds a better deal
-Add [1/2/4] {small café|walk|museum|view}(s) to your map~Your own map beats any top ten
-Plan one {morning|afternoon|evening} of the trip, loosely~Leave space for surprises
-Watch or read something made in <s|another country> &~Stories take you there early
-Cross one thing off your trip list: {papers|bags|bookings|health advice}~Boring jobs now mean free days later
-Skip one small buy today and give the money to the trip~You will enjoy it more over there
-Ask someone who has been to <s|a place you like> for one tip~Travelers love to help
-Write a {packing list|day plan|budget} for the trip, @ minutes~A plan lets you relax once you are there`,
-also: `Add up your travel fund and how far it gets you~It may already cover the first night
-Check entry rules and health advice for <s|the trip>~Rules change, so look twice
-Put a picture of <s|a place you dream of> where you will see it~It keeps the dream close
-Plan a small day trip for this month~You do not have to wait all year to explore`,
+doing: `+Read about {food|towns|customs|nature|history|music} in <s|a place you want to see> &~The more you know, the more you will see
+Put {a little|the price of a treat|a few coins} into your travel fund~Each coin is a step down the road
+Learn to {say hello|order food|ask the way|say thank you|count to ten} in a local language~A few words open doors
+Compare prices for {transport|places to stay|passes and tickets|travel insurance} &~Patience often finds a better deal
++Add [1/2/4] {small café|walk|museum|view|market}(s) to your map~Your own map beats any top ten
+Plan one {morning|afternoon|evening|rainy day} of the trip, loosely~Leave space for surprises
+Watch or read {a film|a story|a cooking video|a travel diary} from <s|another country>~Stories take you there early
+Sort out one thing for the trip: {papers|bags|bookings|health advice}~Boring jobs now mean free days later
+Skip one small {snack|drink|order} today and give the money to the trip~You will enjoy it more over there
+Ask {a friend|a neighbor|a traveler} for one tip about <s|a place they love>~Travelers love to help
+Write a {packing list|day plan|budget|must-eat list} for the trip, @ minutes~A plan lets you relax once you are there
+Explore {a street|a shop|a park|a café} near home like a visitor~Traveling is a way of looking`,
+also: `Add up your travel fund and see if it covers {a ticket|a night|a meal out}~It may already cover the first night
+Check {entry rules|health advice|passport dates} for <s|the trip>~Rules change, so look twice
+Put a picture of <s|a place you dream of> {on your fridge|on your phone|by your bed}~It keeps the dream close
+Plan a small trip for this month: {a town|a museum|a hill|a market}~You do not have to wait all year to explore
+Talk over {the route|the budget|the must-dos} with whoever is coming~Shared plans make better trips
+# your top three {must-dos|must-eats|must-sees}~What matters may have changed
+Look at {photos|street views|a map} of <s|somewhere new> for 5 minutes~Looking forward is part of the joy`,
 last: `Choose the next place you are curious about~There is always another road` },
 speak: { it: 'your public speaking',
 first: `Say your name and one thing you love aloud, standing up~You have given your first tiny talk
 Record 30 seconds of yourself talking, and save it~You will want this to compare with later
 Choose one safe person to practice with~One kind listener is a fine first audience
 Watch [one/two/three] minute(s) of a speaker you like~Notice one thing you could borrow`,
-doing: `Talk for [1/2/3] minute(s) about {your day|a film you love|how to cook something}~No notes, no audience, only practice
-Record a [1/2/3]-minute talk and listen back once~Look for one thing you liked first
-Read a page aloud, slowly, with big pauses~Pauses make you sound sure
-Practice your opening line [5/8/12] times~A strong start settles the nerves
-Say your main point in one sentence, then in [20/30/60] seconds~If you can say it short, you know it
-Practice speaking without "um" for [1/2/4] minute(s), pausing instead~Silence sounds better than you think
-Breathe low and slow for 1 minute, then speak for [1/3/5] minute(s)~Calm breath makes a steady voice
-Explain {your hobby|a news story|a simple idea} to a beginner, [2/4/6] minutes~Clear is better than clever
-Practice {eye contact|open hands|standing still} while you talk, [2/4/8] minutes~Your body speaks as well
-Speak up once today in a {class|meeting|group|shop}~Real rooms are the best teachers
-Plan a [one/two/three]-minute talk on something you care about~Caring is what holds a room`,
-also: `Watch a good talk and note how it begins and ends~Most of the craft is in those two places
-Find a speaking club or a chance to present~A real date gives practice a purpose
-Rest your voice and drink some water~Your voice is an instrument
-Learn one trick for shaking hands or a dry mouth~Almost every speaker gets nervous`,
+doing: `+Talk for [1/2/3] minute(s) about {your day|a film you love|how to cook something|your street}~No notes, no audience, only practice
+Record a [1/2/3]-minute talk about {a hobby|an opinion|a memory|a person you admire}~Listen back once, and find one thing you like
+Read a {page|speech|poem|news story} aloud, slowly, with big pauses~Pauses make you sound sure
+Practice your {opening line|last line|funniest line} [5/8/12] times~A strong start settles the nerves
+Say your main point in {one sentence|ten words|plain words}, then in [20/30/60] seconds~If you can say it short, you know it
+Talk for [1/2/4] minute(s) without saying {"um"|"like"|"you know"}, pausing instead~Silence sounds better than you think
+Breathe low and slow, then speak for [1/3/5] minute(s) {to a wall|to a mirror|to an empty room}~Calm breath makes a steady voice
+Explain {your hobby|a news story|a simple idea|a game} to a beginner, [2/4/6] minutes~Clear is better than clever
++Practice {eye contact|open hands|standing still|a slower pace} while you talk, [2/4/8] minutes~Your body speaks as well
+Speak up once in your next {class|meeting|group|chat with friends}~Real rooms are the best teachers
+Plan a [one/two/three]-minute talk on something you {care about|know well|find funny}~Caring is what holds a room`,
+also: `Watch a good talk and note how it {begins|ends|uses pauses|tells a story}~Most of the craft is in a few places
+Find a {speaking club|chance to present|small event} near you~A real date gives practice a purpose
+Rest your voice: {warm water|a quiet hour|slow breathing}~Your voice is an instrument
+Learn one trick for {shaking hands|a dry mouth|a racing heart|going blank}~Almost every speaker gets nervous
+# what {went well|got a smile|felt easy} the last time you spoke~Your brain only remembers the wobbles
+List [3/5/8] {stories|mistakes|surprises} from your life you could tell~A good speaker has a pocketful
+Ask a listener what they {remember|enjoyed|would cut} from your talk~That is what actually came across`,
+path: `Give a one-minute talk to one kind person~An audience of one is an audience
+Tell a story at {dinner|lunch|a gathering}~Real listeners, no pressure
+Give a talk with only three words as notes~You know more than you think
+Ask for a turn to speak in a real group~Saying yes is the brave part
+Give a [two/three/five]-minute talk standing up, to someone~You have come a long way from 30 seconds
+Listen to your first recording again~You sound different now`,
 last: `Give a [1/2/3]-minute talk to someone about your year~You have plenty to say, and now you can say it` },
 learn: { it: '<s|your subject>',
 first: `# three questions you have about <s|your subject>~Curiosity is the best study plan
 Find one beginner-friendly book, course or video on it~One good start is enough
 Start a notebook or file just for <s|this subject>~Ideas need somewhere to live
 # what you already know about <s|it>~You are not starting from nothing`,
-doing: `Read about <s|your subject> &~A little a day makes you the one who knows
-Watch or listen to something about <s|your subject> &~A good teacher makes it stick
-Write [3/5/8] things you remember from last time, without looking~Remembering is what makes it stay
-Explain one idea about <s|it> aloud as if to a child~If it comes out simple, you understand it
-Look up the answer to one {question|word|name} you do not know~One small mystery solved
-Draw a {map|timeline|diagram} of something you learned, @ minutes~Pictures show how things connect
-Go through the next [two pages/four pages/eight pages] of your book~Steady pages turn into deep knowledge
-Write a [3/5/8]-sentence summary of what you last learned~Your words, not theirs
-Find one surprising {fact|example|person} in <s|your subject>~Surprises are what you will tell others
-Test yourself with [3/5/10] questions you make up~Good questions show what matters
-Connect <s|it> to something in your own life, in a few lines~Ideas stay when they touch something real`,
-also: `Tell someone the most interesting thing you learned~Sharing it fixes it in your mind
-Find a museum, talk, club or expert to visit~Learning gets better with people
-List what you still find confusing~Next week's plan is right there
-Take a day off and let it settle~Brains sort things while you rest`,
+doing: `+Read {an article|a few pages|an interview|a beginner's guide} about <s|your subject> &~A little a day makes you the one who knows
++Watch or listen to {a talk|a podcast|a short film|an expert} about <s|your subject> &~A good teacher makes it stick
+Write [3/5/8] things you remember from {last time|last week|last month}, without looking~Remembering is what makes it stay
+Explain one {idea|fact|word|example} about <s|it> aloud, in plain words~If it comes out simple, you understand it
+Look up one {question|word|name|date} you are curious about~One small mystery solved
+Draw a {map|timeline|diagram|mind map} of something you learned, @ minutes~Pictures show how things connect
+Go through the next [two/four/eight] pages and note one {surprise|question|key idea}~Steady pages turn into deep knowledge
+Sum up what you last learned in {three sentences|one short post|a text to a friend|one drawing}~Your words, not theirs
+Find one surprising {fact|example|person|mistake} about <s|your subject>~Surprises are what you will tell others
+Test yourself with [3/5/10] {quiz questions|flashcards|true or false lines} you make up~Good questions show what matters
+Link what you learned to {your town|your family|the news|something you own}, in a few lines~Ideas stay when they touch something real
+Follow one small curiosity about {a place|a person|a word|a picture} in it &~Wandering is allowed`,
+also: `Tell {a friend|someone at home|a coworker or classmate} the most interesting thing you learned~Sharing it fixes it in your mind
+Find a {museum|talk|club|library shelf} to visit~Learning gets better with people
+List what you still find {confusing|hard to remember|hard to believe}~Next week's plan is right there
+Take a day off and {let it settle|read for fun|go outside}~Brains sort things while you rest
+Sort your notes and circle the {best idea|biggest question|oddest fact}~One good idea a week is a lot
+Choose your next {book|course|video|podcast}~Keep something good waiting
+Look at where two {experts|books|sources} disagree~That is where it gets interesting`,
+path: `Write half a page on what you know now~It is more than you expect
+Teach someone one thing about <s|your subject> in two minutes~Questions will show you what to read next
+Read or watch something meant for people past the basics~You are past the basics
+Visit a place, page or collection to do with <s|your subject>~Seeing it makes it real
+Answer one of your first three questions in full~That is what you came for
+Ask a better question than you could have asked in week one~Better questions mean you are learning`,
 last: `Write a one-page guide to <s|your subject> for a beginner~A year ago, you were that beginner` },
 skill: { it: '<s|your practice>',
-first: `# what being good at <s|this> would look like~A clear picture helps you aim
+first: `<?risk>Find a lesson with a qualified teacher before you start~Some skills are best learned with someone beside you
+# what being good at <s|this> would look like~A clear picture helps you aim
 Find one clear beginner guide or teacher~One good guide is enough
 Try it for 3 minutes, and expect to be bad at it~Everyone good was bad first
 Film or note your first try~You will enjoy comparing it later`,
-doing: `Practice % &~Little and often is how skills are built
+doing: `+Practice % &~Little and often is how skills are built
 Go through % slowly, [3/5/10] times~Slow and right turns into fast and right
-Warm up with something easy, then give [3/7/15] minutes to %~Starting easy keeps it enjoyable
-<?hands>Aim for [3/5/10] clean tries in a row at something easy~Clean tries teach your hands the right way
-<?hands>Copy one {move|step|trick} from someone good~Copying is how most skills begin
+Warm up, then give [3/7/15] minutes to %~Starting easy keeps it enjoyable
+<?hands>Aim for [3/5/10] clean tries in a row at {something easy|the first step|what you did last time}~Clean tries teach your hands the right way
+<?hands>Copy one {move|step|trick|habit} from someone good~Copying is how most skills begin
+<?desk>Use % in one real task, @ minutes~Real work makes it stick
+<?desk>Watch a short lesson on % and copy each step~Following along teaches your hands as well
+<?desk>Learn one {shortcut|setting|trick} and use it [3/5/8] times~Small shortcuts save hours
+<?desk>Teach someone one thing about %~Teaching shows you what you know
+<?desk>Redo something you made before, {faster|neater|without notes}~You will see how far you have come
 Practice % with {one detail in mind|no rush at all|calm breathing}, @ minutes~One focus is plenty
-Try it in a new {place|order|way} &~Changing it a little makes the skill stronger
-Play around with no aim &~Play is where new ideas come from
-Break one tricky part into [2/3/4] smaller parts~Small parts are easy to fix
-<?hands>Practice, film one try, and watch it once~You will spot what to change
-<?chess>Solve [3/5/10] chess puzzles~Puzzles teach your eyes the patterns
++Try it in a new {place|order|way} &~Changing it a little makes the skill stronger
+Play around & with {no aim|the easy parts|a silly version}~Play is where new ideas come from
+Break {one tricky part|the slowest part|the part that fails} into [2/3/4] smaller parts~Small parts are easy to fix
+<?hands>Film one try at %, and watch it once~You will spot what to change
+<?chess>Solve [3/5/10] chess puzzles about {forks|pins|checkmates in two|endings}~Puzzles teach your eyes the patterns
 <?chess>Play one {slow|friendly|quick} game, or part of one, @ minutes~Every game has one lesson in it
-<?chess>Go over a lost game and find {one turning point|one better move}~Lost games are the best teachers
-<?chess>Play through a famous game &~You get to borrow a master's ideas
-Repeat what you can already do, and do it well, @ minutes~Basics are never finished`,
-also: `Watch someone very good for [3/5/10] minutes and note one thing~Your eyes learn first
-Write one line: what got better, and what is next~A line a week becomes a story
-Ask someone for one tip~One tip can save weeks
-Rest today and picture yourself doing it well~Skills settle while you rest`,
+<?chess>Go over a lost game and find {one turning point|one better move|the first slip}~Lost games are the best teachers
+<?chess>Play through a {famous|short|beautiful} game &~You get to borrow a master's ideas
+Repeat {your best part|the basics|something you once found hard}, and do it well, @ minutes~Basics are never finished`,
+also: `Watch someone very good for 5 minutes and note one {habit|trick|detail}~Your eyes learn first
+Write one line on {what got better|what is next|what surprised you}~A line a week becomes a story
+Ask {someone better than you|a teacher|another learner} for one tip~One tip can save weeks
+Rest today and {picture yourself doing it well|watch someone else do it|stretch}~Skills settle while you rest
+Show {a friend|someone at home} what you can do so far~An audience of one is enough
+{Check|Tidy|Improve} your {equipment|space|notes} in one small way~Small fixes make practice smoother
+Find {a club|a forum|a video channel} for people who enjoy <s|the same thing>~It is easier to keep going together`,
+path: `Do it once from start to finish, slowly~Whole and wobbly beats perfect and half
+Show it to someone without warning them first~It makes your heart beat, and you learn fast
+Try a version that is one step harder~You are ready for more
+Do it well three times in a row~That is when it starts to be yours
+Learn one part that used to look impossible~Look how the line has moved
+Do it in front of two people or more~Nerves are part of the skill`,
 last: `Film your best try and watch it next to your first~There is your whole year` },
 trait: { it: 'becoming <s|who you want to be>',
-first: `# what being <s|this way> would look like on a normal day~Now you know what to practice
+first: `# what being <s|this way> looks like on a normal day~Now you know what to practice
 Think of someone you admire for this, and one thing they do~You can borrow it
 Write about a time when you were <a|already like this>~It is in you, and it can grow
 Put one reminder word where you will see it~A word can turn up at just the right time`,
-doing: `Do one small thing today that a <c|better> version of you would do~You become it by doing it
-Before your next {conversation|task|message}, pause and choose how you want to be~The pause is where you get to choose
-# one moment you were <a|proud of yourself> lately~What you notice grows
-Do one thing that feels slightly {uncomfortable|brave|new}~Growing often feels a little awkward
-Spend @ minutes on something that makes you feel {strong|calm|capable}~Good feelings are good soil
-Answer one unkind thought as you would answer a friend~You believe what you repeat
-Practice with someone easy first: {family|a friend|a shop assistant}~Safe practice makes the harder ones possible
-Write what you would do differently in one moment from {today|this week}~No blame, just a better plan
-Keep one small promise to yourself, in @ minutes~Kept promises build trust in yourself
-Breathe slowly for [1/2/3] minute(s) before something that is hard for you~A calm body makes good choices easier
-Say one honest thing {kindly|calmly|clearly} today~Being real is always good practice`,
-also: `Ask someone you trust how they see you~It is often kinder than you expect
-Plan for one moment this week that will test you~Ready is easier than perfect
-Talk with someone you trust if this feels heavy~Nobody has to grow alone
-Rest & without trying to improve anything~You are already enough to start with`,
+doing: `+Do one small thing that a <c|better> version of you would do {at home|with a friend|alone}~You become it by doing it
+<?d>%~{Small moments are where this grows|You become it by doing it|It will feel more natural each time}
+Before your next {conversation|task|message|meal}, pause and choose how you want to be~The pause is where you get to choose
+# one moment you were <a|proud of yourself> {lately|this week|as a child}~What you notice grows
+Do one thing that feels slightly {uncomfortable|brave|new|silly}~Growing often feels a little awkward
+<?d>%~{Small moments are where this grows|You become it by doing it|It will feel more natural each time}
++Spend @ minutes on something that makes you feel {strong|calm|capable|like yourself}~Good feelings are good soil
+Answer one unkind thought as you would answer {a friend|a child|someone you love}~You believe what you repeat
+Practice with someone easy first: {family|a friend|a shop assistant|a pet}~Safe practice makes the harder ones possible
+# what you would do differently in one moment from {today|this week|last month}~No blame, just a better plan
+<?d>%~{Small moments are where this grows|You become it by doing it|It will feel more natural each time}
+Keep one small promise to yourself: {a walk|a call|a tidy desk|an early night}~Kept promises build trust in yourself
+Ask yourself what matters most in the next {hour|day|talk}, and do that~Your values are a good map
+Breathe slowly for [1/2/3] minute(s) before {a hard talk|something new|your next task}~A calm body makes good choices easier
+Say one honest thing {kindly|calmly|clearly}~Being real is always good practice`,
+also: `Ask someone you trust {how they see you|what you do well|when you seem happiest}~It is often kinder than you expect
+Plan for one {moment|person|place} this week that will test you~Ready is easier than perfect
+Talk with someone you trust about {how this is going|what is hard|what helps}~Nobody has to grow alone
+Rest & {outside|with music|with a drink} without trying to improve anything~You are already enough to start with
+Read or listen to someone {wise|funny|brave} for @ minutes~Good company includes books
+# two small ways you have changed {at home|with friends|at work or school}~Inner change is easy to miss
+{Thank|Call|Plan time with} someone who brings out your best~Spend more time near them`,
 last: `# three moments this year you were proud of~Those were you` },
+tech: { it: 'learning <s|your device>',
+first: `<?call>Find the app for your video calls, and only look at it~Knowing where it is comes first
+<?device># three things you would like to do with <s|it>~Then you only learn what you will use
+# who can help you when you get stuck, and their number~Everyone asks for help with this
+Put your glasses, charger and a notebook in one place~A calm start makes it easier
+Turn up the sound and make the text bigger in the settings~Comfortable eyes and ears learn faster`,
+doing: `+<?call>Open <app|the app> and find the button that {starts a video call|ends a call|turns on the camera}~You do not have to press it yet
++<?call>Call someone in {the same room|the next room|the garden or hall}, just to practice~Mistakes do not matter when you can laugh about them
+<?call>Practice turning {the sound|the camera|the speaker} off and on again~Now you know how to fix the most common surprise
+<?call>Turn the camera around and {show a plant|show the view|show your lunch}~It is the best trick for sharing your world
+<?call>Practice holding the phone {at eye level|against a cup|at arm's length} for 2 minutes~They want to see your face, not the ceiling
+<?call>Make a short call to {a friend|a relative|a neighbor} and say hello~Short calls are the best practice
+<?call>Write a list of [3/4/5] things to {show|ask|tell} on your next call~Good calls have a little plan
+<?call>Practice {answering|ending|returning} a call, with someone nearby to help~Answering is easier once you have done it twice
+<?call>Send a message to agree on a {day|time} for your next call~A fixed time is something to look forward to
+<?call>Try a game for your next call: {guess the sound|show and tell|a story, one line each}~Children love a job to do on a call
+<?call>{End a practice call|Close the app|Cover the camera} on purpose, then get it back~Hanging up is a skill too
++<?device>Open {one app|the camera|the settings} and look around for 5 minutes~Looking around cannot break anything
+<?device>Send {a message|a photo|an email} to someone who will be happy to get it~Real messages are the best practice
+<?device>Practice {typing a short note|finding a photo|making the text bigger|turning the sound up} [2/3/5] times~Repeating it makes it stay
+<?device>Look up {the weather|a recipe|a place you know|an old song}~Useful things are easiest to remember
+<?device># the steps for {one thing you keep forgetting|finding a photo|sending a message}~Your own notes beat any manual
+<?device>Ask someone to show you {one shortcut|one setting|one helpful app}, then do it yourself~Your own fingers need to learn it
+<?device>Put {a favorite photo|a big clock|an app you use} where you can find it quickly~Make it work the way you like
+<?device>Practice {opening and closing an app|going back|searching|connecting to Wi-Fi} [2/3/5] times~These are the moves you will use most
+<?device>Try talking to your device: ask it {the time|the weather|to call someone}~Sometimes a voice is easier than buttons
+<?device>Find the {help page|class|library session} that suits you~There are kind teachers for exactly this`,
+also: `Learn one safety rule: {never share codes|hang up if rushed|never pay by gift card}~When in doubt, stop and ask someone you trust
+Learn what a fake {message|link|caller} can look like~If it rushes you, it is probably a trick
+# one thing you can {do|find|fix} now that you could not before~That list will keep growing
+Ask {a grandchild or friend|someone at the library|a neighbor} your next question~Most people enjoy showing what they know
+Check that your device is {charged|up to date|connected to Wi-Fi}~Half of all problems end here
+Take a break from it today: {tea|a walk|a chat in person}~Tired eyes do not learn`,
+path: `<?call>Make a call on your own, from start to finish~You did it without help
+<?call>Call someone you have not seen for a long time~This is what it is for
+<?call>Add a second person to a call, with help if you need it~Now it is a party
+Show somebody else how to do one thing~The learner has become the teacher
+Learn one new thing beyond the basics~You are ready for it`,
+last: `Call or message the person who helped you most, and say thank you~They will be very proud` },
+love: { it: '<s|your relationship>',
+first: `# [3/5/8] things you love about your partner~It is easy to forget to say them
+Ask your partner what makes them feel most loved~The answer may surprise you
+Choose one evening a week with phones away~Attention is the best gift you have
+# one thing you would like the two of you to do more~A shared wish is a good place to start`,
+doing: `Tell your partner one thing you {appreciate|admire|enjoy} about them~People glow when they feel seen
+Ask your partner about {their day|a dream|a favorite memory of you two}, and listen~Being listened to feels like being loved
++Do one small, thoughtful thing for your partner: {a drink|a note|a chore|a hug}~Little things are the big things
+Plan a simple date: {a walk|coffee|a museum|cooking together}~Simple plans leave room to talk
++Put your phone away and {talk|cook|walk|sit} together &~Attention is rare, so it stands out
+Write your partner a {short note|sweet message|list of good memories}~Words on paper get kept
+Say what you {need|miss|hope for} in one calm, kind sentence~Clear and kind go well together
+Do something fun together &: {a game|music|a dance in the kitchen}~Laughing together brings you closer
+Take over one small job your partner usually does: {dishes|laundry|errands|cooking}~Help says love very clearly
+Say {sorry|thank you|well done} for something small~Small repairs keep love strong
+Share {a worry|a hope|a funny moment} from your week you have not told anyone~Letting each other in keeps you close`,
+also: `# what made you {smile|proud|laugh} about your partner this week~Noticing good things grows more of them
+Spend @ minutes on something that is only yours: {a hobby|a friend|a book}~Two whole people make a good pair
+Notice whether you both feel {safe|respected|heard} lately~Good love always includes both
+Plan {a day out|a small trip|a special meal|a lazy day} together for next month~Shared plans feel like hope`,
+last: `# the best moments the two of you had this year~Read it to them if you like` },
+date: { it: 'meeting someone',
+first: `# what you enjoy and what makes you laugh~The right person will want to know
+# [3/4/5] things that matter to you in a person~Knowing this helps you choose well
+Think of [two/three/four] places where people like what you like~Shared interests make talking easy
+Say a friendly hello to one person today, with nothing to gain~Easy hellos take the pressure off`,
+doing: `+Say hello to someone you {do not usually talk to|see often|sit near}~Every friendship and romance starts with a hello
+Ask someone about {their music|their weekend|a hobby|a film they love}, and really listen~Curious people are lovely to be around
++Spend @ minutes on {a hobby|a skill|music or books} you could share one day~Happy, busy people are easy to like
+Invite {a friend|a few people|someone you know a little} to do something simple~New people often come through friends
+Give one honest compliment about someone's {humor|ideas|kindness|effort}~It is the kind people remember
+Tell someone one short {story|surprise|funny moment} from your day~Sharing a little lets people get to know you
+Join in with one {club|class|event|game} where you might meet people~Meeting is easier with something to do
++Do one thing that helps you feel good: {move|make something|wear a favorite|tidy up}~You are worth knowing just as you are
+Ask {a friend|a relative} who knows you well what people like about you~Friends see what you take for granted
+Share {a song|an opinion|a worry|a dream} you care about with someone you trust~Being real is more attractive than being perfect
+If you like someone, suggest {a walk|a coffee|a game}, and be fine with a no~A kind no does not make you less`,
+also: `# what {respect|trust|kindness} looks like to you, both ways~It is the one thing never to trade away
+Take a break from looking: {a film|a good meal|a day out} just for you~There is no deadline for this
+Talk with a friend you trust about {how it feels|what you hope for|what is fun}~It gets lighter when shared
+Plan to meet new people in {a café|a group|a busy place}, and tell a friend~Safe is always the right choice`,
+last: `# what you have learned about yourself this year~That is worth a lot, whoever you meet` },
+baby: { it: 'this hope', gentle: 1,
+first: `# what you hope for, in your own words~These words can be only for you
+Choose one person you can talk to about this~Hopes and worries are lighter when shared
+Take a slow 5-minute walk and let your shoulders drop~Small calm moments count
+# one question for a doctor or adviser~Having it on paper lets your mind rest`,
+doing: `+Rest for up to @ minutes {with a blanket|with quiet music|with your eyes closed}, with nothing to fix~Rest is a good use of today
++Take a gentle walk & {somewhere green|with someone you love|with no aim at all}~Fresh air helps on any kind of day
+Enjoy something nice &: {a warm bath|music|a good book|a favorite show}~You deserve care too
+Have a drink with {your partner|a friend|someone you love}, and talk about anything~Life is bigger than one hope
+Breathe slowly for [2/5/8] minutes, {with a hand on your heart|by a window|lying down}~It is a small way to be kind to yourself
+Make or eat something you enjoy: {fruit|soup|warm bread|a favorite meal}~Good food is a simple comfort
+Stretch gently for [5/8/12] minutes to {music you like|the sound of rain|nothing at all}~Your body carries your feelings too
+Tell {your partner|a friend|a relative} how you feel today, good or bad~You do not have to be brave all the time
+Spend @ minutes on {a hobby|a book|a craft|a game} you have always loved~You are still all of yourself
+Write a few lines about {today|what you hope|what is hard}, then close the notebook~Some thoughts can wait on paper
+Step outside and look at the {sky|trees|street} for [2/5/10] minutes~A wide view can make room inside`,
+also: `# a question for your {doctor|nurse|adviser|partner}~No question is too small
+Skip one {event|talk|task} that feels too hard right now~You are allowed to protect your heart
+{Spend time with|Call|Write to} someone who makes you laugh~Joy is allowed in the waiting
+Plan one lovely thing just for you: {a day out|a class|a lazy morning}~It is good to have something sure to enjoy`,
+last: `Do one kind thing for yourself, because this year asked a lot~You have been brave in quiet ways` },
+grief: { it: 'this time', gentle: 1,
+first: `Tell one person what you are going through~You do not have to carry it alone
+Drink some water and eat something simple~Looking after your body helps a heavy heart
+List [two/three/four] people or places that feel safe~You can go there when it gets heavy
+# what you miss or wish for, for as long as you like~There is no wrong way to feel this`,
+doing: `+Take a slow walk & {with no aim at all|with someone kind|somewhere quiet}~Moving a little can loosen a hard day
+Let yourself {cry|rest|laugh|remember} today without judging it~Every feeling is allowed
+Write {a letter|a list of memories|a thank-you note} you never have to send, @ minutes~Some words only need to be written
+Message {a friend|a relative|a neighbor} and say you would like some company~People often wait to be asked
++Do one ordinary thing: {wash up|make your bed|water a plant|cook}~Ordinary things are steady ground
+Listen to music that {fits how you feel|reminds you of good days|is quiet and slow} &~Songs can say it for you
+Look at a good {photo|memory|letter}, or save it for another day~You choose when you are ready
+Breathe in gently and out slowly for [2/5/8] minutes, {sitting|lying down|outside}~One breath at a time is enough
+Sit {by a window|in a park|near water|somewhere quiet} &~Quiet can be good company
+Spend @ minutes on {a puzzle|a film|a chore|a book} that has nothing to do with it~A break is not forgetting
+# how today felt, {in one line|in one word|as weather}~One line is enough to be honest`,
+also: `Talk with {a counselor|a support group|someone you trust}~Asking for support is a strong thing to do
+<?legal># one question for a lawyer about {papers|money|timing|the next step}~On paper, it stops going around your head
+Plan something small to look forward to: {a visit|a film|a meal}~A little light ahead helps
+Eat {a proper meal|something warm|something fresh} today, and accept help with it~Being looked after is allowed
+Look up {a support group|a helpline|a kind book}, for whenever you want it~You never have to go, but it is there`,
+last: `# what has helped you carry this~It may help you, or someone else, again` },
+carer: { it: 'caring for <s|them>', gentle: 1,
+first: `List what needs doing for <s|them> this week~On paper it takes up less of your head
+# who else could help, and with what~People say yes to clear requests
+Put medicines, visits and phone numbers on one page~In a hurry, one page is a gift
+Choose one small break each day that is only yours~You need looking after as well`,
+doing: `+Sit with <s|them> & and {just keep company|listen to music|look at photos}~Being there is the biggest part
+Ask <s|them> what would make {today|the evening|this week} a little nicer~Small wishes are easy to grant
+Do one small job for tomorrow: {medicines|meals|clothes|papers}~Tomorrow will thank you
++Take a @-minute break that is only yours: {a walk|a nap|music|a book}~You cannot pour from an empty cup
+Ask someone for one clear bit of help: {a meal|a lift|an hour|a phone call}~Most people want to help and do not know how
+Share an old {photo|song|story} with <s|them>~Old memories are good company
+# one question for the doctor about {medicine|sleep|food|what comes next}~You will not have to remember it later
+{Eat something good|Drink some water|Sit down for a meal} yourself~Your body matters here too
++Message a friend about {a film|a memory|their news|something silly}, not caring~You are still a friend as well
+Step outside for up to @ minutes and {look at the sky|walk|do nothing}~Fresh air helps more than it should
+Do something you both enjoy &: {music|cards|a show|a snack}~It is good to be more than patient and helper`,
+also: `Look up one {service|group|phone line} that supports people who care~Others know exactly how this feels
+Tell {a friend|a relative|someone you trust} how you really are~You are allowed to find this hard
+Check that {papers|medicines|phone numbers} are up to date~It saves worry on a busy day
+Plan one {evening|morning|day} off, and ask someone to step in~Rest helps you keep going`,
+last: `# the good moments you shared this year~They were worth it` },
+open: { it: 'being yourself', gentle: 1,
+first: `# how you feel, in words only you will see~You do not need to have it all worked out
+Think of one person who feels safe, with no need to tell them yet~You decide who knows, and when
+Look up a kind support group or youth line near you~It is good to know where support is
+Choose what you want to keep private for now~Your pace is the right pace`,
+doing: `+Spend @ minutes feeling like yourself: {music|clothes|drawing|a game}~You deserve places where you can relax
+{Read|Watch|Listen to} a story by someone who has been there &~It helps to know you are not the only one
+Write what you might like to say one day to {a friend|family|yourself}, @ minutes~Words come easier once they have been on paper
++Spend time with someone who {is easy to be around|makes you laugh|listens well}~Easy company is good for the heart
+Notice how {a friend|a relative|a teacher} speaks about people like you~It can show you who is safe
+Change something small so it feels more like you: {clothes|hair|your room|a playlist}~Small things can feel very big
+{Say|Write|Whisper} one true sentence when you are alone and ready~It is yours to practice, for as long as you like
+Breathe slowly for [2/5/8] minutes {and let your shoulders drop|with a song|outside}~Your body can rest even when your mind is busy
+# one thing you like about {who you are|how you treat people|how far you have come}~There is more than one
+Talk with someone you trust about {music|plans|school or work|anything at all}~Trust grows through ordinary talks
+Find one {song|film|book|artist} that makes you feel less alone~Good company can come from anywhere`,
+also: `Think about {who|where|when} would feel safe for telling someone~Waiting is also a good choice
+If this feels heavy, talk with {a counselor|a helpline|someone you trust}~They have heard it before, and they listen
+Plan {a film|a walk|a game|a meal} with people who get you~You are more than this one thing`,
+last: `# what being yourself means to you now~You get to keep writing this` },
+papers: { it: 'your paperwork',
+first: `List every paper you have and every paper you need~One list makes it feel smaller
+Put your papers and copies together in one safe place~You will always know where to look
+Find a trusted or official adviser near you, free if possible~Good advice early saves trouble later
+# every date and deadline you know~Dates are less scary on a calendar`,
+doing: `+Gather or copy one document from your list: {ID|photos|letters|proof of address}~One paper a day gets it done
+Check one {requirement|fee|date|form number} on the official website~Official pages are the ones to trust
+{Fill in|Read through|Check} one part of a form, @ minutes~Small parts keep you from making mistakes
+# [1/2/3] question(s) for your {adviser|lawyer or helper|next appointment}~A written question gets a better answer
+Check the {names|dates|spelling|signatures} on one paper~Small errors cause long delays
+Save a copy of [one/two/three] paper(s) {in a second folder|as photos|with someone you trust}~Copies let you sleep better
+Read one official page & and note {what it asks for|the dates|the fees}~You do not have to understand it all at once
+# {who you spoke to|what you sent|what they said}, and the date~Good notes protect you
+{Call|Email|Book a time with} someone who can answer one question~One clear answer moves everything forward
++Update your checklist and circle {the next step|what is missing|what is done}~You only ever need the next step
+Practice answering one question about {your plans|your work|your family|your papers}~Saying it once makes you calmer`,
+also: `Talk with {a friend|a neighbor|someone in a support group} who has been through it~They know where the slow parts are
+Rest & {outside|with music|with a friend}, no forms in sight~Waiting is tiring, so rest counts
+Check your next {deadline|appointment|expiry date} and set a reminder~Early is a calm place to be
+Ask someone you trust to read over one {form|letter|answer}~Fresh eyes catch small mistakes`,
+last: `Put everything in order, with the next date on top~You have kept this moving all year` },
+place: { it: 'finding a home',
+first: `# what you need most in a home, and what would be nice~It is easier to say yes when you know
+Work out what you can pay each month, and write it down~A clear number saves you wasted visits
+List the areas that would work for you~A shorter search is a faster one
+Look up a housing adviser or free service near you~You do not have to work this out alone`,
+doing: `+Look through listings {online|in a local group|on a notice board} & and save a few~Good places go to people who look often
+Send [one/two/four] message(s) about a {place|room|viewing} that could suit you~Friendly and quick gets replies
+Get one paper ready: {ID|proof of income|a reference|bank details}~Ready papers put you ahead
+Ask {a friend|a neighbor|a coworker} to tell you if they hear of a place~Many homes are found by word of mouth
+# [3/5/7] questions to ask about {the building|the bills|the contract}~It is hard to think of them on the spot
+Read about {deposits|contracts|repairs|notice periods} where you live &~Knowing the rules protects you
+Compare two places by {full cost|travel time|size|what is included}~The rent is not the whole story
++Explore one area on foot or on a map &: {shops|transport|parks|noise}~You are choosing a street as well as a home
+Improve your introduction to owners: {who you are|your work|why you would be a good fit}~Owners like to know who is asking
+Check one listing for warning signs: {no viewing|odd price|money first}~Never send money for a place nobody has seen
+Follow up on one {message|viewing|application}~A polite nudge often works`,
+also: `Talk with {a friend|a coworker|a neighbor} who found a place lately~They know what works right now
+{Sort|Copy|Update} your papers in one folder~Then you can say yes the same day
+Take a break from searching: {a walk|a film|a good meal}~Looking is tiring, and you need your energy
+Go over your {must-haves|areas|budget} and change one thing~Every one you drop opens more doors`,
+last: `# what you have learned about what home means to you~You will know it when you find it` },
+swim: { it: 'your swimming',
+first: `Look up swimming lessons near you, with a parent or friend if you like~A teacher is the safest way to start
+# where you can swim with a lifeguard watching~Safe water is the only place to learn
+Ask someone who swims well to come with you~Nobody should swim alone, not even good swimmers
+Learn what the signs and flags at a pool or beach mean~Knowing the rules keeps you safe`,
+doing: `+Practice % at home for [5/8/10] minutes~Your body can learn a lot before it gets wet
+Do {squats and heel raises|a plank and bridges|arm circles and lunges} for [3/6/10] minutes~Strong legs and a steady middle help you float
+Practice % slowly {in front of a mirror|with your eyes closed|to music}, [5/10/20] times~You can see what a teacher would see
+Stretch your {ankles|shoulders|back and sides} gently &~Loose ankles and shoulders move easily in water
++Breathe in through your mouth and {hum|blow|sigh} out slowly, [5/10/15] times~Calm breathing is the heart of swimming
+Watch one short lesson on {floating|kicking|breathing|front crawl}~Seeing it first makes it less strange
+Go through % [5/10/20] times, {as relaxed as you can|counting aloud|very slowly}~Relaxed swimmers float better
+Take a brisk @-minute walk {up a hill|with good music|with someone} to build stamina~More breath on land means more breath in water
+Picture {a calm float|a smooth length|an easy breath} for [2/4/6] minutes~Feeling calm in water starts in your head
+Pack your swim bag: {towel and goggles|swimsuit and cap|water and a snack}~A ready bag gets you to the pool
+Practice %, then rest, for [3/6/10] minutes~A little often builds the movement in`,
+also: `Plan your next {swim|lesson|pool visit}, with a teacher or a lifeguard there~Company makes water safe and more fun
+{Book|Confirm|Write down the time of} your next lesson~A date on the calendar gets you into the water
+# what felt {easier|scary|fun} in the water last time~Small comforts are real progress
+Ask {a teacher|a strong swimmer} for one thing to work on next~One clear tip beats ten guesses`,
+last: `Plan a fun swim somewhere with a lifeguard, and bring someone~This is what all that practice was for` },
+heal: { it: 'feeling better', gentle: 1,
+first: `# what you look forward to doing when you feel better~Something good to walk toward helps
+List the questions you have for your doctor or care team~They want to hear them, even the small ones
+Put your appointments and medicines on one calendar~Less to remember means more rest
+Tell one person how they can help you this week~People are glad to know what to do`,
+doing: `Do up to @ minutes of the {care|exercises|rest} your doctor advised~Slow and steady is how bodies heal
++Rest & {with no guilt at all|with quiet music|with something warm}~Resting is part of the work right now
+# how you feel from 1 to 10, and one thing that {helped|hurt|felt good}~Your notes will help your doctor too
++Breathe slowly for [2/5/8] minutes {with a hand on your belly|by a window|lying down}~A calm body has an easier time healing
+Enjoy {music|a puzzle|a funny show|a good story} &~Joy is good for you too
+Ask someone for one small bit of help: {a lift|a meal|a phone call|company}~Accepting help saves strength for healing
++Sit {outside|by a window|in the sun or shade} for up to @ minutes~Light and fresh air lift the day
+Set out {a drink and a snack|your medicines|something to read} for later~Small comforts add up
+Message someone who {makes you laugh|has been through it|always listens}~You do not have to go through this alone
+# one thing that is easier than {last week|last month|at the start}~Healing is easier to see on paper
+Make your resting place nicer with {a soft blanket|fresh air|something pretty}~A good spot makes rest easier`,
+also: `# any {pain|worry|change} to tell your doctor about~Saying it early keeps you safe
+Do one thing only because you enjoy it: {a film|a call|a treat}~You are more than your recovery
+Say no to one {visit|chore|errand} that would tire you out~Saving energy is a wise choice
+{Write|Record|Ask a friend for} a few kind words for a slow day~Slow days belong to healing too`,
+last: `# how far you have come since the day you began~You did this one gentle day at a time` },
+compete: { it: '<s|the event>',
+first: `# the date, the rules and how <s|the event> is scored~Knowing the rules is half an advantage
+List [3/5/8] things the best entries all have~You can aim at what you can see
+# who is on your side: teammates, a teacher, a coach~Nobody does this alone
+Choose a weekly time to prepare, with your team if you have one~A fixed time survives busy weeks`,
+doing: `+Look up a past {winner|entry|team} and note one thing that worked~Winners leave good clues
+Practice your {shakiest part|opening|ending|hardest question} &~The weak part is where the points are
+{Build|Test|Polish|Simplify} one piece of it &~Small fixes add up by the big day
+Ask {a teacher or coach|a teammate|a friend} to test you on one part~It is better to find the gaps now
+Explain your {idea|plan|best part} aloud in [one/two/three] minute(s)~If you can say it simply, others will get it
+Do a timed run of {one part|your opening|the hardest part}, then note one fix~The clock feels friendlier once you know it
+Answer [2/3/5] hard questions {a judge|a rival|a beginner} might ask you~Hard questions are easy the second time
+Fix one thing that {went wrong last time|slows you down|others point out}~Each mistake only needs fixing once
+Check one {rule|size or time limit|date|form} you are unsure about~Small rules sink good entries
++Add to your checklist for the day: {things to bring|people to call|jobs to share}~A calm day is made in advance
+Go over your best part & {until it feels easy|for an audience|from memory}~You want to start from something solid`,
+also: `Count the weeks left and choose {what comes first|what to drop|a practice day}~The order matters more than the speed
+Rest this evening with {a film|a friend|an early night}, no practice~Rested people think faster
+Thank {a teammate|a helper|a teacher or coach} for one clear thing~Good teams notice each other
+{Watch|Read about|Ask someone about} an earlier year of the event~It feels less big once you have seen it`,
+last: `# what you would do the same way, and what you would change~That is how people win the next one` },
 general: { it: 'your goal',
 first: `Write <q|your goal> on a card and put it where you will see it~What you see every day stays alive
-# why this goal matters to you, in two lines~Your reason will carry you on slow days
-Write what done would look like by the end of the year~You need to know what you are aiming at
-List [3/5/8] small things that would bring it closer~You have just made your own plan`,
-doing: `Spend @ minutes on the very next step for <q|your goal>~The next step is the only one you need
-Do the smallest thing on your list for this goal~Small and finished beats big and planned
-Practice or work on the part you {enjoy most|find hardest|do least} &~Every part needs its turn
-Finish one thing you have already started for this goal~Finishing frees up your head
-Set a timer & and begin before you feel ready~The mood usually turns up after you start
-Get one thing ready that you will {need|use|ask about} this week~Ready things get done
-Break your next step into [2/3/5] tiny ones, then do the first~Tiny steps do not need courage
-Ask one person a question that would help with this goal~One answer can save a week
-Learn one useful thing for this goal &~A little knowledge makes the next step easier
-Make a rough first version of something for this goal, @ minutes~Rough is allowed, and rough is real
-Decide one thing you have been unsure about, and write it down~A decision gets things moving`,
-also: `# what got in the way, and one way around it~A named obstacle gets smaller
-Picture the day you reach this goal, and write one line about it~A clear picture pulls you forward
-Look up someone who has done this and how they began~They had a first day too
-Take a rest day, and do something you love~Goals need rested people`,
+# [two/three/five] things you will need to <g|get there>~Now you know what to gather
+# who could help you <g|with this>, and what you would ask~One good question can save you months
+List the steps between today and the day you <g|get there>~A list turns a wish into a plan`,
+doing: `+Do the {next|smallest|quickest} step on your list, or @ minutes of it~The next step is the only one you need
+Look up how {someone else|a local person|somebody like you} managed to <g|do this>~They had a first day too
+Send {a message|a question|a short note} to someone who could help you <g|get there>~Most people like being asked
+Practice {the part you feel least sure about|what comes first|what you would say} &~Your shakiest part has the most to give
+Look up one {date|cost|rule|place} that matters for this~A fact beats a worry
++Finish one {form|search|message|small job} you started for this~Half-done jobs are heavy to carry
+Find out where to get {one thing|advice|help} you need to <g|do this>~Ready things get done
+Ask someone to {look at your plan|test your idea|ask you hard questions}~Fresh eyes see what you have stopped seeing
+Split {the next step|the scariest step|a vague step} into [2/3/5] parts and do the first~Tiny steps do not need courage
+Spend @ minutes learning {the skill|the words|the rules} you need most for this~One new skill can open several doors
+Decide on {a date|a place|a helper|a budget}, and write it down~A decision gets things moving`,
+also: `Tick off what is done and {choose|date|simplify} the next step~You are further along than it feels
+# the part that {worries you|takes longest|costs most}, and who could help~A worry gets smaller with a name next to it
+Take a day off and {do something you love|see a friend|go outside}~Goals need rested people
+Picture the {morning after|hour before|day} you <g|get there>, and write one line~A clear picture pulls you forward`,
 last: `List everything you did toward this goal this year~Read it slowly, because it is a lot` },
 };
 
-// Side steps that suit any goal, named for this one. They take turns with the plan's own.
+// A few steps that suit any goal. Each comes up at most once a year, and they are marked
+// as generic (g: true) so that the page can ask for something else.
 const SHARED = `Pick one small target for the next two weeks~Close targets are easier to walk toward
-Tell someone how you are doing with <it>~Saying it out loud makes it easier to keep going
-Think of one question about <it> and someone to ask~A good question is half an answer
-<?act>Set something up for <it> so that starting is easy~A small head start goes a long way
+<?act>Look up one new idea for <it> and save it to try~One fresh idea keeps things interesting
 # what got in the way lately, and one way around it~An obstacle gets smaller once it has a name
 # three small wins from the last few weeks~Small wins are easy to miss unless you look
-Look up one new idea for <it> and save it to try~One fresh idea keeps things interesting
-<?act>Choose the best time of day for <it> this month~A set time saves you from deciding every day
-<?act>Rest today, and picture <it> three months from now~Rest days are part of the plan
+<?act>Choose the best time of day for <it> in the month ahead~A set time saves you from deciding every day
+Clear one small thing out of the way, so tomorrow is easier~A little less friction goes a long way
 Look back at last month's actions and pick your favorite~What you enjoy is what you will keep doing
 # two lines on what has changed since you planted this goal~Progress hides until you write it down
-Thank someone who helps you with <it>~People love to know that they helped
-Read your goal again and change any word that no longer fits~Goals are allowed to grow with you
-# the advice you would give someone starting today~You know more than you did, and this shows it
-Mark every day you showed up this month on a calendar~A row of marks is a lovely thing to see`;
+Give yourself one small, real treat for getting this far~You are allowed to enjoy the middle too
+<?act>Tell someone how you are doing with <it>~Saying it out loud makes it easier to keep going
+Do your favorite action from this year once more~Favorites are worth repeating`;
+// For goals that come with a heavy heart or a long wait
+const GENTLE = `# one thing that helped lately, however small~It is good to know what helps
+Do one thing more slowly than usual today~Slow is allowed
+Ask someone to keep you company for a little while~Company makes long days shorter
+Say no to one thing that is too much right now~You are allowed to save your strength
+Put on music, clothes or a blanket that feels good~Comfort is not a small thing
+# one thing you are looking forward to, big or small~A little light ahead helps
+Thank someone who has been kind to you lately~It will warm you both
+Plan a quiet evening with nothing you have to do~Rest needs a place in the week`;
 // The last two weeks: [days left, line]
 const ENDING = [[13, `Look back over this year's actions and mark your favorite three~You did a lot more than it felt like`],
   [7, `# five lines to the you who planted this goal~They would be glad to hear from you`],
   [3, `Choose one small part of this goal to carry into next year~Keep the piece that costs least and gives most`],
   [0, `Celebrate today, and tell someone what you grew this year~You planted something small and kept coming back`]];
+const GENTLE_END = [[0, `Look back kindly at this year, and rest~You carried a lot, and you kept going`]];
+// Coming back after a few days away
+const BACK = 'An easy one to get going again|Starting again is the same as starting|Nothing was lost while you were away|One small step is all today needs|Your plant waited for you'.split('|');
+// Longer sessions, once a week, after the first two months: minutes to build up to
+const LONG = { run: { '5K': 35, '10K': 70, 'half marathon': 120, marathon: 180, ultramarathon: 180, triathlon: 90, _: 40 }, walk: { _: 60 } };
+const LONGER = { run: `Longer run this week: ? minutes easy, {on the day that suits you|on your freest day|when you have time}~{Slow and steady, with walk breaks, then an easy day after|Long, easy runs are what carry you to the finish|Go slowly enough to talk, and rest well after|A little further than before is far enough}`,
+  walk: `Longer walk this week: ? minutes, {on the day that suits you|on your freest day|when you have time}~{Bring water, and someone to talk to|One longer walk makes the daily ones feel short|Go somewhere with a view if you can|Rest your feet well after}` };
 
 // What % stands for: small, real parts of each skill. Every list ends up in lines such as
 // "Practice ... for 10 minutes", so each entry is a thing, not a command.
 const list = s => s.split('|');
 const DETAILS = {
+swim: { _: 'kicks lying on your bed|front crawl arms|a long, straight glide shape|turning your head to breathe|backstroke arms|frog kicks sitting on a chair' },
 strength: { _: 'squats|wall push-ups|glute bridges|lunges|heel raises|chair dips',
   'push-ups': 'wall push-ups|knee push-ups|slow push-ups|raised push-ups|half push-ups',
   'pull-ups': 'rows with a heavy bag|slow bicep curls|shoulder blade squeezes|towel rows|knee push-ups',
@@ -1378,7 +2042,6 @@ sport: { _: 'the basics|footwork|balance|your weaker side|quick starts and stops
   basketball: 'ball handling|free throws|layups|pivots|weak-hand dribbling|passing off a wall|defensive slides',
   tennis: 'serve tosses|forehand swings|backhand swings|split steps|volleys off a wall|quick side steps',
   golf: 'putting|your grip and stance|slow half swings|short chips|your follow-through',
-  swimming: 'flutter kicks|arm strokes|streamlined stretches|slow breathing out|ankle stretches',
   cycling: 'smooth pedaling|gentle hills|gear changes|safe looks behind you|slow, steady turns|smooth braking',
   dancing: 'your basic step|a short combination|turns|arm movements|staying on the beat|your favorite moves',
   volleyball: 'passing off a wall|setting above your head|serve tosses|approach steps|your ready position',
@@ -1387,19 +2050,25 @@ sport: { _: 'the basics|footwork|balance|your weaker side|quick starts and stops
   climbing: 'grip strength|quiet feet|balance on one leg|slow pulling moves|hip stretches|planning a route',
   'martial arts': 'your stance|basic kicks|basic punches|footwork|balance|a form from memory|blocks',
   gymnastics: 'wall handstand holds|bridges|cartwheel steps|splits stretches|balance|hollow holds' },
-language: { _: 'food and drink|family|the weather|feelings|numbers and prices|clothes|places in town|days and times|the body|animals|travel|school and work|hobbies|things at home|colors and shapes' },
+family: { _: "Play hide and seek|Build a blanket fort|Have a dance party|Tell a story by taking turns|Draw silly portraits|Play catch|Race paper planes|Look for shapes in the clouds|Play I spy|Build a tower of anything|Make shadow puppets|Have a silly walk contest|Read a picture book|Sing in funny voices|Play twenty questions|Hunt for something blue|Learn a magic trick|Make a card for someone",
+  reading: "Read a picture book|Spot letters on signs|Play a rhyming game|Sound out three words|Take turns reading a page|Hunt for one letter at home|Read a favorite book again|Make up a silly sentence|Act out a story|Write a tiny shopping list|Read a comic|Make words from paper letters|Find a new book at the library|Point to each word in a story" },
+project: { _: 'the next piece|the first part|the trickiest part|the part others will see first|the finishing touches|the middle part|a part you left open|the part you like best|the part that looks dull',
+  portfolio: 'your about page|your best three pieces|the story behind one piece|the order of your work|your contact page|the first thing people see|one case study|the words under each piece|a cleaner layout|one piece that no longer fits',
+  event: "the guest list|the food|the music|the place|the schedule|the invitations|the budget|a job for each helper|the decorations|a plan for bad weather" },
+language: { work: 'your job and what you do|answering the phone|polite emails|meetings|asking for help|explaining a problem|times and deadlines|giving instructions|small talk with coworkers|customers and service|safety and tools|numbers and orders|saying no politely|describing your experience',
+  _: 'food and drink|family|the weather|feelings|numbers and prices|clothes|finding your way around town|days and times|feeling ill and getting help|animals|travel|school and work|hobbies|things at home|colors and shapes' },
 instrument: { _: 'a simple scale|steady rhythm|clean, even notes|the tricky part of your song|reading a few bars|soft and loud|a warm-up',
   guitar: 'chord changes|strumming patterns|finger picking|a simple scale|clean fretting|switching from G to C|the intro of your song',
-  piano: 'a scale with each hand|hands together, very slowly|chord shapes|reading both lines|an even left hand|the hardest bar of your piece',
+  piano: 'a scale with each hand|hands together|chord shapes|reading both lines|an even left hand|the hardest bar of your piece',
   violin: 'long, even bows|a slow scale|clean string changes|tuning each note by ear|left-hand finger drops|a relaxed bow hold',
   drums: 'single strokes|double strokes|a basic rock beat|simple fills|quiet, even taps|keeping time with a click',
   singing: 'gentle lip trills|slow breathing and humming|long, steady notes|matching a note|clear vowels|the chorus of your song',
   wind: 'long, steady notes|breathing low and slow|a simple scale|clean note starts|soft playing|the tricky bar of your piece',
   'reading music': 'naming notes on the staff|clapping rhythms|reading one line of music|key signatures|counting rests' },
-draw: { _: 'a shoe|a plant|a chair|a spoon|your other hand|the view from a window|an egg|a crumpled paper bag|a bike|a bird|a face you know|a set of keys|a tree|a cup of tea|your favorite thing' },
+draw: { _: 'a shoe|a plant|a chair|a spoon|your other hand|an egg|a crumpled paper bag|a bike|a bird|a face you know|a set of keys|a tree|a cup of tea|your favorite thing' },
 photo: { _: 'a window|hands at work|shadows|reflections|something red|a doorway|a tree|your breakfast|textures up close|a familiar street|rain or sunshine|something old' },
 cook: { _: 'a salad with a homemade dressing|garlic and onions for a dish|a simple omelet|roasted vegetables|a pot of rice|a quick soup|a dip with beans|a fruit dessert',
-  bake: 'a small batch of dough|the ingredients for your next bake|a simple biscuit or cookie|a baking tin and the oven|a topping or glaze|an easy flatbread|a list of what each ingredient does',
+  bake: 'a small batch of dough|the ingredients for your next bake|a simple biscuit or cookie|a baking tin and the oven|a topping or glaze|an easy flatbread|a simple filling',
   thai: 'a lime and chili dressing|a quick curry paste|garlic, ginger and herbs|a pot of jasmine rice|a cucumber salad|a noodle sauce',
   italian: 'a simple tomato sauce|garlic and olive oil for pasta|a green salad|fresh breadcrumbs|a pot of pasta|a bean soup base',
   mexican: 'a fresh salsa|guacamole|warm spiced beans|pickled onions|tortillas|lime and cilantro rice',
@@ -1415,9 +2084,9 @@ craft: { _: 'the basic technique|neat edges|measuring and marking|finishing touc
   woodworking: 'measuring and marking|straight, safe cuts|sanding with the grain|a simple joint|clean pilot holes|applying finish to scrap',
   pottery: 'wedging clay|a pinch pot|even coils|centering|smooth rims|scoring and joining' },
 code: { _: 'a loop that counts down from ten|a function that greets someone by name|a tiny quiz with three questions|a program that picks a random idea|a list you can add things to|a calculator that adds two numbers|a page or screen with one working button|a program that reverses a word|a simple guessing game|a timer' },
-study: { _: 'your last lesson|a topic from last month|the topic you find hardest|the chapter you are on|last week\'s notes|something you got wrong|a topic that will be on the next test',
-  math: 'your last lesson|fractions and percentages|word problems|the topic you find hardest|a method from last month|problems you got wrong|the chapter you are on',
-  science: 'your last lesson|key terms|a diagram you should know|the topic you find hardest|a formula or process|a topic from last month',
+study: { _: 'your last lesson|a topic from last month|the topic you find hardest|the chapter you are on|what you learned last week|a question type you get wrong|a topic that will be on the next test',
+  math: 'your last lesson|fractions and percentages|word problems|the topic you find hardest|a method from last month|the kind of problem you get wrong|the chapter you are on',
+  science: 'your last lesson|this month\'s key terms|the topic you find hardest|a formula or process|a topic from last month',
   english: 'the text you are reading|new vocabulary|a grammar rule|how to structure an essay|a quote and what it shows|your last lesson',
   history: 'key dates|causes and effects|one important person|your last lesson|a source or map|a topic from last month' },
 write: { _: 'an ordinary object with a secret|a place you know by heart|a person you cannot forget|something you lost|the smell of a kitchen|a small lie|a door that will not open|the best day of summer',
@@ -1426,8 +2095,18 @@ write: { _: 'an ordinary object with a secret|a place you know by heart|a person
   poems: 'one color|a small sound|your hands|the weather today|something you miss|a street at night|an ordinary object|a door',
   songs: 'one image that stays with you|a line you wish you had said|a place at night|someone leaving|a small happy thing|the title of your chorus',
   posts: 'a mistake you learned from|a question people ask you|one useful tip|something you changed your mind about|a small story with a point|how you got started' },
-skill: { _: 'the basics|the part you find hardest|the very first step|the part you enjoy most|a slow version|what you did last time|one small detail',
-  chess: 'simple checkmates|forks and pins|king and pawn endings|your favorite opening|spotting threats|planning three moves ahead|one of your lost games',
+trait: { _: '',
+  confident: 'Stand tall and say one opinion out loud today|Ask a question in front of other people|# three things you do well|Say thank you to a compliment, and nothing else|Do one thing today before you feel ready|Look someone in the eye when you say hello|Wear something that makes you feel like yourself|Say no to one thing without explaining why',
+  patient: 'Let someone finish before you answer|Choose the longer line and breathe slowly|Take three breaths before you react to something|Do one slow task with your full attention|Wait ten minutes before replying to something annoying|Explain something twice without sighing|Walk to the next place more slowly than usual|# what makes you hurry',
+  brave: 'Say hello to someone new|Try something you might be bad at|Ask for something you want|Speak first in a group once today|Tell someone what you really think, kindly|Do one small thing you have been avoiding|# one fear, and the smallest step toward it|Raise your hand or your voice once today',
+  listener: 'Let someone finish a whole story before you speak|Ask one more question before giving your opinion|Put your phone away when someone talks to you|Repeat back what you heard in your own words|Ask how someone is, and wait for the real answer|Notice when you plan your reply, and go back to listening|Remember one thing someone tells you, and ask about it later',
+  creative: '# ten wild ideas in a row|Combine two things that do not belong together|Make something with only what is on the table|Go a different way and notice five new things|Change one rule of a game you know|Draw, write or hum something with no plan|Ask "what if" about something ordinary|Turn a mistake into part of something new',
+  positive: '# three good things from today|Say one kind thing out loud|Find one good side of something annoying|Share good news with someone|Start your next talk with something that went well|Thank someone for a small thing|Answer one gloomy thought with a fair one|# one thing you are looking forward to',
+  funny: 'Watch a comedian and note how one joke works|Tell someone one funny story from your day|# three silly endings to an ordinary sentence|Notice something odd today and share it|Retell an embarrassing moment as a joke|Learn one good joke by heart and tell it|Ask someone what always makes them laugh|Exaggerate one small thing when you tell a story' },
+skill: { _: 'the basics|the part you find hardest|the very first step|the part you enjoy most|a slow version|what you did last time|the finishing touches',
+  Excel: 'formulas|sorting and filtering|keyboard shortcuts|a simple chart|a clean table layout|a formula you always look up|tidying messy data|a pivot table|conditional colors|lookups',
+  Photoshop: 'layers|masks|selecting a shape|color and light|text on a picture|cropping|brushes|cutting out a background',
+  chess: 'simple checkmates|forks and pins|king and pawn endings|your favorite opening|spotting threats|planning three moves ahead',
   juggling: 'even, high throws|two balls in one hand|three throws, then a stop|soft catches|throwing from your weaker hand',
   typing: 'the home row|keys you often miss|typing without looking|short words in a row|numbers and symbols',
   handwriting: 'even letter heights|joining letters smoothly|spacing between words|your signature|slow capital letters',
@@ -1446,61 +2125,92 @@ const SAME = { ukulele: 'guitar', bass: 'guitar', banjo: 'guitar', keyboard: 'pi
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0; };
 const dayNumber = s => { const m = /^(\d{4})-(\d\d?)-(\d\d?)/.exec(s || ''); return m ? Math.round(Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5) : NaN; };
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
-const USES = /<(\??)([\w]+)(\||>)/g;
+const USES = /<(\??)(\w+)(\||>)/g;
+// Goals that are not an activity, where "the best time of day for" would sound odd
+const STATES = /^(?:trait|calm|daily|save|debt|less|quit|habit|screen|love|date|friends|kind|weight|eat|water|sleep|family|general|job|college|tidy|tech|papers|place)$/;
+const DESK = /excel|photoshop|powerpoint|spreadsheet|memory|software|vocabulary|investing|data/i;
+const DANGER = /climb|skat|ski|surf|snowb|gymnast|box|karate|judo|taekw|jitsu|martial|riding|cycling|sword|fencing|scuba|diving|parkour|motor|flying/;
 
-// The facts about a goal that lines can use, in words that fit a sentence
-function facts(g, span) {
-  const n = g.number, k = g.kind;
-  const f = { s: g.s, d: g.d, i: g.i, v: g.v, w: g.w, b: g.b, p: g.p, t: g.t, a: g.a, c: g.c, one: g.one, food: g.food, race: g.race, voice: g.voice, sign: g.sign, hands: k === 'skill' ? g.s !== 'chess' : g.hands,
-    swim: g.s === 'swimming', chess: g.s === 'chess', go: k === 'travel' && g.s ? 'go to ' + g.s : '', act: !/^(?:trait|calm|save|debt|less|quit|habit|screen|love|friends|kind|weight|eat|water|sleep|family)$/.test(g.kind) };
-  const weeks = Math.max(1, span / 7);
+// What lines can use about a goal, in words that fit a sentence
+function facts(g, span, m) {
+  const n = g.number, k = g.kind, s = g.s || '', weeks = Math.max(1, span / 7), verse = { poems: 'poem', songs: 'song' }[s];
+  const f = { ...g, dt: g.do && g.do[0].toLowerCase() + g.do.slice(1), hands: k === 'skill' ? s !== 'chess' && !DESK.test(s) : g.hands, desk: DESK.test(s), shelf: !/takeout|fast food/.test(s), order: /takeout|fast food/.test(s), ride: s === 'cycling', field: s !== 'cycling', young: g.kids || !s, grown: !!s && !g.kids, chess: s === 'chess', wood: s === 'woodworking', drive: g.t === 'driving test',
+    flex: !/vitamin/.test(s), bake: g.d === 'bake', savory: g.d !== 'bake', verse, prose: !verse, made: g.d === 'fiction', life: g.d === 'life', go: k === 'travel' && s ? 'go to ' + s : '',
+    risk: DANGER.test(s), act: !STATES.test(k), many: !g.single, work: g.d === 'work', casual: g.d !== 'work', event: g.d === 'event', thing: g.d !== 'event', m10: m >= 10, m20: m >= 20 };
   if (/save|debt/.test(k) && n >= 10 && n <= 1e7 && (g.cur || n >= 50)) {
     const show = x => (g.cur || '$') + x.toLocaleString('en-US'), each = n / weeks;
     f.n = show(n);
     if (each >= 1 && each <= 400) { f.wk = show(each > 20 ? Math.ceil(each / 5) * 5 : Math.ceil(each)); f.per = 'Kept up every week, that reaches ' + f.n + ' in time'; }
   }
   if (k === 'read' && n > 1 && n <= 150 && /book|novel/.test(g.text.toLowerCase())) {
-    f.n = n + ' books'; const d = span / n;
-    f.pace = d >= 25 ? 'one book a month' : d >= 18 ? 'a book every 3 weeks' : d >= 11 ? 'a book every 2 weeks' : d >= 6 ? 'a book a week' : '';
-    if (d > 35) f.pace = '';
+    const d = span / n; f.n = n + ' books';
+    f.pace = d > 35 ? '' : d >= 25 ? 'one book a month' : d >= 18 ? 'a book every 3 weeks' : d >= 11 ? 'a book every 2 weeks' : d >= 6 ? 'a book a week' : '';
+    if (!f.pace) delete f.n;
   }
   if (k === 'general' && g.text.length > 3 && g.text.length < 36 && !/["“”]/.test(g.text)) f.q = '"' + cap(g.text) + '"';
   return f;
 }
 
+const curl = s => s.replace(/(^|[\s(~])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(~“])'/g, '$1‘').replace(/'/g, '’');
+
 // Turns one line of a plan into words. `turn` is how many times it has come around.
 function write(line, f, { size, level, turn, pick, minutes, bare }) {
   const stages = line.split(' ^ '), part = stages[Math.min(stages.length - 1, Math.floor(level * stages.length * 0.999))];
   let slot = 0;
-  let s = part.replace(/<\?\w+>/, '').replace(/#/g, 'Write down').replace(/&/g, 'for @ minutes').replace(/%/g, pick)
+  let s = part.replace(/^\+/, '').replace(/<\?\w+>/g, '').replace(/%/g, pick).replace(/#/g, 'Write down').replace(/&/g, 'for @ minutes')
     .replace(/\[([^\]]+)\]/g, (m, x) => { const o = x.split('/'); return o[Math.min(size, o.length - 1)]; })
     .replace(/\{([^}]+)\}/g, (m, x) => { const o = x.split('|'); return o[(turn * (slot++ ? 1 + slot : 1)) % o.length]; })
     .replace(/@/g, minutes);
   for (let i = 0; i < 2; i++) s = s.replace(/<(\w+)(?:\|([^<>]*))?>/g, (m, key, other) => bare && key === 'it' ? 'this goal' : (!bare || other === undefined) && f[key] || other || '');
-  s = s.replace(/(\d+|one)(\D*?)\(s\)/gi, (m, n, rest) => n + rest + (/^(?:1|one)$/i.test(n) ? '' : 's')).replace(/\(s\)/g, 's');
+  s = s.replace(/\(s\)/g, (m, i) => /^(?:1|one)$/i.test((s.slice(0, i).match(/\b(?:\d+|one|two|three|four|five|six|eight|ten)\b/gi) || ['']).pop()) ? '' : 's');
   s = s.replace(/\b([Aa]) (?=[aeio]|u(?!ni|se|k))(?!one|eu)/gi, '$1n ');
-  const [t, why] = s.split('~');
+  const [t, why] = curl(s).split('~');
   return { t: cap(t), why: cap(why || '') };
+}
+
+// The order lines come around in, over three rounds: lines with changing details come back in
+// each round, and lines that always read the same only in the first, so nothing wears out.
+function rounds(lines, least) {
+  const many = l => /%/.test(l) ? 9 : Math.max(1, ...[...l.split('~')[0].matchAll(/\{([^}]+)\}/g)].map(m => m[1].split('|').length)), seen = new Map(), out = []; let spare = 0;
+  for (let r = 0; r < 3; r++) {
+    let now = lines.filter(l => many(l) > r); const rest = lines.filter(l => many(l) <= r), want = Math.min(least, lines.length) - now.length;
+    if (want > 0) { const extra = Array.from({ length: want }, () => rest[spare++ % rest.length]); now = lines.filter(l => now.includes(l) || extra.includes(l)); }
+    for (const line of now) { const k = seen.get(line) || 0; seen.set(line, k + 1); out.push({ line, k, i: lines.indexOf(line) }); }
+  }
+  for (const x of out) x.all = seen.get(x.line);
+  return out;
 }
 
 const built = new Map();
 // Everything about a goal that stays the same all year: its usable lines, in order
-function build(goal, span) {
-  const key = goal + '\n' + span; if (built.has(key)) return built.get(key);
-  const g = understand(goal), P = PLANS[g.kind] || PLANS.general, f = facts(g, span), h = hash(g.text.toLowerCase());
-  const usable = s => s.split('\n').filter(l => { for (const [, q, k, end] of l.matchAll(USES)) if (k !== 'it' && (q || end === '>') && !f[k]) return false; return true; });
+function build(goal, span, m) {
+  const key = [goal, span, m].join('\n'); if (built.has(key)) return built.get(key);
+  const g = understand(goal), P = PLANS[g.kind] || PLANS.general, f = facts(g, span, m), h = hash(g.text.toLowerCase());
+  const usable = s => (s || '').split('\n').filter(l => { if (!l) return false; for (const [, q, k, end] of l.matchAll(USES)) if (k !== 'it' && (q || end === '>') && !f[k]) return false; return true; });
   f.it = P.it.replace(/<(\w+)\|([^>]*)>/g, (m, k, other) => f[k] || other);
-  let doing;
-  if (P.mix) { const ls = P.mix.map(k => usable(PLANS[k].doing)); doing = ls[0].flatMap((l, i) => ls.map(x => x[i]).filter(Boolean)); if (P.doing) doing = [...usable(P.doing), ...doing]; }
-  else doing = usable(P.doing);
-  const own = usable(P.also), sh = usable(SHARED), also = [], from = h % 3;
-  // Own and shared side steps take turns; the cycle is long enough to hold every shared one
-  for (let i = 0; i < Math.max(own.length, sh.length); i++) also.push(own[(i + h % own.length) % own.length], sh[(i + from) % sh.length]);
-  const D = DETAILS[g.kind] || {}, key2 = g.d || g.s, bits = list(D[key2] || D[SAME[key2]] || D._ || 'the basics');
-  let step = 0; while (gcd(doing.length + step, bits.length) > 1) step++;
-  const r = { g, f, h, first: usable(P.first), doing, also, own: own.length, last: usable(P.last), bits, step };
+  let doing = usable(P.doing);
+  if (P.mix) { const ls = P.mix.map(k => usable(PLANS[k].doing)); doing = [...doing, ...ls[0].flatMap((l, i) => ls.map(x => x[i]).filter(Boolean))]; }
+  const D = DETAILS[g.kind] || {}, name = g.d || g.s, bits = list(D[name] || D[SAME[name]] || D._ || 'the basics');
+  let step = 2; while (gcd(step, bits.length) > 1) step++; // so that lines next to each other get different details
+  const also = usable(P.also), turn = h % also.length, easy = doing.filter(l => l[0] === '+');
+  for (const l of doing) if (easy.length < 4 && !easy.includes(l) && !/last|wrong|old|again|finish|rewrite|cut|next step|scar/i.test(l.split('~')[0])) easy.push(l);
+  const r = { g, f, h, span, first: usable(P.first), doing: rounds(doing, 11), also: rounds([...also.slice(turn), ...also.slice(0, turn)], 5), easy, path: usable(P.path), last: usable(P.last),
+    shared: usable(P.gentle ? GENTLE : SHARED), gentle: P.gentle, ends: P.gentle ? GENTLE_END : ENDING, long: longer(g, span, m), bits, step, days: [] };
   if (built.size > 60) built.clear();
   built.set(key, r); return r;
+}
+
+// Minutes for the weekly longer run or walk, week by week: gentle steps, an easier week
+// every fourth, and a rest before the end
+function longer(g, span, m) {
+  const table = LONG[g.kind]; if (!table || span < 90) return null;
+  const top = table[g.race] || table._, from = Math.max(20, Math.min(m + 10, top)), weeks = Math.floor((span - 49) / 7), out = []; let best = from;
+  for (let w = 0; w < weeks; w++) {
+    const wish = from + (top - from) * Math.min(1, w / Math.max(1, weeks - 3)), left = weeks - w;
+    if (w) best = Math.min(wish, best + Math.max(3, best * 0.1));
+    out.push(Math.round((left <= 2 ? 0 : left === 3 ? best * 0.6 : w % 4 === 3 ? best * 0.75 : best) / 5) * 5);
+  }
+  return out;
 }
 
 // How many days this goal has: to its own deadline, or to the end of the year
@@ -1514,69 +2224,88 @@ function length(g, start) {
 
 // What kind of day it is, and how many practice and side days came before it
 const FIRST = [0, 1, 2, 4];
-function agenda(p, d, span) {
-  if (!p.days) {
-    p.days = []; p.ends = {};
-    if (span >= 60) { for (const [left, l] of ENDING) p.ends[span - 1 - left] = l; p.ends[span - 11] = p.last[0]; if (p.last[1]) p.ends[span - 6] = p.last[1]; }
-  }
+function agenda(p, d) {
+  const { span, h } = p;
   for (let i = p.days.length; i <= d; i++) {
-    const before = p.days[i - 1] || { doing: 0, also: 0 }, at = FIRST.indexOf(i), w = (i + p.h) % 7;
+    const before = p.days[i - 1] || { doing: 0, also: 0 }, at = FIRST.indexOf(i), w = (i + h) % 7, left = span - 1 - i, y = i % 365;
     const day = { doing: before.doing + (before.kind === 'doing'), also: before.also + (before.kind === 'also') };
-    if (at >= 0 && at < p.first.length) { day.kind = 'first'; day.line = p.first[at]; }
-    else if (p.ends[i]) { day.kind = 'last'; day.line = p.ends[i]; }
-    else if (i > 7 && (w === 2 || w === 5)) { day.kind = 'also'; day.line = p.also[day.also % p.also.length]; }
-    else { day.kind = 'doing'; day.line = p.doing[day.doing % p.doing.length]; }
+    const end = span >= 60 && p.ends.find(e => e[0] === left), general = (y - 19 - h % 7) / 30;
+    const mile = span >= 60 ? p.path.findIndex((l, k) => Math.round((k + 1) * (span - 20) / (p.path.length + 1)) + 7 === i) : -1;
+    if (at >= 0 && at < p.first.length) Object.assign(day, { kind: 'first', line: p.first[at] });
+    else if (end) Object.assign(day, { kind: 'end', line: end[1], g: true });
+    else if (span >= 60 && left === 10) Object.assign(day, { kind: 'end', line: p.last[0] });
+    else if (p.long && i >= 49 && w === 6 && p.long[(i - 49) / 7 | 0] !== 0) Object.assign(day, { kind: 'long', line: LONGER[p.g.kind], week: (i - 49) / 7 | 0 });
+    else if (mile >= 0) Object.assign(day, { kind: 'path', line: p.path[mile] });
+    else if (i < span && Number.isInteger(general) && general >= 0 && general < p.shared.length) Object.assign(day, { kind: 'shared', line: p.shared[general], g: true });
+    else if (i > 6 && (w === 2 || w === 5)) Object.assign(day, { kind: 'also', line: p.also[day.also % p.also.length].line });
+    else Object.assign(day, { kind: 'doing', line: p.doing[day.doing % p.doing.length].line });
     p.days.push(day);
   }
   return p.days[d];
 }
 
 const words = t => new Set(t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(w => w.length > 2));
-function alike(a, b) { const x = words(a), y = words(b); let n = 0; for (const w of x) if (y.has(w)) n++; return n / (x.size + y.size - n || 1); }
+function alike(a, b, but = '') { const x = words(a), y = words(b); for (const w of words(but)) { x.delete(w); y.delete(w); } let n = 0; for (const w of x) if (y.has(w)) n++; return n / (x.size + y.size - n || 1); }
 
-const pickOne = (r, m) => ({ t: r.t, m, why: r.why });
-/** Today's small action: { t, m, why } */
-export function suggest({ goal, date, start, minutes = 10, count, recent = [], skip = 0 } = {}) {
-  const m = [5, 10, 20].includes(+minutes) ? +minutes : +minutes < 8 ? 5 : +minutes < 15 || !(+minutes) ? 10 : 20, size = { 5: 0, 10: 1, 20: 2 }[m];
+/**
+ * Today's small action: { t, m, why }, with g: true when it would suit any goal.
+ * recent: their last actions, oldest first, without today's. skip: how many other ideas they
+ * have asked for today. plain: true never gives a generic one. gap: days since the last
+ * finished action; from 3 on, the action is an easy way back in.
+ */
+export function suggest({ goal, date, start, minutes = 10, count, recent = [], skip = 0, gap = 0, plain: specific = false } = {}) {
+  const asked = [5, 10, 20].includes(+minutes) ? +minutes : +minutes < 8 ? 5 : +minutes < 15 || !(+minutes) ? 10 : 20, back = gap >= 3, m = back ? 5 : asked, size = { 5: 0, 10: 1, 20: 2 }[m];
   const g = understand(goal);
   if (g.kind === 'care') return { t: 'Talk with someone you trust about how you are doing', m, why: 'You deserve support, and you do not have to do this alone' };
   const from = Number.isNaN(dayNumber(start)) ? dayNumber(date) : dayNumber(start), d0 = Math.max(0, dayNumber(date) - from) || 0;
-  const span = length(g, from || 0), d = d0 < 1460 ? d0 : 1460 + d0 % 364, p = build(plain(goal), span), a = agenda(p, d, span);
+  const span = length(g, from || 0), d = d0 < 1460 ? d0 : 1460 + d0 % 364, p = build(plain(goal), span, m), a = agenda(p, d);
   // Level climbs from 0 to 1 over the year, but never runs far ahead of what they have really done
-  const days = Number.isFinite(count) ? Math.min(d, count * 1.5 + 5) : d, level = d < 7 ? 0 : Math.min(1, days / (span * 0.85));
+  const done = Number.isFinite(count) ? Math.min(d, count * 1.5 + 5) : d, level = d < 7 ? 0 : Math.min(1, done / (span * 0.85));
   const say = (line, n, turn) => {
     const o = { size, level, turn, minutes: m }; let r;
     for (let k = 0; k < p.bits.length; k++) { // a shorter detail when the first makes the line too long
-      r = write(line, p.f, { ...o, pick: p.bits[(n + turn * p.step + p.h + k) % p.bits.length] });
+      r = write(line, p.f, { ...o, pick: p.bits[(n * p.step + turn + p.h + k) % p.bits.length] });
       if (r.t.length <= 70) return r;
       if (!line.includes('%')) break;
     }
     return write(line, p.f, { ...o, bare: true, pick: p.bits[n % p.bits.length] });
   };
-  const past = (recent || []).filter(x => typeof x === 'string').slice(-60), used = past.map(x => x.trim().toLowerCase());
-  const nd = p.doing.length, na = p.also.length, options = [];
-  // `near` is how like a recent action it may be, `back` how many recent actions count
-  const add = (r, near, back) => {
-    const t = r.t.toLowerCase(), lately = past.slice(-back);
-    if (used.slice(-back).includes(t) || options.some(o => alike(o.t, r.t) > 0.45) || (near < 1 && lately.some(x => alike(x, r.t) > near))) return false;
+  const past = (recent || []).filter(x => typeof x === 'string').slice(-60), used = past.map(x => curl(x.trim()).toLowerCase());
+  const theirs = [p.f.g, p.f.s, p.f.i].filter(Boolean).join(' '), nd = p.doing.length, na = p.also.length, options = [];
+  skip = Math.abs(Math.trunc(skip)) || 0;
+  // `near` is how like a recent action it may be, `lately` how many recent actions count
+  const add = (r, near, lately) => {
+    if (used.slice(-lately).includes(r.t.toLowerCase()) || options.some(o => alike(o.t, r.t, theirs) > 0.45) || (near < 1 && past.slice(-lately).some(x => alike(x, r.t, theirs) > near))) return false;
     return options.push(r);
   };
-  const today = a.kind === 'doing' ? say(a.line, a.doing, Math.floor(a.doing / nd)) : say(a.line, a.also, Math.floor(a.also / na));
-  add(today, a.kind === 'doing' ? 1 : 0.7, a.kind === 'doing' ? 13 : 24); // real practice may come back after two weeks
-  skip = Math.abs(Math.trunc(skip)) || 0;
-  if (!skip && options.length) return pickOne(today, m);
-  // Other ideas: the practice lines furthest from their turn first, with a side step after every two
-  const side = j => { for (let tries = 0; tries < na; tries++) { const q = a.also + (na >> 1) + j + tries, l = p.also[q % na]; if (l !== a.line && (d > 60 || !SHARED.includes(l)) && add(say(l, q, Math.floor(q / na) + 1), 0.6, 30)) return; } };
-  if (!options.length && a.kind === 'also') side(0);
-  for (const near of [0.6, 1]) for (let i = 0; i < nd; i++) {
-    const n = a.doing + (i + (nd >> 1)) % nd + (a.kind === 'doing' ? 1 : 0), line = p.doing[n % nd];
-    if (line !== a.line) for (let t = 0; t < 4; t++) if (add(say(line, n, Math.floor(n / nd) + 2 + t), near, 30)) break;
-    if (i % 2) side(i);
-    if (options.length > skip) return pickOne(options[skip], m);
+  const nth = (list, n, more = 0) => { const x = list[n % list.length]; return say(x.line, x.i, Math.floor(n / list.length) * x.all + x.k + more); };
+  if (back) {
+    for (let i = 0; i < p.easy.length * 3; i++) {
+      const j = (i + d) % p.easy.length, r = say(p.easy[j], j, d + (i / p.easy.length | 0));
+      if (add(p.gentle ? r : { ...r, why: BACK[(d + i) % BACK.length] }, 1, 4) && options.length > skip) return pickOne(options[skip], m);
+    }
+  } else if (a.kind === 'long') {
+    const eager = Number.isFinite(count) ? Math.min(1, count * 1.5 / d) : 1, now = p.long[a.week] ?? p.long[0], minutes = Math.round((p.long[0] + (now - p.long[0]) * eager) / 5) * 5;
+    options.push({ ...say(a.line.replace('?', minutes), a.week, a.week), m: minutes });
+  } else if (!(specific && a.g)) {
+    const r = a.kind === 'doing' ? nth(p.doing, a.doing) : a.kind === 'also' ? nth(p.also, a.also) : say(a.line, d, 0);
+    add(a.g ? { ...r, g: true } : r, a.kind === 'doing' ? 1 : 0.8, a.kind === 'doing' ? 13 : 20); // real practice may come back after two weeks
   }
-  if (!options.length) options.push(today);
+  if (options.length > skip) return pickOne(options[skip], m);
+  // Other ideas: the practice lines furthest from their turn first, with a side step after every two
+  const side = j => { for (let i = 0; i < na; i++) { const q = a.also + (na >> 1) + j + i; if (p.also[q % na].line !== a.line && add(nth(p.also, q, 1), 0.6, 20)) return; } };
+  if (!options.length && a.kind === 'also') side(0);
+  let practice = 0;
+  for (const near of [0.6, 1]) for (let i = 0; i < nd; i++) {
+    if (options.length > skip) return pickOne(options[skip], m);
+    const n = a.doing + (i + 6) % nd + (a.kind === 'doing' ? 1 : 0);
+    if (p.doing[n % nd].line === a.line) continue;
+    for (let t = 0; t < 4; t++) if (add(nth(p.doing, n, 1 + t), near, 10)) { if (++practice % 3 === 2) side(i); break; }
+  }
+  if (!options.length) options.push(nth(p.doing, a.doing));
   return pickOne(options[skip % options.length], m);
 }
+const pickOne = (r, m) => ({ t: r.t, m: r.m || m, why: r.why, ...(r.g && { g: true }) });
 
 /** The next few days, as [{ date, t, m, why }] */
 export function preview(o = {}, days = 7) {
@@ -1584,7 +2313,7 @@ export function preview(o = {}, days = 7) {
   if (Number.isNaN(from) || understand(o.goal).kind === 'care') return out;
   for (let i = 0; i < days; i++) {
     const date = new Date((from + i) * 864e5).toISOString().slice(0, 10);
-    const r = suggest({ ...o, start: o.start || o.date, date, recent: recent.slice(-30), count: Number.isFinite(o.count) ? o.count + i : undefined, skip: i ? 0 : o.skip });
+    const r = suggest({ ...o, start: o.start || o.date, date, recent: recent.slice(-30), count: Number.isFinite(o.count) ? o.count + i : undefined, skip: i ? 0 : o.skip, gap: i ? 0 : o.gap });
     recent.push(r.t); out.push({ date, ...r });
   }
   return out;
@@ -1598,7 +2327,8 @@ export const EXAMPLES = [ // the page shows four at a time, so each row mixes di
 ];
 
 /** null when the goal is ready to plant, or a short friendly hint */
-export function check(text) {
+export const check = text => { const hint = review(text); return hint && curl(hint); };
+function review(text) {
   const g = understand(text), t = g.text.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, '').trim();
   if (g.kind === 'care') return g.reason === 'law' ? 'This is not something we can help with. If something hard is behind it, please talk with someone you trust.'
     : g.reason === 'others' ? 'It sounds like something has really hurt you. Please talk with someone you trust, or call a local helpline, before you do anything else.'
@@ -1611,6 +2341,7 @@ export function check(text) {
   if (/^(?:(?:get|be|become) (?:really |very |super )?(?:rich|wealthy|a (?:m|b)illionaire)|make (?:more |a lot of |lots of |some )?money|earn (?:more )?money|money)$/.test(t)) return 'How would you like to do that? Try "Save $500" or "Start a small online shop".';
   if (/^(?:be|become|get) (?:really |very |super )?(?:famous|popular|a star)$/.test(t)) return 'What would you love to be known for? Try "Start a podcast" or "Perform one song on stage".';
   if (/^(?:(?:be|become|get|do|feel|live|have) (?:a |an |the |my )?(?:much |way |even |more )?(?:better|good|great|best|best self|perfect|successful|success|productive life|awesome|amazing|cool|different|winner|improved|better version)(?: (?:person|human|life|me|version|at (?:it|things|everything|life|stuff)|of (?:myself|me)|year|in life|than (?:last year|before)|than i was))*|improve(?: (?:myself|my ?self|my life|life))?|(?:self )?improvement|(?:change|fix|better) (?:my ?self|my life|everything)|grow|growth|personal growth|success|succeed|be my best self|level up|glow up|get my life together|get it together)$/.test(t)) return 'Better at what? Try "Be a better listener" or "Get better at math".';
+  if (/\b2[.)] \w/.test(text) || /^[\w' ]{2,24}, [\w' ]{2,24},? and [\w' ]+$/.test(g.text)) return 'That looks like more than one goal. Plant one here, and give each of the others its own seed.';
   if (g.text.length > 120) return 'That is a lot for one seed. Try writing the most important part in a few words.';
   return null;
 }
