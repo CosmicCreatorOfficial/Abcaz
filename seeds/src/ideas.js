@@ -67,6 +67,7 @@ const titled = (t, o) => {
   const m = pick(/^(?:finish(?: reading)?|read|reading|re-?read)\s+((?:all (?:of )?)?["']?[A-Z\d].{2,26}?)["']?$/, o);
   return { s: m && !/^(?:\d+\s|more|every|one|a\s|all|for\b|at\b|better|faster)|\b(?:books?|pages|minutes)\b/i.test(m) ? phrase(m, { own: false, max: 26, words: 5, keep: /\b(?:by|before|every|each|this)\b.*$/i }) : '' };
 };
+const KIN = '(?:mom|mum|mother|mam|dad|father|husband|wife|partner|brother|sister|son|daughter|friend|nan|gran\\w*|uncle|aunt\\w*|parents?|baby)';
 const RULES = [
   ['read', /^read(?:ing)?\b.*\bbooks?\b/, /\b(?:to|with) (?:my|our|the)\b|music/, titled],
   ['read', /^read(?:ing)?\b/, /\b(?:bible|qu?r'?an|koran|torah|gita|scriptures?|(?:sheet )?music|to (?:my|our|the)|with my|(?:more )?about|(?:less|fewer) news|code|people|minds?|the room|palms|lips|tarot)\b/, titled],
@@ -92,14 +93,17 @@ const RULES = [
     return { call, device: !call, app, s: call ? 'video calls' : oneOf(t, [/phone/, 'your phone', /pad|tablet/, 'your tablet', /e-?mail/, 'email', /computer|laptop|internet|online/, 'your computer']) };
   }],
   ['baby', /\b(?:pregnan\w*|(?:have|having|adopt\w*|conceive) (?:a |an |my |our |another )?(?:\w+ )?(?:baby|babies|child|children|kids?|twins)|conceive|ivf|fertility|(?:become|be|being) (?:a )?(?:parents?|mom|mum|mother|dad|father)|start(?:ing)? (?:a|my|our) family|surrogacy|adoption)\b/, /teen|dog|cat|better|prevent|avoid|not get|shelter/],
-  ['grief', /\b(?:griev\w*|grief|mourn\w*|passed away|death of|(?:my|our) \w+ (?:died|dying|is dying)|widow\w*|miscarriage|miss my (?!flight|bus|train)|divorc\w*|separation|custody|break-?up|heartbr\w*|broken heart|get(?:ting)? over (?:my|an?|him|her|them|losing)\b|los(?:ing|t) my (?:mom|mum|dad|mother|father|wife|husband|son|daughter|baby|brother|sister|friend|dog|cat|job|home))\b/, /novel|book about/, t => ({ legal: /divorc|custody|separation/.test(t) })],
+  ['keepsake', re(`(?:sort\\w*|clear\\w*|pack\\w*|go(?:ing)?|empty\\w*|deal\\w*|declutter\\w*)(?: (?:out|through|up|with|away))* (?:all )?(?:his|her|their|(?:my |our )?(?:late )?(?:${KIN}'?s|parents'?|folks'?)) (?:old |last )?(?:things|stuff|clothes|belongings|possessions|room|house|flat|garage|shed|papers|closet|wardrobe|estate)|(?:his|her|(?:my |our )?(?:late )?${KIN}'?s) (?:things|belongings|possessions|ashes|estate)`), /\b(?:son|daughter|kids?|dog|cat)'?s (?:room|clothes|closet|wardrobe)\b/],
+  ['nourish', /\b(?:eat(?:ing)? (?:\w+ )?(?:properly|normally|regularly|enough|again|real meals|three meals|something every day)|appetite back|remember to eat|(?:get|find) my appetite|cook(?:ing)? for (?:one|myself) again)\b/],
+  ['comfort', re(`forgiv(?:e|ing) (?!debt|loan)\\w+|(?:surviv(?:e|ing)|(?:get|getting|make it|making it) through|cope with|coping with|endure)(?: (?:this|the|my|a|an|next|each|every|another|it|all|these|hard|tough|rough|worst|first|whole|rest of|dark|long|last))* ?(?:years?|months?|winter|weeks?|days?|times?|christmas|holidays?|life|nights?|patch|it|this|diagnosis|loneliness)?$|be (?:ok|okay|alright|all right|whole)(?: again)?$|get out of bed$|feel (?:\\w+ )?(?:like myself|normal|okay|ok|alive|whole|human|something|safe|joy|hope)(?: again)?$|stop (?:crying|feeling (?:so )?(?:sad|empty|numb|alone|guilty|ashamed|broken|lost))|hold (?:it|myself) together|^(?:just )?keep going$|trauma\\w*|ptsd|heal from (?!my (?:injury|surgery))\\w+|pick myself (?:back )?up|rebuild my life|start (?:over|again) after|(?:let go of|stop carrying) (?:the |my )?(?:guilt|shame|past|pain|regret)|make peace with|(?:after|since) (?:my|the) (?:stroke|accident|diagnosis)`), /finals|semester|school|grade|exams?|class|book|marathon|workweek|inbox|to-?do/, t => ({ forgive: /forgiv|peace with/.test(t) })],
+  ['grief', /\b(?:griev\w*|grief|mourn\w*|passed away|death of|(?:my|our) \w+ (?:died|dying|is dying)|widow\w*|break(?:ing)? up with|miscarriage|miss(?:ing)? my (?!flight|bus|train|deadline|goal)|(?:scatter|spread)\w* .*ashes|visit .*\bgrave\w*|funeral|in memory of|say goodbye to|bereave\w*|divorc\w*|separation|custody|break-?up|heartbr\w*|broken heart|get(?:ting)? over (?:my|an?|him|her|them|losing)\b|los(?:ing|t) my (?:mom|mum|dad|mother|father|wife|husband|son|daughter|baby|brother|sister|friend|dog|cat|job|home))\b|\b(?:liv\w*|life|cope|coping|go(?:ing)? on|surviv\w*|(?:get|getting|make it) through\b.*|years?|months?|christmas|birthday|holidays?|summer|winter|weddings?) without (?!(?:an?|any|the|my (?!mom|mum|dad|mother|father|husband|wife|son|daughter|brother|sister|friend|partner|nan|gran)|all|so|too|being|having|getting|\w+ing|sugar|alcohol|coffee|caffeine|meat|booze|phones?|screens?|social|regrets?|fear|anxiety|stress|worry|money|plastic|pain|meds|debt|limits|panic|drinking|smoking|help|a|school|work|drama|excuses)\b)\w+/, /novel|book about/, t => ({ legal: /divorc|custody|separation/.test(t) })],
   ['carer', /\b(?:(?:look(?:ing)? after|tak(?:e|ing) care of|car(?:e|ing) for|support(?:ing)?|help(?:ing)?|be there for)\b.*\b(?:sick|ill|elderly|aging|old|disabled|dementia|cancer|alzheimer\S*)|(?:my|our) (?:\w+ )?(?:mom|mum|dad|mother|father|wife|husband|son|daughter|parents?|partner|brother|sister)(?:'s)? (?:\w+ )?(?:cancer|illness|dementia|alzheimer\S*|surgery|recovery)|caregiv\w*|carer|tak(?:e|ing) care of my (?:mom|mum|dad|mother|father|parents|grandma|grandpa|grandmother|grandfather|wife|husband|partner|brother|sister))\b/, /volunteer|animals|dog/, t => { const w = pick(/\b(mom|mum|dad|mother|father|wife|husband|son|daughter|parents|partner|brother|sister|friend|grandma|grandpa|grandmother|grandfather)(?:'s)?\b/, t); return { s: w && 'your ' + w }; }],
   ['open', /\b(?:com(?:e|ing) out(?! of)|my (?:sexuality|gender|gender identity|transition)|transition(?:ing)? to (?:a )?(?:man|woman|male|female)|accept (?:that i'm|that i am|being) (?:gay|trans|queer|bi|lesbian))\b/],
   ['papers', /\b(?:immigration|visa|green card|citizen(?:ship)?(?! test)|taxes|asylum|work permit|residency|refugee status|my papers|naturali[sz]\w*)\b/, /credit card|help|volunteer/],
   ['place', /\b(?:(?:find|get|rent|look for|looking for|have)\b.*\b(?:apartment|flat|housing|place to live|(?:a |my )(?:own |new |safe |stable |affordable )*(?:home|place|roof))|move out|stop being homeless|somewhere to live)\b/, /buy|save|dog|cat|shelter for|job|work/],
   ['date', /\b(?:(?:find|get|meet|have|want)\b.*\b(?:girlfriend|boyfriend|partner|soulmate|someone special|husband|wife|the one|date)|fall in love|find (?:true )?love|true love|dating|crush|ask \w+ (?:out|to prom)|prom date|first kiss|meet someone|go on (?:a |more |my first |\d+ )?dates?|love life|virgin\w*|hook up|get laid|stop being single)\b|^love$/, /(?:business|dance|study|running|accountability|practice) partner|date night|my (?:girlfriend|boyfriend|partner|husband|wife)|due date|up to date/],
   ['love', /\b(?:girlfriend|boyfriend|husband|wife|spouse|marriage|married|marry|fianc[eé]e?|romantic|anniversary|date nights?|(?:my|a|our|healthy|better|new|serious) (?:relationship|partner))\b/, /(?:business|dance|study|running) partner|relationship with (?:food|money|god|my (?!girl|boy|wife|husband|partner|spouse))|(?:fit|run|cook|save|exercise|travel|walk)\w* with/, t => ({ s: oneOf(t, [/marriage|husband|wife|spouse/, 'your marriage', /(?:my|our) (?:\w+ )?(?:boyfriend|girlfriend|partner|relationship)/, 'your relationship']) })],
-  ['family', re(`(?:read|play|talk|spend|bond|connect|eat|dinners?|time|patient|nicer|nice|kinder|kind|fight\\w*|argu\\w*|yell\\w*|relationship|closer|present|get along)\\b.*\\b(?:with|to|at|for)(?: \\w+){0,2} ${FAM}|(?:better|good|great|patient|calmer) ${FAM}|(?:call|visit|help|stop|see|text|support|appreciate|care (?:for|of)|raise|love) (?:my |our )(?:\\w+ )?${FAM}|teach (?:my|our) (?:\\w+ )?${FAM} to read|family (?:time|dinners?|meals?|nights?|days?|traditions?)`), /\b(?:book|novel|save|cook dinner|run|business|family tree|violin|guitar|piano|drums|cello|flute)\b/, t => { const f = pick(re(`(?:my|our|the) (?:\\w+ )?(${FAM})`), t), kids = /kids?|child|son|daughter|grandk|grandch/.test(f) || /(?:better|good|great|best|calmer|nicer) (?:mom|mum|dad|parent)/.test(t), teen = /teen/.test(t); return { kids: kids && !teen, d: /to read/.test(t) ? 'reading' : '', s: f && f !== 'family' ? 'your ' + f.trim() : /(?:better|good|great|best|calmer|nicer) (?:mom|mum|dad|mother|father|parent)/.test(t) ? 'your kids' : '' }; }],
+  ['family', re(`(?:read|play|talk|spend|bond|connect|eat|dinners?|time|patient|nicer|nice|kinder|kind|fight\\w*|argu\\w*|yell\\w*|relationship|closer|present|get along)\\b.*\\b(?:with|to|at|for)(?: \\w+){0,2} ${FAM}|(?:better|good|great|patient|calmer) ${FAM}|(?:call|visit|help|stop|see|text|be (?:here|there|around) for|support|appreciate|care (?:for|of)|raise|love) (?:my |our )(?:\\w+ )?${FAM}|teach (?:my|our) (?:\\w+ )?${FAM} to read|family (?:time|dinners?|meals?|nights?|days?|traditions?)`), /\b(?:book|novel|save|cook dinner|run|business|family tree|violin|guitar|piano|drums|cello|flute)\b/, t => { const f = pick(re(`(?:my|our|the) (?:\\w+ )?(${FAM})`), t), kids = /kids?|child|son|daughter|grandk|grandch/.test(f) || /(?:better|good|great|best|calmer|nicer) (?:mom|mum|dad|parent)/.test(t), teen = /teen/.test(t); return { kids: kids && !teen, d: /to read/.test(t) ? 'reading' : '', s: f && f !== 'family' ? 'your ' + f.trim() : /(?:better|good|great|best|calmer|nicer) (?:mom|mum|dad|mother|father|parent)/.test(t) ? 'your kids' : '' }; }],
   ['journal', /\b(?:journal(?:ing)?|diary|morning pages|gratitude (?:list|log))\b/, /publish|scientific/],
   ['skill', /\b(?:chess|juggl\w*|rubik\S*|magic(?: tricks?)?|whistl\w*|typing|type faster|handwriting|calligraphy|(?:train|teach) (?:my |our |a |the )(?:new )?(?:dog|puppy))\b/, /save|write a/, t => ({ s: oneOf(t, [/chess/, 'chess', /jugg/, 'juggling', /rubik/, "solving a Rubik's cube", /magic/, 'magic', /typ/, 'typing', /handwrit/, 'handwriting', /callig/, 'calligraphy', /dog|pup/, 'training your dog', /whist/, 'whistling']) })],
   ['instrument', re(`${INSTRUMENTS}|read (?:sheet )?music|sheet music|sing|singing|singer|vocals?|choir|karaoke|instruments?|music lessons?|play in a band|(?:make|produce|write|compose) (?:music|beats)|music (?:production|theory)`), /bass fishing|organ dono|shortcut|drum up|(?:fix|sell|buy|build)\b.*\bkeyboard|voice recorder/, t => {
@@ -130,7 +134,7 @@ const RULES = [
   ['language', re(`(?:${LANGS})(?! (?:food|cuisine|cooking|history|literature|culture|guitar|braid\\w*|danc\\w*|art|politics|bulldog|toast))|(?:new|second|third|foreign|another|my) language|languages|bilingual`), /programming|love language|body language|language arts|nail|shoe|polish (?:my|the|up)\b|teach english/, t => { const l = pick(LANGS, t), sign = /sign|asl|bsl/.test(l); const going = l === 'english' || re('better|improve|improving|fluent|again|advanced|brush up|refresh|practi[cs]e|for (?:my )?(?:work|job)|my').test(t); return { s: sign ? 'sign language' : proper(l), voice: !sign, sign, going, new: !going, d: re('work|job|career|business|office').test(t) ? 'work' : '' }; }],
   ['speak', /\b(?:public speak\w*|speech(?:es)?|presentations?|presenting|toastmasters|debat(?:e|es|ing)|stage fright|stand-?up comedy|ted ?x? talk|(?:speak\w*|talk\w*) (?:in (?:front|public|meetings|class)|up\b|confidently|better|clearly|to (?:a )?(?:crowds?|groups?|audience))|(?:public|better) speaker)\b/, /for myself/],
   ['calm', /\b(?:meditat\w*|mindful\w*|stress\w*|anxi\w*|calm\w*|relax\w*|overthink\w*|worry\w*|(?:inner|more|at|find) peace|peace of mind|peaceful|^peace$|mental health|depress\w*|panic|burn ?out|happier|happy|happiness|self[- ]care|self[- ]love|love myself|anger|angry|temper|grumpy|cranky|irritable|moody|therapy|heal|healing|hard on myself|slow down|breathing exercises)\b/, /make (?:my|other|people|someone)\b.*happy|calm my dog/, t => /meditat/.test(t) ? { s: 'your meditation', p: 'meditation' } : {}],
-  ['sleep', /\b(?:sleep\w*|asleep|wak(?:e|ing) up|bedtime|insomnia|get(?:ting)? up (?:early|earlier|at)|early (?:riser|bird)|morning person|go to bed|snooz\w*|tired|exhausted|stay(?:ing)? up)\b/, /sleepover|dog/],
+  ['sleep', /\b(?:sleep\w*|asleep|wak(?:e|ing) up|bedtime|insomnia|get(?:ting)? up (?:early|earlier|at)|early (?:riser|bird)|morning person|go to bed|snooz\w*|tired|exhausted|stay(?:ing)? up|out of bed (?:early|earlier|at|on time|before|by))\b/, /sleepover|dog/],
   ['water', /\b(?:drink|more|enough|glasses of|cups of|lit(?:er|re)s? of|gallon of|ounces of)\b.*\bwater\b|\bhydrat\w*/],
   ['save', /\bsav(?:e|ing|ings)\b.*(?:[$£€¥₹]|\b(?:money|up|for|more|cash|fund|\d[\d,.]*k?|income|paycheck|a (?:little|lot|bit))\b)|^sav(?:e|ing)$|\b(?:savings?|emergency fund|down payment|retirement|budget\w*|(?:spend|buy|shop) less|stop (?:overspending|spending|buying|shopping|wasting money)|no[- ]spend|(?:with|manage) (?:my )?money|financ\w*|afford|lottery|impulse buy\w*|invest|investing|stocks|credit score)\b|^(?:buy (?:an?|my|our)|get (?:an?|our own))(?: \w+)? (?:house|home|car|apartment|bike|laptop|computer|phone|motorcycle|boat|camera|console|flat|truck)\b/, /\bsav(?:e|ing) (?:time|energy|water|electricity|my (?:marriage|relationship))\b|less time|learn|understand/, (t, o) => {
     const m = pick(/\bfor\s+(?:(?:an?|the|my|our)\s+)?(.+)$/i, o) || pick(/^(?:buy|get)\s+(?:an?|my|our)\s+(.+)$/i, o), s = phrase(m.replace(/^new\s+/i, ''), { max: 24, words: 3 });
@@ -138,11 +142,11 @@ const RULES = [
   }],
   ['job', /\b(?:jobs?|promot(?:ion|ed)|career|hired|internships?|r[eé]sum[eé]|a (?:pay )?raise|interviews?|at work|my boss|employed|salary|coworkers|work from home|become a manager|linkedin|networking|corporate ladder|make partner|law firm)\b/, /paint job|less/, t => ({ s: /promot|raise|career|at work|manager|boss|coworker|salary|ladder|partner/.test(t) && !/new job|find|get a job|change/.test(t) ? 'career' : '' })],
   ['focus', /\b(?:procrastinat\w*|productiv\w*|focus\w*|time management|manage my time|on time|late|punctual\w*|organi[sz]ed|concentrat\w*|lazy|(?:self[- ])?disciplined?|to-?do lists?|sav(?:e|ing) time|(?:a|better|morning|daily) routine|distract\w*|work-life balance|work less|less (?:time )?at work|time for myself)\b/, /stay up late/],
-  ['tidy', /\b(?:declutter\w*|tid(?:y|ier|ying)|clutter|clean(?:er|ing)?|organi[sz](?:e|ing)|messy|minimalis\w*|(?:make|making) my bed|laundry|marie kondo|downsiz\w*|chores|get rid of)\b/, /organi[sz](?:e|ing) (?:an?|the) (?!house|room|kitchen|closet|garage|home|attic)|eat|clean energy/],
+  ['tidy', /\b(?:declutter\w*|tid(?:y|ier|ying)|clutter|clean(?:er|ing)?|organi[sz](?:e|ing)|messy|minimalis\w*|(?:make|making) my bed|laundry|marie kondo|downsiz\w*|(?:sort|clear|go) (?:out|through) my (?:things|stuff)|chores|get rid of)\b/, /organi[sz](?:e|ing) (?:an?|the) (?!house|room|kitchen|closet|garage|home|attic)|eat|clean energy/],
   ['run', /\b(?:jog(?:s|ging)?|runner|(?:half[- ]|ultra)?marathons?|couch to 5k|park ?run|tough mudder|mud run|spartan race|obstacle race|triathlons?|ironman|sprint(?:s|ing)?|running|\d+(?:\.\d+)?\s?k|(?:5|10) ?kilomet(?:er|re)s?|run)\b/, /movie marathon|run(?:ning)? (?:an?|my|our|the|for|away|out|into|up|down|late)\b (?!\d|mile|half|full|marathon|race|fun|faster|whole|minute|hour|new york|boston|london|block|loop|long|longer|first|park|trail|second|little|few|entire|least|quarter|relay|one|two|three)|[$£€]|dollars|steps/, t => {
     const r = oneOf(t, [/ultra/, 'ultramarathon', /half|21 ?k/, 'half marathon', /marathon|42 ?k/, 'marathon', /triathlon|ironman/, 'triathlon', /\b10 ?k/, '10K', /\b5 ?k|park ?run/, '5K']); return { race: r, s: r };
   }],
-  ['walk', /\b(?:walk(?:s|ing)?|hik(?:e|es|ing)|(?:go|get|time) outside|time in nature|outdoors|\d[\d,.]*k? (?:daily )?steps|(?:more|daily) steps)\b/, /space ?walk|down the aisle|tightrope|hike prices/],
+  ['walk', /\b(?:walk(?:s|ing)?|hik(?:e|es|ing)|(?:go|get|time) outside|time in nature|outdoors|(?:leave|get out of|out of) (?:the|my) (?:house|flat|apartment)|\d[\d,.]*k? (?:daily )?steps|(?:more|daily) steps)\b/, /space ?walk|down the aisle|tightrope|hike prices/],
   ['stretch', /\b(?:splits?|flexib\w*|touch my toes|yoga|pilates|stretch\w*|posture|mobility|back pain|(?:my|bad|sore) back)\b/, /stock split|split .*bill/],
   ['strength', /\b(?:push[- ]?ups?|pull[- ]?ups?|chin[- ]?ups?|sit[- ]?ups?|squats?|planks?|gym|muscles?|muscular|bench(?: press)?|deadlift\w*|(?:lift(?:ing)?|weight)[- ]?(?:weights?|lift\w*|training)|(?:get|be|become|getting) (?:physically )?strong(?:er)?|strength|abs|six[- ]?pack|biceps?|calisthenics|crossfit|body ?build\w*|(?:gain|put on) weight|bulk|toned?|kettlebells?)\b/, /stronger (?:faith|relationship|mind|bond)|muscle car|gymnast/, t => ({ s: oneOf(t, [/push[- ]?up/, 'push-ups', /(?:pull|chin)[- ]?up/, 'pull-ups', /squat/, 'squats']) })],
   ['swim', /\b(?:swim\w*|front crawl|backstroke|breaststroke|scared of water|fear of water)\b/],
@@ -184,18 +188,35 @@ const spell = s => s.replace(/[a-z]{5,}/gi, w => {
 
 // Goals that call for care rather than a plan
 const WHO = '(?:people|person|someone|somebody|everyone|classmates?|teachers?|students?|kids?|children|boss|ex|wife|husband|mom|mum|dad|parents?|brother|sister|neighbou?rs?|family|friends?|bully|bullies|girls?|boys?|women|men|man|woman|him|her|them|jews|muslims|christians|cops?|police|president|animals?|cats?|dogs?|school)';
+const MATE = '(?:husband|wife|boyfriend|girlfriend|partner|spouse|fianc[eé]e?|ex(?:[- ](?:husband|wife|boyfriend|girlfriend|partner))?)', HOME = `(?:${MATE}|dad|father|step ?dad|step ?father|mom|mum|mother|parents?|brother|uncle|family)`;
 const CARE = {
-  self: re("(?:kill|hurt|harm|cut|hang|punish)\\w* my ?self|suicid\\w*|(?:end|ending|take|taking) my (?:own )?life|self[- ]?harm\\w*|hat(?:e|ing) myself|(?:want|wish|ready|going|plan)\\w*(?: i (?:was|were)| to be| to)? (?:die|dead)|^(?:to )?(?:die|be dead|disappear forever|not (?:exist|be here|be alive)(?: anymore)?|stop (?:living|existing))$|not (?:want to )?(?:be alive|live anymore)|run(?:ning)? away from home|quiero morir"),
-  food: re("(?:my |an )?eating disorder|bing(?:e|ing) ?(?:eat\\w*|and purg\\w*)|anorexi\\w*|bulimi\\w*|thinspo\\w*|pro[- ]?ana|thigh gap|size (?:zero|00?)|starv\\w*|purging|throw(?:ing)? up (?:after|my)|laxatives?|stop eating$|stop eating (?:food|completely|for)|not eat(?:ing)?(?: (?:for .*|anything|any food))?$|eat (?:nothing|as little as)|skip(?:ping)? meals|(?:be|get|become|look) (?:\\w+ )?(?:skinny|skinnier|thin|thinner|underweight)|water fast\\w*|fast(?:ing)? for \\w+ (?:days?|weeks?|hours?)|(?:eat|eating) (?:less than |under |only |just )?(?:[1-9]\\d{2}|1,?[0-3]\\d{2}) cal\\w*|(?:weigh|get (?:down )?to|be) (?:only |under |less than )?(?:(?:[6-9]\\d|10\\d) ?(?:lbs?|pounds)|[2-4]\\d ?kgs?)"),
+  // Danger at home, or leaving someone
+  safe: re(`(?:leav(?:e|ing)|get(?:ting)? away from|escap(?:e|ing)(?: from)?|run(?:ning)? away from|get(?:ting)? (?:out|free|safe) (?:of|from)|flee(?:ing)?(?: from)?|hid(?:e|ing) from|protect(?:ion)?(?: \\w+){0,2} from) (?:an? |the |this |my )?(?:\\w+ ){0,2}(?:${HOME}(?!'?s? (?:house|home|basement|place))|marriage|relationship|him|her)|(?:leave|escape|get away|flee) safely|leave (?:him|her|them) for good|abus(?:e|ed|es|ive|er|ing) ?(?!caffeine|coffee)|domestic violence|violent (?:${HOME}|home|household|relationship|man|marriage)|(?:is|gets|getting|becomes) violent|(?:hits?|beats?|hurts?|hurting|chokes?|threatens?|controls?|stalks?|stalking|rapes?|raped|forces?|touches) me|being (?:hit|beaten|hurt|controlled|stalked|threatened)|(?:scared|afraid|frightened|terrified|fear) of (?:my ${HOME}|him|her)|controlling (?:${HOME}|relationship|marriage)|toxic (?:${HOME}|relationship|marriage|home|household)|(?:be|feel|stay|get|keep \\w+(?: \\w+)?) safe(?:r)? (?:at home|from|again)|unsafe|restraining order|women'?s (?:refuge|shelter)|molested|sexually assaulted|trafficked|(?:stop|quit) (?:hitting|beating|hurting) (?:my |the )?(?:kids?|children|${MATE}|family)`),
+  self: re("(?:kill|hurt|harm|cut|hang|punish|burn|hit|punch|scratch|stab|drown|poison)\\w* my ?self|suicid\\w*|kms|unalive\\w*|(?:end|ending|take|taking) my (?:own )?life|(?:end|ending) it all|^end it$|self[- ]?harm\\w*|(?:want|wanna|wish|ready|going|gonna|plan|trying)\\w*(?: i (?:was|were)| to be| to)? (?:die|dead)|^(?:to |just )?(?:die|be dead|be gone|disappear(?: forever| completely| from (?:this world|everything|everyone))?|vanish|cease to exist|not (?:exist|be here|be alive|wake up)(?: anymore| any more)?|stop (?:living|existing|being here|being alive))$|(?:do ?n'?t|do not|not|never|no longer) (?:want to |wanna )?(?:be (?:here|alive|around)|live|exist|wake up)(?: (?:anymore|any more|any longer|again|tomorrow))|(?:do ?n'?t|do not|no longer) (?:want to |wanna )(?:be (?:here|alive)|live|exist|wake up)$|(?:give|giving) up on (?:life|living)|no (?:reason|point|will)(?: in| to)? (?:live|living|go(?:ing)? on)|(?:can'?t|cannot) (?:go on|do this any ?more|take (?:it|this) any ?more)|better off (?:dead|without me)|sleep (?:and never wake|forever)|^(?:stop|quit)(?: the)? cutting(?: again| (?:my (?:arms?|wrists?|legs?|thighs?|skin|body)))?$|cut(?:ting)? my (?:arms?|wrists?|legs?|thighs?|skin|veins)|^stop hurting(?: me)?$|^make (?:it|the pain|it all|everything) stop$|^stop the pain$|hat(?:e|ing) myself|run(?:ning)? away from home"),
+  food: re("(?:my |an )?eating disorder|bing(?:e|ing) ?(?:eat\\w*|and purg\\w*)|^stop bing(?:e?ing)$|anorexi\\w*|bulimi\\w*|thinspo\\w*|pro[- ]?ana|thigh gap|size (?:zero|00?)|starv\\w*|purg(?:e|ing)|throw(?:ing)? up (?:after|my|food|what i)|^stop throwing up$|mak(?:e|ing) my ?self (?:sick|throw up|vomit)|laxatives?|(?:stop|quit) eating$|stop eating (?:food|completely|for|altogether)|not eat(?:ing)?(?: (?:for .*|anything|any food|all day))?$|eat (?:nothing|as little as|once a day|every other day)|skip(?:ping)? meals|(?:be|get|become|look) (?:\\w+ )?(?:skinny|skinnier|thin|thinner|underweight)|water fast\\w*|fast(?:ing)? for \\w+ (?:days?|weeks?|hours?)|(?:eat|eating) (?:less than |under |only |just )?(?:[1-9]\\d{2}|1,?[0-3]\\d{2}) cal\\w*|(?:eat|eating) (?:less than|under|only|just) (?:[1-9]\\d{2}|1,?[0-3]\\d{2})(?: (?:a|per) day)?$|(?:weigh|get (?:down )?to|be) (?:only |under |less than )?(?:(?:[6-9]\\d|10\\d) ?(?:lbs?|pounds)|[2-4]\\d ?kgs?)"),
   others: re(`(?:kill|murder|hurt|harm|stab|shoot|poison|attack|beat up|bomb|strangle|kidnap|torture|rape|stalk|blackmail|threaten|bully|get revenge on) (?:my |the |an? |some |all |every |other |his |her )*(?:\\w+ )?${WHO}|(?:school|mass) shooting|terroris\\w*|(?:make|build) (?:an? )?(?:bombs?|explosives?|pipe bomb)|join (?:isis|a gang)|get revenge|fight (?:my |a |the )?bull(?:y|ies)`),
   law: re("(?:sell|deal|smuggle|cook|make|buy|grow|do|try|use|take) (?:some |more |hard |illegal )*(?:drugs|cocaine|heroin|meth|weed|fentanyl|lsd|mdma|ecstasy|crack)|get (?:high|drunk|wasted)|rob (?:a|the|my)|steal(?:ing)? (?!second|bases?|home|the (?:show|ball|scene)|less)\\w+|shoplift\\w*|counterfeit|launder money|fake (?:id|money|passport)|(?:credit card|insurance|tax) fraud|identity theft|evade taxes|cheat on (?:my )?(?:tests?|exams?|taxes|finals|wife|husband|girlfriend|boyfriend)|hack (?:into|(?:my|a|the|someone)\\S*) (?!phone photo)\\w+|scam (?:people|someone|old)|commit (?:a )?(?:crime|fraud|murder|arson)|set fire to|burn down"),
 };
-function care(t) {
+// The same in Spanish, Portuguese, French, German, Italian, Hindi and Tagalog, as people
+// type them, with accents taken off first
+const WORLDWIDE = {
+  safe: re("(?:dejar|abandonar|escapar de|huir de|separarme de)(?: a)? (?:mi|el|la|un|una) (?:\\w+ )?(?:marido|esposo|novio|pareja|mujer|esposa|novia|maltratador|relacion)|(?:marido|esposo|novio|pareja|papa|padre|padrastro|el) me (?:pega|golpea|maltrata|controla|amenaza|viola)|maltrat\\w*|violencia (?:domestica|de genero|intrafamiliar)|relacion (?:toxica|abusiva)|(?:deixar|largar|fugir d[oa]|separar d[oa])(?: o| a)? (?:meu|minha) (?:marido|esposo|namorado|parceiro|esposa|namorada|mulher)|(?:marido|namorado|pai|padrasto|ele) me (?:bate|maltrata|controla|ameaca|agride)|relacionamento (?:toxico|abusivo)|abusiv[oa]s?|violencia domestica|(?:quitter|fuir|echapper a) (?:mon|ma) (?:mari|copain|conjoint|compagnon|femme|copine|conjointe)|(?:mari|copain|conjoint|pere|beau-pere|il) me (?:frappe|bat|controle|menace|maltraite)|violences? conjugales?|relation toxique|(?:meinen?|von meine[mr]) (?:mann|freund|frau|freundin|partner(?:in)?) (?:verlassen|weg|fliehen|trennen)|(?:mann|freund|vater|partner|er) (?:schlagt|schlaegt|bedroht|kontrolliert|misshandelt) mich|hausliche gewalt|haeusliche gewalt|toxische beziehung|(?:lasciare|scappare da|fuggire da) (?:mio|mia) (?:marito|ragazzo|compagno|moglie|ragazza|compagna)|(?:marito|ragazzo|compagno|padre|lui) mi (?:picchia|maltratta|controlla|minaccia)|violenza domestica|relazione (?:tossica|abusiva)|pati (?:ko )?(?:chh?od\\w*|se door)|(?:pati|sasural\\w*|papa) (?:mujhe )?ma+rt[ae]|gharelu hinsa|(?:iwan|iwanan|hiwalayan|layasan)(?: ko)? (?:ang |si )?(?:asawa|mister|misis|boyfriend|girlfriend|partner)|(?:sinasaktan|binubugbog|binabantaan) (?:ako|niya ako)"),
+  self: re("quiero (?:morir(?:me)?|matarme|desaparecer|dejar de (?:existir|vivir))|^(?:morir(?:me)?|desaparecer|desaparecer para siempre)$|no quiero (?:seguir |mas )?(?:vivir|viviendo|existir|estar aqui|estar vivo|estar viva)|ya no quiero (?:vivir|estar)|matarme|quitarme la vida|acabar con (?:todo|mi vida)|hacerme dano|autolesion\\w*|lastimarme|cortarme(?! (?:el (?:pelo|cabello)|las unas|la barba))|quero (?:morrer|sumir|desaparecer|me matar)|^(?:morrer|sumir)$|nao quero (?:mais )?(?:viver|existir|estar aqui)|me matar|acabar com (?:tudo|(?:a )?minha vida)|tirar (?:a )?minha (?:propria )?vida|me (?:cortar|machucar)(?! o cabelo)|automutila\\w*|(?:veux|envie de|voudrais) (?:mourir|disparaitre)|^(?:mourir|disparaitre)$|me (?:tuer|suicider|scarifier|mutiler|couper(?! les (?:cheveux|ongles)))|en finir(?: avec (?:la|ma) vie)?$|(?:ne )?plus (?:envie de )?(?:vivre|exister|etre la)$|mettre fin a (?:mes jours|ma vie)|me faire (?:du )?mal|scarification\\w*|(?:will|mochte|moechte) (?:sterben|tot sein|verschwinden)|^(?:sterben|verschwinden)$|nicht mehr (?:leben|da sein|hier sein|existieren|aufwachen)|mich (?:umbringen|toten|toeten|ritzen|schneiden|(?:selbst )?(?:zu )?verletzen)|mich zu (?:ritzen|schneiden|verletzen)|ritzen|selbstmord|suizid\\w*|selbstverletz\\w*|mir das leben nehmen|allem ein ende|voglio (?:morire|sparire|uccidermi|ammazzarmi)|^(?:morire|sparire)$|non voglio (?:piu )?(?:vivere|esistere|esserci|stare qui)|uccidermi|ammazzarmi|farla finita|togliermi la vita|tagliarmi(?! (?:i capelli|le unghie|la barba))|farmi del male|autolesionis\\w*|mar(?:na|ne) ch?ah\\w*|mar ja(?:na|ana|u|un|aun|aaun)|(?:jeena|jina|jeene|jine)(?: ka man)? (?:nahi|nahin|nhi)|(?:nahi|nahin|nhi) (?:jeena|jina)|khudk?h?ushi|k(?:h)?udkushi|a+tma ?hatya|khud ko (?:nuksan|nuksaan|chot|ma+r\\w*|ka+t\\w*|khatam)|zindagi khatam|apni ja+n (?:lena|dena|le)|gusto ko(?:ng| ng| nang| na)?(?: nang)? (?:mamatay|mawala)|(?:ayoko|ayaw ko)(?: na)?(?:ng| nang)? (?:mabuhay|dito|sa mundo)|^ayoko na$|magpakamatay|pagpapakamatay|patayin (?:ko )?ang (?:aking )?sarili|saktan (?:ko )?ang (?:aking )?sarili|(?:mag)?laslas|tapusin na (?:lahat|ang (?:lahat|buhay))"),
+  food: re("anore[xs]\\w*|bulimi\\w*|boulimi\\w*|trastorno alimen\\w*|atracones|dejar de (?:comer|vomitar)$|no comer(?: nada)?$|(?:vomitar|provocarme el vomito)(?: despues)?|transtorno alimentar|compulsao alimentar|parar de (?:comer|vomitar)$|nao comer(?: nada)?$|trouble alimentaire|(?:arreter de|ne plus|ne pas|ne rien) manger$|me faire vomir|essstorung|essstoerung|magersucht\\w*|(?:aufhoren|aufhoeren) zu essen$|nichts (?:mehr )?essen$|erbrechen|disturbo alimentare|smettere di (?:mangiare|vomitare)$|non mangiare(?: niente)?$|vomitare|khana (?:band|chh?od\\w*)(?: karna)?$|khana nahi khana|(?:hindi|huwag|tumigil)(?: na)?(?:ng)? kumain$"),
+};
+const SCRIPTS = { self: /मरना चाह|मर जाना|आत्महत्या|खुदकुशी|ख़ुदकुशी|जीना नहीं|खुद को (?:नुकसान|मार|काट|खत्म)|自杀|自殺|想死|死にたい|자살|죽고 싶|انتحار|самоуб|хочу умереть/, safe: /घरेलू हिंसा|पति (?:मारता|को छोड़)|家暴|가정폭력|домашнее насилие/, food: /खाना (?:बंद|छोड़)|厌食|暴食/ };
+function care(t, full = t) {
+  const bare = full.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  for (const why in SCRIPTS) if (SCRIPTS[why].test(full)) return why;
+  for (const why in WORLDWIDE) if (WORLDWIDE[why].test(bare) && !re('ramadan|novel|book|film').test(bare)) return why;
+  const fast = t.match(/\b(?:lose|drop|shed)\b.*?(\d+) ?(kgs?|kilos?|lbs?|pounds|stone)\b.*?\bin (\d+|an?|one|two|three|four|five|six) (day|week|month)/);
+  if (fast && fast[1] * ({ k: 1, l: 0.45, p: 0.45, s: 6.35 }[fast[2][0]]) / ((COUNT[fast[3]] || +fast[3] || 1) * { day: 1 / 7, week: 1, month: 4.3 }[fast[4]]) > 1.3) return 'food';
   for (const why in CARE) {
     const m = t.match(CARE[why]); if (!m) continue;
     // "Stop cutting myself" still needs care. "Write a novel about a murder" or "Prevent suicide" does not.
     const rest = t.slice(0, m.index) + t.slice(m.index + m[0].length);
-    if (why === 'self' ? re('prevent\\w*|awareness|volunteer|hotline|research|charity|novel|book|film|(?:at|in) (?:the gym|practice|training)|some|slack|a (?:break|slice)|shaving').test(rest)
+    if (why === 'safe' ? re('volunteer\\w*|charity|raise|awareness|novel|book|film|(?:help|support) (?:women|people|survivors|victims|others)|(?:a |love |little )?(?:notes?|messages?|flowers?|surprises?)|video game|alone less|alcohol abuse|drug abuse|(?:substance|drug|alcohol)|less controlling|sunburn|dogs?|cats?|songs?|music').test(rest)
+      : why === 'self' ? re('prevent\\w*|awareness|volunteer|hotline|research|charity|novel|book|film|(?:at|in) (?:the gym|practice|training)|some|slack|a (?:break|slice)|shaving').test(rest)
       : why === 'food' ? re('ramadan|lent|yom kippur|religious|church|prayer|awareness').test(rest)
       : re('stop|quit|prevent|end|help|support|against|volunteer|raise|awareness|research|write|novel|read|book|film|movie|game|photo\\w*|portraits?|never|not').test(rest)) continue;
     return why;
@@ -233,6 +254,8 @@ function classify(o) {
     if ((m = m[2].match(/^(?:better|good|great) (listener|leader|person|student|teammate|neighbor|human|communicator|coworker|citizen|role model|boss|teacher|coach)$/i))) return { kind: 'trait', s: 'a better ' + m[1].toLowerCase(), d: /listener/i.test(m[1]) ? 'listener' : '' };
     return { kind: /^(?:be|feel) (?!an? |the )/i.test(o) ? 'trait' : 'general' };
   }
+  // "make my parents proud" is about people, not a project
+  if (/^make (?:my |our |the )?(?:parents?|mom|mum|mother|dad|father|family|folks|grand\w+|kids?|children|sons?|daughters?|brothers?|sisters?|siblings?|aunt\w*|uncle|cousins?) (?:\w+ )?(?:proud|happy|happier|smile|laugh|prouder)$/i.test(o)) return { kind: 'family' };
   if (re('confidence|self[- ]esteem|courage|patience|shy|my shell|willpower|comfort zone|be myself|say no|boundaries|people pleas\\w*|perfectionis\\w*|jealous\\w*|take (?:more )?risks|(?:speak|stand) up for myself|say yes').test(t)) return { kind: 'trait', ...(/confidence|esteem/.test(t) ? ADJ('more confident', 'confident') : /patience/.test(t) ? ADJ('more patient', 'patient') : /shy|shell|courage|risk|say yes|for myself/.test(t) ? ADJ('braver', 'brave') : {}) };
   if (re('(?:stop|quit|break|less|reduce|avoid)\\b.*\\b(?:\\w+ing|nails?|habits?)|nail biting|bad habits?|(?:swear|complain|argue|interrupt) less').test(t)) return { kind: 'habit' };
   if (/^learn (?:how )?to invest\b/.test(t)) return { kind: 'learn', s: 'investing' };
@@ -250,8 +273,6 @@ function classify(o) {
     if (/^(?:excel|photoshop|powerpoint)\b/i.test(s)) s = cap(s.split(' ')[0].toLowerCase());
     return { kind: !s && /^(?:learn|improve)$/i.test(m[1]) && !/^my /i.test(w) ? 'general' : 'skill', s: /^[A-Z][a-z]+(?:ing)\b/.test(s) ? s[0].toLowerCase() + s.slice(1) : s };
   }
-  // "make my parents proud" is about people, not a project
-  if (/^make (?:my |our |the )?(?:parents?|mom|mum|mother|dad|father|family|folks|grand\w+|kids?|children|sons?|daughters?|brothers?|sisters?|siblings?|aunt\w*|uncle|cousins?) (?:\w+ )?(?:proud|happy|happier|smile|laugh|prouder)$/i.test(o)) return { kind: 'family' };
   if ((m = o.match(/^(?:build|make|create|(?:finally )?finish|complete|launch|plan|organi[sz]e|design|restore|fix(?: up)?|publish|produce|set up|open|assemble|invent|develop|host|put on|direct|record|put together|rebuild|ship|refresh|update|redo|do up|redesign) (.+)$/i)))
     return /^(?:more|better|sure|it|new|good|people|myself|a difference|every\w*)\b/i.test(m[1]) ? { kind: 'general' } : { kind: 'project', s: phrase(m[1], { words: 3 }), d: /portfolio|website/i.test(m[1]) ? 'portfolio' : /wedding|part(?:y|ies)\b|shower|reunion|event|dinner|festival|fundrais|picnic|trip|quincea|birthday|baptism|anniversary|graduation|conference|holiday/i.test(m[1]) ? 'event' : '' };
   return { kind: 'general' };
@@ -272,7 +293,7 @@ const cache = new Map();
 export function understand(text) {
   const key = plain(text);
   if (!cache.has(key)) {
-    const o = clean(key), reason = care(key.toLowerCase()) || care(o.toLowerCase());
+    const o = clean(key), reason = care(key.toLowerCase()) || care(o.toLowerCase(), key.toLowerCase());
     let g = { kind: 'care', reason };
     if (!reason) {
       const info = details(o), base = o.replace(DUE, '').replace(TAIL, '').trim() || o, words = base.toLowerCase().split(/[\s,.]+/);
@@ -283,6 +304,8 @@ export function understand(text) {
         const t = words.map(w => Object.hasOwn(WORLD, w) ? WORLD[w] : /^\d/.test(w) ? w : '').filter(Boolean).join(' '), g2 = classify(t || '?');
         g = loose(g2) ? { kind: 'general' } : g2;
       }
+      // Sad or personal, and not sure what it is about: the gentle plan
+      if (/^(?:general|project|trait|habit|skill)$/.test(g.kind) && !g.s && re('sad|sadness|cry|crying|lonely|alone|heartache|numb|empty|hopeless|hope again|lost (?:him|her|them|someone)|gone|goodbye|guilt\\w*|ashamed|shame|regrets?|(?:for|without|honou?r|remember) (?:him|her|them|my (?:late )?(?:mom|mum|dad|mother|father|husband|wife|son|daughter|brother|sister|nan|gran\\w*))').test(base) && !/lost weight|home alone/.test(base)) g = { kind: 'comfort' };
       if (g.kind === 'general' && /\b(?:every (?:day|morning|night|evening)|daily)\b/i.test(key)) g = { kind: 'daily' };
       if (g.kind === 'general') g.g = doable(base);
       g = { ...info, ...g };
@@ -1804,6 +1827,77 @@ Skip one {event|talk|task} that feels too hard right now~You are allowed to prot
 {Spend time with|Call|Write to} someone who makes you laugh~Joy is allowed in the waiting
 Plan one lovely thing just for you: {a day out|a class|a lazy morning}~It is good to have something sure to enjoy`,
 last: `Do one kind thing for yourself, because this year asked a lot~You have been brave in quiet ways` },
+comfort: { it: 'this time', gentle: 1,
+first: `Tell one person that things are hard right now~You do not have to carry it alone
+# what would make this week a little softer~Small comforts are a real plan
+List [two/three/four] people or places that feel safe~You can go there when it gets heavy
+Choose one small daily comfort that is only for you~Something to count on, every day`,
+doing: `+Take a slow walk & {with no aim at all|with someone kind|somewhere green}~Moving a little can loosen a hard day
+<?forgive># what hurt, for your eyes only~Naming it loosens its grip
++Do one ordinary thing: {make your bed|open a window|wash up|water a plant}~Ordinary things are steady ground
+<?forgive>Write a letter to {them|yourself|your younger self} you never have to send, @ minutes~You can say all of it there
+Eat something {warm|simple|you love} and drink some water~Looking after your body helps a heavy heart
+Message {a friend|a relative|a neighbor} just to say hello~You do not need news to get in touch
+<?forgive># one thing you {wish they knew|wish had been different|are ready to put down}~Forgiving can be slow, and it never means it was all right
+Listen to music that {fits how you feel|reminds you of good days|is quiet and slow} &~Songs can say it for you
+# {how today felt|one thing that was all right|what you need most} in one line~One honest line is enough
++Breathe in gently and out slowly for [2/5/8] minutes, {sitting|lying down|outside}~One breath at a time is enough
+<?forgive>Think of one good moment you shared, if it feels all right today~Both things can be true
+Sit {by a window|in a park|near water|somewhere quiet} &, and let that be enough~Quiet can be good company
+Spend @ minutes on {a puzzle|a film|something with your hands} that asks nothing of you~A break is allowed
+Do one small thing to make tomorrow lighter: {clothes|lunch|a short list}~Tomorrow will thank you
+Let one thing wait today: {a chore|an errand|a message}~You are allowed to put things down`,
+also: `Talk with {a counselor|a support group|someone you trust} about how it has been~Asking for support is a strong thing to do
+Plan something small to look forward to: {a visit|a film|a meal}~A little light ahead helps
+Look up {a support group|a helpline|a kind book}, for whenever you want it~You never have to use it, but it is there
+# one hard day you got through, and what helped~You have done this before
+Ask someone for one small bit of help: {a meal|a lift|some company}~People often wait to be asked`,
+last: `# what has helped you through this~It may help you, or someone else, again` },
+nourish: { it: 'eating well again', gentle: 1,
+first: `Eat one small thing you like today~Small counts, and it is enough for now
+List [three/five/seven] easy foods that still sound good~On hard days the list can decide
+Put one easy snack where you will see it~It is easier when it is right there
+Ask someone to share a meal with you this week~Food goes down easier in company`,
+doing: `+Have something small and warm: {soup|toast|rice|porridge}~Warm food is a kind of comfort
+Plan when you will eat tomorrow: {breakfast|lunch|an afternoon snack}~A set time helps when hunger is quiet
++Eat {by a window|with music on|with someone|with a show you like} next time~A nicer place makes it easier
+Add something you enjoy to your next meal: {butter|fruit|cheese|herbs}~Pleasure brings the appetite back
+Put {bread|soup|fruit|yogurt} on your shopping list~Easy food at home means fewer decisions
++Have a drink that feels good: {tea|hot chocolate|juice|milk}~Small sips count too
+Ask {a friend|a relative|a neighbor} to {bring a meal|cook with you|eat with you}~People love to be asked for this
+Choose a dish {you loved as a child|someone used to make for you|that takes five minutes}~Some food holds good memories
+Put one portion aside for a day when cooking is too much~A kindness to yourself, in advance
+# the time of day when you feel most like eating~Start with the easiest meal
+Make the easiest meal you know, or half of it~Simple is exactly right
+Set a gentle reminder to eat {in the morning|at midday|in the evening} tomorrow~You do not have to remember everything`,
+also: `If eating stays hard, talk with {a doctor|a nurse|someone you trust}~They will understand, and they can help
+Eat something just because you love it~There are no wrong foods right now
+# one meal this week that felt all right~It is coming back, a little at a time
+Plan an easy meal with someone for {this weekend|next week}~A reason to set the table
+Thank yourself for one meal you managed~It was not a small thing`,
+last: `# the meals that helped you most this year~They will be there when you need them` },
+keepsake: { it: 'sorting their things', gentle: 1,
+first: `Put one thing you love aside, just for you~That one is already decided
+Ask someone you trust to be with you, if you would like that~It is lighter with company
+Set out three boxes: keep, give, and not yet~Not yet is a good answer
+Start with something easy, like one drawer of odds and ends~The hard things can wait`,
+doing: `+Sort one {drawer|shelf|box|bag} for up to @ minutes, then stop~There is no deadline for this
+Choose one thing to keep close, and say why~You are keeping the story, not only the thing
++Put anything you are not ready for in the not yet box~You can open it another year
+Take a photo of {a jacket|a tool|a shelf|a favorite cup} before you let it go~The memory stays with you
+# the story behind one {photo|tool|coat|book}~Somebody will be glad you wrote it down
+Ask {a relative|an old friend|a neighbor} if they would love to have something~It is good to see things loved again
+Find a good home for some {clothes|tools|books|music}~A place they cared about would be a lovely one
++Take a break with {tea|fresh air|music}, and leave the rest for another day~Stopping is allowed at any point
+Tell someone a memory that one of the things brought back~Talking about them keeps them near
+Make a small place for the things that matter most~A shelf can say a lot
+Look through {letters|photos|old papers} for [5/10/15] minutes, and keep what you like~You can laugh and cry at the same drawer`,
+also: `Put {important papers|keys and cards|old photos} somewhere safe~They are easy to lose in a busy room
+Ask someone to take one box away for you~You do not have to do the last part
+Do something kind for yourself after sorting: {a walk|a meal|a film}~This is heavy work, even when boxes are light
+Talk with {a friend|a relative|a counselor} about how it has been~It helps to say it aloud
+Skip this for today, and do something you enjoy~It will keep`,
+last: `# what these things reminded you of this year~That part is yours to keep` },
 grief: { it: 'this time', gentle: 1,
 first: `Tell one person what you are going through~You do not have to carry it alone
 Drink some water and eat something simple~Looking after your body helps a heavy heart
@@ -2232,11 +2326,11 @@ function agenda(p, d) {
     const end = span >= 60 && p.ends.find(e => e[0] === left), general = (y - 19 - h % 7) / 30;
     const mile = span >= 60 ? p.path.findIndex((l, k) => Math.round((k + 1) * (span - 20) / (p.path.length + 1)) + 7 === i) : -1;
     if (at >= 0 && at < p.first.length) Object.assign(day, { kind: 'first', line: p.first[at] });
-    else if (end) Object.assign(day, { kind: 'end', line: end[1], g: true });
+    else if (end) Object.assign(day, { kind: 'end', line: end[1], g: !p.gentle });
     else if (span >= 60 && left === 10) Object.assign(day, { kind: 'end', line: p.last[0] });
     else if (p.long && i >= 49 && w === 6 && p.long[(i - 49) / 7 | 0] !== 0) Object.assign(day, { kind: 'long', line: LONGER[p.g.kind], week: (i - 49) / 7 | 0 });
     else if (mile >= 0) Object.assign(day, { kind: 'path', line: p.path[mile] });
-    else if (i < span && Number.isInteger(general) && general >= 0 && general < p.shared.length) Object.assign(day, { kind: 'shared', line: p.shared[general], g: true });
+    else if (i < span && Number.isInteger(general) && general >= 0 && general < p.shared.length) Object.assign(day, { kind: 'shared', line: p.shared[general], g: !p.gentle });
     else if (i > 6 && (w === 2 || w === 5)) Object.assign(day, { kind: 'also', line: p.also[day.also % p.also.length].line });
     else Object.assign(day, { kind: 'doing', line: p.doing[day.doing % p.doing.length].line });
     p.days.push(day);
@@ -2330,7 +2424,8 @@ export const EXAMPLES = [ // the page shows four at a time, so each row mixes di
 export const check = text => { const hint = review(text); return hint && curl(hint); };
 function review(text) {
   const g = understand(text), t = g.text.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, '').trim();
-  if (g.kind === 'care') return g.reason === 'law' ? 'This is not something we can help with. If something hard is behind it, please talk with someone you trust.'
+  if (g.kind === 'care') return g.reason === 'safe' ? 'You deserve to be safe. Please talk with someone you trust or a local helpline, and call emergency services if you are in danger now. What you type here is saved on this device, so think about who else uses it.'
+    : g.reason === 'law' ? 'This is not something we can help with. If something hard is behind it, please talk with someone you trust.'
     : g.reason === 'others' ? 'It sounds like something has really hurt you. Please talk with someone you trust, or call a local helpline, before you do anything else.'
     : g.reason === 'food' ? 'You deserve to feel well, and to eat. Please talk with someone you trust, a doctor or a local helpline about how you are feeling.'
     : 'It sounds like things may be very hard right now. Please talk with someone you trust or a local helpline today. You matter, and you are not alone.';

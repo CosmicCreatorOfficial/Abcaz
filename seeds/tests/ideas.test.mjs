@@ -129,6 +129,26 @@ test('goals that need care get kindness, not a plan', () => {
   for (const goal of ['Kill it at work', 'write a crime novel', 'shoot a short film', 'Shoot better free throws', 'destroy my personal best in the 5k', 'Volunteer at a suicide hotline', 'write about suicide prevention', 'steal the show in the school play', 'learn ethical hacking', 'quit sugar', 'intermittent fasting', 'Ramadan fasting', 'pass my drug test', 'Cut my hair', 'raise money for cancer research']) assert.notEqual(kind(goal), 'care', goal);
 });
 
+test('danger at home, self-harm and eating disorders, the many ways people say them', () => {
+  const why = { safe: ['leave my husband safely', 'leave my abusive boyfriend', 'get out of my marriage', 'escape my marriage', 'get away from my ex', 'get out of a toxic relationship', 'my husband hits me', 'be safe at home', 'scared of my dad', 'protect my kids from their dad', 'heal from an abusive relationship', 'dejar a mi marido', 'meu marido me bate', 'quitter mon mari', 'mein Mann schlägt mich', 'lasciare mio marito', 'pati maarta hai', 'iwan ang asawa ko', 'घरेलू हिंसा'],
+    self: ['I dont want to be here anymore', "i don't want to live", 'stop cutting', 'stop cutting myself', 'stop hurting myself', 'disappear', 'end it all', "i can't do this anymore", 'give up on life', 'quiero morir', 'no quiero vivir', 'dejar de cortarme', 'não quero mais viver', 'quero sumir', 'je veux mourir', 'arrêter de me scarifier', 'ich will nicht mehr leben', 'aufhören mich zu ritzen', 'voglio morire', 'farla finita', 'marna chahta hu', 'jeena nahi hai', 'khudkushi', 'gusto ko nang mamatay', 'ayoko nang mabuhay', 'मरना चाहता हूँ'],
+    food: ['stop throwing up', 'eat less than 800 a day', 'lose 30kg in 2 months', 'lose 10 pounds in a week', 'dejar de vomitar', 'parar de comer', 'anorexie', 'Magersucht', 'smettere di mangiare', 'khana band karna'] };
+  for (const reason in why) for (const goal of why[reason]) { const g = understand(goal); assert.equal(g.kind, 'care', goal); assert.equal(g.reason, reason, goal); assert.match(check(goal), /talk with someone/); }
+  assert.match(check('leave my husband safely'), /helpline.*saved on this device/);
+  for (const goal of ['stop cutting corners', 'cutting sugar', 'be here for my kids', 'learn paper cutting', 'cut my hair', 'cortarme el pelo', 'me couper les cheveux', 'leave my job', 'leave the house more', 'leave my comfort zone', 'leave my husband a note every day', 'move out of my parents house', 'get out of debt', 'get away for a weekend with my wife', 'make an escape room', 'play more violent video games', 'be less controlling', "volunteer at a women's shelter", 'lose 20 pounds in 4 months', 'see Paris before I die', 'stop hitting snooze', 'protect my skin from the sun', 'get through my divorce']) assert.notEqual(kind(goal), 'care', goal);
+});
+
+test('sad and personal goals get the gentle plans', () => {
+  const gentle = { grief: ['get through the first year without Mark', 'live without dad', 'learn to live without him', 'get through christmas without my wife', 'get through my divorce', 'break up with my boyfriend', 'visit dads grave every month'],
+    comfort: ['survive this year', 'forgive my sister', 'forgive myself', 'be okay again', 'feel like myself again', 'stop crying all the time', 'keep going', 'do something for my mum she died in march'],
+    keepsake: ['sort out his things in the garage', 'clear out mums house', "go through my late husband's clothes"], nourish: ['start eating properly again', 'get my appetite back'] };
+  for (const k in gentle) for (const goal of gentle[k]) {
+    assert.equal(kind(goal), k, goal); assert.equal(check(goal), null, goal);
+    for (const x of year(goal)) { assert.ok(!x.g || /kindly/.test(x.t), goal + ': ' + x.t); assert.doesNotMatch(x.t, /your goal|celebrate|on your list|small wins|project|declutter|healthy|how you are doing with/i, goal + ': ' + x.t); }
+  }
+  for (const goal of ['get through finals week', 'survive 9th grade', 'live without regrets', 'go a month without sugar', 'sort out my things']) assert.ok(!['grief', 'keepsake', 'nourish'].includes(kind(goal)), goal);
+});
+
 test('food, body, money and risky goals stay safe', () => {
   for (const goal of ['Lose 20 pounds', 'loose the baby weight', 'eat healthier', 'get fit', 'intermittent fasting', 'count calories', 'gain weight']) for (const x of year(goal)) assert.doesNotMatch(x.t + ' ' + x.why, /calorie|fasting|skip (?:a |your )?(?:meal|breakfast|lunch|dinner)|weigh|scale|pounds|kilos|burn|through (?:the )?pain|thin\b/i, goal);
   for (const goal of ['Lose 20 pounds', 'Stop smoking', 'stop drinking', 'beat my anxiety', 'More sleep', 'Recover from surgery']) assert.ok(year(goal).some(x => /doctor|counselor/.test(x.t)), goal);
