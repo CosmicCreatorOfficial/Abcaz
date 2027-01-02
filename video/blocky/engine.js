@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { makeActor, JOINTS } from './rig.js';
 import { OVERLAYS, POST } from './fx.js';
 import { rng, EASE, clamp } from './util.js';
-import { buildStory, caption } from './story.js';
+import { buildStory, caption, isSmooth } from './story.js';
+import { makeFilm, lightShadows } from './camera.js';
+import { TOP, headShots } from './extras.js'; Object.assign(OVERLAYS, TOP);
 
 const D = Math.PI / 180, lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
@@ -21,10 +23,10 @@ function baseplate(f) { // checkered studio floor: thick lines round each tile, 
 }
 
 export async function load(S) {
-  const [W, H] = S.size, renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const [W, H] = S.size, live = !!S.shots && isSmooth(S), renderer = new THREE.WebGLRenderer({ antialias: !live, preserveDrawingBuffer: true });
   renderer.setSize(W, H); document.body.appendChild(renderer.domElement);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W / H, .1, 2000), story = !!S.shots, w = S.world ?? { sky: { top: '#fff', horizon: '#fff', spread: 32 } };
+  if (live) lightShadows(); const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W / H, .1, 2000), story = !!S.shots, w = S.world ?? { sky: { top: '#fff', horizon: '#fff', spread: 32 } };
   S.fx ??= []; S.sounds ??= [];
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { a: { value: new THREE.Color(w.sky.top) }, b: { value: new THREE.Color(w.sky.horizon) }, k: { value: Math.sin(w.sky.spread * D) } },
@@ -47,6 +49,8 @@ export async function load(S) {
   const U = { pic: { value: rt.texture }, over: { value: ovT }, A: { value: new THREE.Vector4() }, B: { value: new THREE.Vector4() }, split: { value: new THREE.Vector3() }, asp: { value: W / H }, grade: { value: S.grade ?? 0 }, margin: { value: 1 }, soft: { value: 0 } };
   const post = new THREE.Scene(); post.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: U, ...POST, depthTest: false }))); const flat = new THREE.Camera();
 
+  if (live) { ovT.generateMipmaps = false; ovT.minFilter = THREE.LinearFilter; } if (live) scene.traverse(l => { if (l.isDirectionalLight) l.shadow.mapSize.set(1024, 1024); }); const film = live && makeFilm(S, renderer, scene, cam, ovT, apply);
+  const icons = S.fx.filter(f => f.type === 'icons'), heads = live && icons.length ? headShots(S, renderer, scene, sky, apply, icons.flatMap(f => f.list)) : {}, eye = new THREE.PerspectiveCamera(50, W / H, .1, 2000);
   const poseOf = p => typeof p === 'string' ? S.poses[p] ?? {} : p;
   function setCamera(c) { cam.position.set(...c.at); cam.fov = c.fov; cam.rotation.set(c.pitch * D, c.yaw * D, (c.roll ?? 0) * D, 'YXZ'); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); }
   const mixCam = (a, b, k) => ({ at: lerp(a.at, b.at, k), ...Object.fromEntries(['fov', 'pitch', 'yaw', 'roll'].map(n => [n, (a[n] ?? 0) + ((b[n] ?? 0) - (a[n] ?? 0)) * k])) });
@@ -62,7 +66,7 @@ export async function load(S) {
     return m;
   }
   function seek(t) {
-    if (story) { apply(t, cam); sky.position.copy(cam.position); } else {
+    if (live) {} else if (story) { apply(t, cam); sky.position.copy(cam.position); } else {
     const cut = S.camera.filter(k => k.t <= t + 1e-6).at(-1), next = S.camera.find(k => k.t > t + 1e-6);
     setCamera(next?.glide ? mixCam(cut, next, EASE[next.ease ?? 'inOut']((t - cut.t) / (next.t - cut.t))) : cut);
     for (const [id, a] of Object.entries(actors)) {
@@ -75,11 +79,12 @@ export async function load(S) {
     const frame = Math.round(t * S.fps); ctx.clearRect(0, 0, W, H); const on = active(t); let split = 0, tint = 0, soft = 0;
     for (const f of on) {
       const k = (t - f.t) / f.dur;
-      if (OVERLAYS[f.type]) OVERLAYS[f.type](ctx, W, H, k, { ...f, frame });
+      if (OVERLAYS[f.type]) OVERLAYS[f.type](ctx, W, H, k, { ...f, frame, heads, now: t, time: t - f.t, project: p => { const c = live ? apply.camera.put(eye, apply.camera.state(Math.max(0, S.shots.findLastIndex(s => s.t <= t + 1e-6)), t)) : cam, v = new THREE.Vector3(...p).project(c); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; } });
       if (f.type === 'split') { split += (f.by ?? .02) * (f.steady ? 1 : [.5, 1.5, .95][frame % 3]); tint = f.tint ?? .5; } if (f.type === 'soft') soft = f.by ?? .006;
     }
     if (S.words) caption(ctx, W, H, t, S.words);
-    ovT.needsUpdate = true; U.split.value.set(split, tint, 0); U.soft.value = soft;
+    if (live) { const words = S.words?.some(w => t >= w.t && t <= w.end + .3), marks = on.some(f => OVERLAYS[f.type]); if (words || marks) ovT.needsUpdate = true; return film(t, { text: words || marks, split: [split, tint, 0], soft, shakeA: shake(t - .5 / S.fps), shakeB: shake(t + .5 / S.fps) }); }
+    ovT.needsUpdate = true;    U.split.value.set(split, tint, 0); U.soft.value = soft;
     U.A.value.set(...shake(t - .5 / S.fps)); U.B.value.set(...shake(t + .5 / S.fps));
     const M = S.fx.some(f => f.type === 'shake' && t > f.t - .1 && t < f.t + f.dur + .1) ? 1.7 : 1, buf = M > 1 ? wide : rt;
     if (M > 1) { cam.fov = 2 * Math.atan(Math.tan(cam.fov * D / 2) * M) / D; cam.updateProjectionMatrix(); }
@@ -121,5 +126,5 @@ export async function load(S) {
   }
   // Where on the floor is this pixel? Use it to line up floor tiles and place things.
   function ground([px, py]) { setCamera(S.camera[0]); const d = new THREE.Vector3(px / W * 2 - 1, 1 - py / H * 2, .5).unproject(cam).sub(cam.position), k = -cam.position.y / d.y; return [cam.position.x + d.x * k, cam.position.z + d.z * k].map(z => +z.toFixed(2)); }
-  return { seek, fit, ground, S, png: () => renderer.domElement.toDataURL('image/png'), jpg: () => renderer.domElement.toDataURL('image/jpeg', .97) };
+  return { seek, fit, ground, S, apply, cam, renderer, png: () => renderer.domElement.toDataURL('image/png'), jpg: () => renderer.domElement.toDataURL('image/jpeg', .97) };
 }

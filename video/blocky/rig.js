@@ -176,7 +176,7 @@ export function makeActor(o) {
   const jeans = mat('#fff', { map: paint(512, 512, cloth(o.pants, '#050506', '#4a4c52', 11)) });
   const shoe = mat(o.shoes, { roughness: .45 }), sole = mat('#e8ecee');
   const node = (parent, name, x, y, z) => { const n = new THREE.Group(); n.name = name; n.position.set(x, y, z); parent.add(n); return n; };
-  const root = new THREE.Group(), hips = node(root, 'root', 0, S.leg, 0), box = {}, j = {};
+  const root = new THREE.Group(), hips = node(root, 'root', 0, S.leg, 0), box = {}, j = {}, fingers = {};
   j.torso = node(hips, 'torso', 0, 0, 0); j.torso.add(torso(o, [S.torsoW, S.torsoH, S.torsoD])); box.torso = [j.torso, [0, S.torsoH / 2, 0], [S.torsoW, S.torsoH, S.torsoD]];
   j.neck = node(j.torso, 'neck', 0, S.torsoH + S.neck, 0);
   const H = S.head, faceTex = Object.fromEntries(Object.entries(FACES).map(([k, f]) => [k, paint(512, 512, (c, w) => { c.fillStyle = o.skin; c.fillRect(0, 0, w, w); if (o.doll) weave(c, w); f(c, w); })]));
@@ -195,8 +195,8 @@ export function makeActor(o) {
     const F = S.foreLen, cuff = loft([[-.5, a * .84, a * .9], [-.46, a * .92, a * .98], [-.2, a * .9, a * .96], [.12, a * .84, a * .9], [.3, a * .5, a * .55]], sleeve, 3.4), arm2 = loft([[-.72, a * .62, a * .66], [-.4, a * .74, a * .8]], skin, 3); cuff.scale.y = arm2.scale.y = F; el.add(cuff, arm2);
     const wr = j['wrist' + s] = node(el, 'wrist' + s, 0, -.62 * S.foreLen, 0); wr.scale.setScalar(S.hand);
     wr.add(loft([[-.62, a * .3, a * .6, k * .02, .02], [-.5, a * .5, a * .92], [-.2, a * .62, a * 1.02], [.02, a * .6, a * .7]], skin, 3));
-    for (let i = 0; i < 4; i++) { const f = loft([[-.32, .13, .17, 0, .01], [-.27, .18, .22], [0, .2, .24]], skin, 2.4, 18); f.position.set(-k * .04, -.52, -.3 + i * .195); f.rotation.z = -k * (o.holds?.['hand' + s] ? 1.35 : .45); f.scale.y = S.finger; wr.add(f); }
-    const th = loft([[-.42, .12, .13], [-.34, .17, .18], [0, .2, .22]], skin, 2.4, 18); const grip = o.holds?.['hand' + s]; th.position.set(-k * .05, grip ? .15 : -.14, grip ? .12 : .33); th.rotation.set(grip ? 0 : -.5, 0, -k * (grip ? 1.25 : .25)); wr.add(th);
+    for (let i = 0; i < 4; i++) { const f = loft([[-.32, .13, .17, 0, .01], [-.27, .18, .22], [0, .2, .24]], skin, 2.4, 18); f.position.set(-k * .04, -.52, -.3 + i * .195); f.rotation.z = -k * (o.holds?.['hand' + s] ? 1.35 : .45); f.scale.y = S.finger; wr.add(f); (fingers[s] ??= []).push(f); }
+    const th = loft([[-.42, .12, .13], [-.34, .17, .18], [0, .2, .22]], skin, 2.4, 18); const grip = o.holds?.['hand' + s]; th.position.set(-k * .05, grip ? .15 : -.14, grip ? .12 : .33); th.rotation.set(grip ? 0 : -.5, 0, -k * (grip ? 1.25 : .25)); wr.add(th); fingers[s].push(th);
     box['hand' + s] = [wr, [0, -.4, 0], [.5, .8, .85]]; box['arm' + s] = [sh, [0, -L / 2, 0], [a, L, a]]; box['fore' + s] = [el, [0, -.33, 0], [a, .66, a]];
     const T = S.leg * .47, lw = S.torsoW / 2 - .06;
     const hp = j['hip' + s] = node(hips, 'hip' + s, k * S.torsoW * .26, 0, 0);
@@ -217,8 +217,10 @@ export function makeActor(o) {
   root.add(blob);
   const e = new THREE.Euler(), quat = v => new THREE.Quaternion().setFromEuler(e.set(...v.map(x => x * D), 'YXZ'));
   return {
-    root, joints: j, box,
+    root, joints: j, box, dims: S, fingers, blob, faceM, skirt: !!o.skirt, // the last few are for motion.js and face.js
     ground() { if (o.skirt) for (const s of 'LR') { j['hip' + s].quaternion.slerp(new THREE.Quaternion(), .88); j['knee' + s].quaternion.slerp(new THREE.Quaternion(), .88); } // legs stay inside the skirt
+      this.shade(); },
+    shade() {
       // soft contact shadow under whatever part of the body is low
       root.updateMatrixWorld(true); const lo = [9, 9], hi = [-9, -9], v = new THREE.Vector3();
       for (const p of ['footL', 'footR', 'shinL', 'shinR', 'handL', 'handR']) { box[p][0].getWorldPosition(v); root.worldToLocal(v); if (v.y < 1) { lo[0] = Math.min(lo[0], v.x); hi[0] = Math.max(hi[0], v.x); lo[1] = Math.min(lo[1], v.z); hi[1] = Math.max(hi[1], v.z); } }

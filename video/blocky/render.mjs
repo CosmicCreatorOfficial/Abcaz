@@ -1,6 +1,7 @@
 // node render.mjs scene.json out.mp4     the finished video, with sound
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { serve, open } from './lib.mjs'; import { soundtrack } from './sound.mjs';
 const [scene, out] = process.argv.slice(2), S = JSON.parse(fs.readFileSync(scene)), N = Math.round(S.duration * S.fps), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'blocky-')), s = await serve(scene), t0 = Date.now();
+S.fx ??= []; S.sounds ??= [];
 try {
   fs.writeFileSync(`${tmp}/a.wav`, soundtrack(S)); let next = 0;
   await Promise.all(Array.from({ length: Math.max(1, Math.min(4, os.cpus().length - 1)) }, async () => {

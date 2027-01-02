@@ -14,7 +14,7 @@ export function serve(scenePath) {
 }
 export async function open(url, size) {
   const b = await playwright().chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const p = await b.newPage({ viewport: { width: size[0], height: size[1] } }); p.on('pageerror', e => { console.error(e.message); process.exit(1); });
+  const p = await b.newPage({ viewport: { width: size[0], height: size[1] } }); p.on('pageerror', e => { console.error(e.stack ?? e.message); process.exit(1); });
   p.on('console', m => { if (m.type() === 'error') console.error(m.text()); });
   await p.goto(url); await p.waitForFunction('window.ready', null, { timeout: 60000 }); return { p, close: () => b.close() };
 }

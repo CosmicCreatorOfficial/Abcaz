@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import { SETS } from './sets.js';
 import { makeActor, mat, PROPS } from './rig.js';
 import { rng, EASE, clamp } from './util.js';
+import { makeMotion, turnHead, spring } from './motion.js';
+import { makeFace } from './face.js';
+import { makeCamera } from './camera.js';
+import { makeExtras, addPart } from './extras.js';
 
 const D = Math.PI / 180, mix = (a, b, k) => a + (b - a) * k, mixv = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
 export const POSES = {
@@ -39,30 +43,59 @@ function makeDog(o) {
 // A thing with no joints, such as a flying ball.
 function makeThing(o) { const root = new THREE.Group(), hips = new THREE.Group(); root.add(hips); hips.add(PROPS[o.prop](o)); root.traverse(m => { m.castShadow = true; }); return { root, hips, joints: {}, pose() { hips.rotation.set(0, 0, 0); }, face() {}, ground() {} }; }
 
+// Smooth acting is on when any shot uses it (keys, path, lookAt, camera keys, moves between shots, mouth). Other scenes draw exactly as before.
+export const isSmooth = S => S.smooth ?? !!(S.mouth || S.shots?.some(s => s.in || s.parts || s.props || s.cam.keys || s.cam.punch != null || s.cam.shakeHit || Object.values(s.cast ?? {}).some(c => c.keys || c.path || c.lookAt)));
 export async function buildStory(S, scene, sky) {
+  const court = S.shots.some(s => !SETS[s.set]) || Object.values(S.actors).some(o => o.look) ? await import('./courtroom.js').catch(() => ({})) : {}; Object.assign(SETS, court.SETS); Object.assign(PROPS, court.PROPS); // sets, props and costumes kept in their own file
+  for (const o of Object.values(S.actors)) if (o.look) { const L = court.LOOKS?.[o.look]; if (!L) throw new Error('Unknown look: ' + o.look); for (const k in L) o[k] ??= L[k]; }
+  const live = isSmooth(S), cameraman = live && makeCamera(S), acts = {}, faces = {}; if (live) for (const [id, o] of Object.entries(S.actors)) o.id = id;
   const sets = {}, actors = {}, inv = {}; for (const s of S.shots) if (!sets[s.set]) { sets[s.set] = SETS[s.set](); sets[s.set].group.visible = false; scene.add(sets[s.set].group); }
-  for (const [id, o] of Object.entries(S.actors)) { const a = actors[id] = o.kind === 'dog' ? makeDog(o) : o.kind === 'prop' ? makeThing(o) : makeActor(o); a.root.scale.setScalar(o.scale ?? 1); a.s = o.scale ?? 1; scene.add(a.root); }
+  for (const [id, o] of Object.entries(S.actors)) { const a = actors[id] = o.kind === 'dog' ? makeDog(o) : o.kind === 'prop' ? makeThing(o) : makeActor(o); if (o.look) court.dress(a, o.look); a.root.scale.setScalar(o.scale ?? 1); a.s = o.scale ?? 1; scene.add(a.root); }
   const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(.13, 8, 6), new THREE.MeshStandardMaterial({ color: '#8fd8ff', roughness: .15 }), 70); drops.frustumCulled = false; scene.add(drops); const O = new THREE.Object3D(), P = n => typeof n === 'string' ? POSES[n] : n ?? POSES.stand;
-  scene.fog = new THREE.Fog('#fff', 1, 9);
-  return function apply(t, cam) {
-    const i = Math.max(0, S.shots.findLastIndex(s => s.t <= t + 1e-6)), s = S.shots[i], u = t - s.t, len = (S.shots[i + 1]?.t ?? S.duration) - s.t, set = sets[s.set];
+  scene.fog = new THREE.Fog('#fff', 1, 9); const extras = live && makeExtras(S, scene, sets, actors), HEADS = {};
+  // Where somebody looks: another actor's face, "cam", or a point.
+  const spot = (w, cam) => { if (w == null) return null; if (w === 'cam') return cam.position.clone(); if (Array.isArray(w)) return new THREE.Vector3(...w); const a = actors[w]; if (!a) throw new Error('lookAt: no actor ' + w); a.root.updateMatrixWorld(true); return a.dims ? a.joints.neck.localToWorld(new THREE.Vector3(0, a.dims.head * .6, 0)) : a.hips.getWorldPosition(new THREE.Vector3()); };
+  function perform(s, i, u, t, len, cam) {
+    const Z = s.still, cold = Z && u >= Z.from && u < Z.to, lost = !Z || u < Z.from ? 0 : cold ? u - Z.from : (Z.to - Z.from) * (1 - clamp((u - Z.to) / .5) ** 2 * (3 - 2 * clamp((u - Z.to) / .5))); // everybody freezes, then catches up
+    for (const [id, a] of Object.entries(actors)) { const c = s.cast?.[id]; if (!c || !a.dims || a.still) continue; faces[id] ??= makeFace(a, S.actors[id], S); const m = acts[i + id] ??= makeMotion(a, S.actors[id], { ...c, len }, S); m.place(u - lost, t - lost); extras.hands(a, c, u); extras.costume(a, c, u - lost);
+      if (!c.in) { if (a.root.parent !== scene) scene.add(a.root); a.root.scale.setScalar(a.s); if (c.parts?.root) addPart(a.root, c.parts.root, u - lost); } }
+    for (const [id, a] of Object.entries(actors)) { const c = s.cast?.[id]; if (!c?.in || !a.dims) continue; const p = actors[c.in]; p.joints[c.hand ?? 'wristR'].add(a.root); a.root.position.set(...(c.at ?? [0, 0, 0])); a.root.rotation.set(...(c.rot ?? [0, 0, 0]).map(v => v * D), 'YXZ'); a.root.scale.setScalar(c.scale ?? a.s / p.s); if (c.parts?.root) addPart(a.root, c.parts.root, u - lost); }
+    for (const [id, a] of Object.entries(actors)) {
+      const c = s.cast?.[id]; if (!c || !a.dims) continue; const look = Array.isArray(c.lookAt?.[0]) ? c.lookAt : [[0, c.lookAt]], o = S.actors[id], own = cold && !Z.eyes?.includes(id) ? lost : 0, talk = faces[id].talk(t - own);
+      const eyes = turnHead(a, look.map(([q, w, o]) => [q, spot(w, cam), o]), u - lost, [talk * 3.2 * Math.sin(t * 9.7 + a.s), talk * 2.5 * Math.sin(t * 4.3), talk * 2.2 * Math.sin(t * 5.9 + 1)]);
+      extras.sweat(id, a, c, u); if (!o.doll && (c.face ?? o.face) !== 'none') faces[id].draw(t - own, u - own, [[-9, c.face ?? o.face ?? 'smile'], ...(c.faces ?? [])], eyes, c.blinks); else if (c.face) a.face(c.face);
+    }
+  }
+  const apply = function (t, cam, pick) {
+    const shown = pick ?? Math.max(0, S.shots.findLastIndex(s => s.t <= t + 1e-6)), film = t, V = S.shots[shown]; if (V.replay != null) t = V.replay + (t - V.t) * (V.rate ?? 1); // show an earlier moment again, through this shot's camera
+    const i = V.replay != null ? S.shots.findLastIndex(s => s.t <= t + 1e-6) : shown, s = S.shots[i], u = t - s.t, len = (S.shots[i + 1]?.t ?? S.duration) - s.t, set = sets[s.set];
     for (const [n, x] of Object.entries(sets)) x.group.visible = n === s.set; set.tick?.(t);
     set.group.traverse(o => { if (o.name) o.visible = o.name[0] === '_' ? !!s.show?.includes(o.name) : !(s.hide ?? []).includes(o.name); });
     sky.material.uniforms.a.value.set(set.sky[0]); sky.material.uniforms.b.value.set(set.sky[1]); scene.fog.color.set(set.fog[0]); scene.fog.near = set.fog[1]; scene.fog.far = set.fog[2];
+    if (live) cameraman.put(cam, apply.now = cameraman.state(shown, film)), perform(s, i, u, t, len, cam);
     for (const [id, a] of Object.entries(actors)) {
-      const c = s.cast?.[id]; a.root.visible = !!c; if (!c) continue;
-      const to = c.to ?? {}, k = EASE[c.ease ?? 'inOut'](clamp((u - (c.wait ?? 0)) / (c.over ?? len))); a.root.position.set(...mixv(c.at ?? [0, 0, 0], to.at ?? c.at ?? [0, 0, 0], k)); a.root.rotation.set(0, mix(c.turn ?? 0, to.turn ?? c.turn ?? 0, k) * D, (c.roll ?? 0) * D);
-      if (c.in) { scene.attach(a.root); const p = actors[c.in]; p.root.updateMatrixWorld(true); const h = p.dog ? p.jaw : p.joints[c.hand ?? 'wristR']; h.add(a.root); a.root.position.set(...(c.at ?? [0, 0, 0])); a.root.rotation.set(...(c.rot ?? [0, 0, 0]).map(v => v * D)); a.root.scale.setScalar(c.scale ?? a.s); } else if (a.root.parent !== scene) { scene.add(a.root); a.root.scale.setScalar(a.s); }
-      a.pose(P(c.pose), P(to.pose ?? c.pose), k); let f = c.face; for (const [ft, name] of c.faces ?? []) if (u >= ft) f = name; if (f) a.face(f);
+      const c = s.cast?.[id]; a.root.visible = !!c; if (!c) continue; const acted = live && !!a.dims;
+      const to = c.to ?? {}, k = EASE[c.ease ?? 'inOut'](clamp((u - (c.wait ?? 0)) / (c.over ?? len))); if (acted) {} else a.root.position.set(...mixv(c.at ?? [0, 0, 0], to.at ?? c.at ?? [0, 0, 0], k)), a.root.rotation.set(0, mix(c.turn ?? 0, to.turn ?? c.turn ?? 0, k) * D, (c.roll ?? 0) * D), c.path && (acts[i + id] ??= makeMotion({ ...a, dims: DUMMY }, S.actors[id], { ...c, len }, S), a.root.position.set(...acts[i + id].R.pos(u).map(v => v * a.s)), a.root.rotation.set(0, acts[i + id].R.yaw(u) * D, 0));
+      if (acted) {} else if (c.in) { scene.attach(a.root); const p = actors[c.in]; p.root.updateMatrixWorld(true); const h = p.dog ? p.jaw : p.joints[c.hand ?? 'wristR']; h.add(a.root); a.root.position.set(...(c.at ?? [0, 0, 0])); a.root.rotation.set(...(c.rot ?? [0, 0, 0]).map(v => v * D)); a.root.scale.setScalar(c.scale ?? a.s); } else if (a.root.parent !== scene) { scene.add(a.root); a.root.scale.setScalar(a.s); }
+      if (!acted) { a.pose(P(c.pose), P(to.pose ?? c.pose), k); } let f = c.face; for (const [ft, name] of c.faces ?? []) if (u >= ft) f = name; if (f && !acted) a.face(f);
       for (const [p, [g]] of Object.entries(a.box ?? {})) if (p === 'ball') g.visible = !!c.ball;
-      for (const m of c.do ?? []) { const [n, v, after = 0] = Array.isArray(m) ? m : [m]; if (u >= after) { if (a.dog) { const q = Math.sin(u * 38); a.joints.neck.rotation.set(.1, q * .5, q * .35); a.hips.rotation.z = q * .06; a.tail.rotation.z = Math.sin(u * 22) * .6; } else MOVES[n](a, u - after, v); } }
-      a.ground(); if (c.y != null) a.root.position.y = c.y; if (c.in || (c.at?.[1] ?? 0) > .4) a.noBlob?.();
+      for (const m of c.do ?? []) { const [n, v, after = 0] = Array.isArray(m) ? m : [m]; if (acted && (n === 'breathe' || n === 'talk' || (n === 'walk' && (c.path || c.to?.at)))) continue; if (u >= after) { if (a.dog) { const q = Math.sin(u * 38); a.joints.neck.rotation.set(.1, q * .5, q * .35); a.hips.rotation.z = q * .06; a.tail.rotation.z = Math.sin(u * 22) * .6; } else MOVES[n](a, u - after, v); } }
+      acted ? a.shade() : a.ground(); if (c.y != null && !acted) a.root.position.y = c.y; if (c.in || (c.at?.[1] ?? 0) > .4 || (acted && a.root.position.y > .4)) a.noBlob?.();
     }
+    if (live) extras.draw(s, u);
     drops.visible = !!s.splash; if (s.splash) { const r = rng(6), [x, y, z] = s.splash.at; for (let n = 0; n < 70; n++) { const a0 = r() * 6.28, v = 4 + r() * 5, life = .5 + r() * .5, q = u - (s.splash.after ?? 0) - r() * .1, w = ((q % life) + life) % life, ang = a0 - Math.floor(q / life) * 2; O.position.set(x + Math.cos(ang) * (1.4 + v * w), y + Math.sin(ang) * (1.4 + v * w) - 9 * w * w, z + (r() - .5) * 3); O.scale.setScalar(q < 0 ? 0 : 1 - w / life * .6); O.updateMatrix(); drops.setMatrixAt(n, O.matrix); } drops.instanceMatrix.needsUpdate = true; }
+    const L = set.group.userData.sun; if (live) { sky.position.copy(cam.position); aimSun(L, V.cam.keys ? apply.now.look : new THREE.Vector3(...V.cam.look), V.cam); return; }
     const C = s.cam, E = C.to ?? {}, k = EASE[C.ease ?? 'inOut'](clamp((u - (C.wait ?? 0)) / (C.over ?? len))), at = mixv(C.at, E.at ?? C.at, k), look = mixv(C.look, E.look ?? C.look, k), hh = C.shake ?? .012;
     cam.position.set(at[0] + Math.sin(t * 1.3) * hh * 3, at[1] + Math.sin(t * 1.7 + 1) * hh * 3, at[2]); cam.fov = mix(C.fov ?? 45, E.fov ?? C.fov ?? 45, k); cam.up.set(Math.sin((C.roll ?? 0) * D), Math.cos((C.roll ?? 0) * D), 0); cam.lookAt(...look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-    const L = set.group.userData.sun; L.target.position.set(...look); L.position.set(...look).add(L.userData.from);
-  };
+    L.target.position.set(...look); L.position.set(...look).add(L.userData.from);
+  }; apply.camera = cameraman; apply.actors = actors; apply.acts = acts; return apply;
+}
+const DUMMY = { head: 1, neck: 0, torsoW: 1, torsoH: 1, torsoD: 1, leg: 1, arm: 1, armLen: 1, foreLen: 1, hand: 1 };
+function aimSun(L, look, C) { // close shots get a smaller, sharper shadow map
+  const c = L.shadow.camera, wide = L.userData.wide ??= c.right, a = C.keys?.[0][1].at ?? C.at, b = C.keys?.[0][1].look ?? C.look, near = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * Math.tan((C.fov ?? 45) * D / 2) * 1.3 + 3.2, r0 = Math.min(wide, Math.max(5, near));
+  if (c.right !== r0) { c.left = c.bottom = -r0; c.right = c.top = r0; c.updateProjectionMatrix(); }
+  // move the sun in whole shadow pixels, so shadow edges do not crawl when the camera moves
+  const z = L.userData.from.clone().normalize(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), q = (L.shadow.camera.right - L.shadow.camera.left) / L.shadow.mapSize.x, r = a => Math.round(look.dot(a) / q) * q, p = x.multiplyScalar(r(x)).add(y.multiplyScalar(r(y))).addScaledVector(z, look.dot(z)); L.target.position.copy(p); L.position.copy(p).add(L.userData.from);
 }
 // One word at a time, bold with a dark edge, with a small pop.
 export function caption(ctx, W, H, t, words) {
