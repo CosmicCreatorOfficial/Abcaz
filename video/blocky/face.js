@@ -3,8 +3,8 @@ import { rng, clamp } from './util.js';
 import { spring, hash } from './motion.js';
 import { paint } from './rig.js';
 
-// open: eyelids 0-1 (up to 1.25) | low: lower lid 0-1 | brow: height -1..1 | tilt: + worried, - angry | uneven: one brow up | smile -1..1 | mouth 0-1 open | wide: mouth width | skew: crooked mouth | wob: wavy mouth | arc: closed eyes curve up (1) or down (-1) | pupil: size | look: [x, y] where the eyes rest
-const N = { open: 1, low: 0, brow: 0, tilt: 0, uneven: 0, smile: .1, mouth: 0, wide: 1, skew: 0, wob: 0, arc: -1, pupil: 1, lx: 0, ly: 0, teeth: .5 }, KEYS = Object.keys(N);
+// open: eyelids 0-1 (up to 1.25) | low: lower lid 0-1 | brow: height -1..1 | tilt: + worried, - angry | uneven: one brow up | smile -1..1 | mouth 0-1 open | wide: mouth width | skew: crooked mouth | wob: wavy mouth | arc: closed eyes curve up (1) or down (-1) | pupil: size | look: [x, y] where the eyes rest | hold: the mouth stays at least this open while talking
+const N = { open: 1, low: 0, brow: 0, tilt: 0, uneven: 0, smile: .1, mouth: 0, wide: 1, skew: 0, wob: 0, arc: -1, pupil: 1, lx: 0, ly: 0, teeth: .5, hold: 0 }, KEYS = Object.keys(N);
 export const MOODS = Object.fromEntries(Object.entries({
   flat: { smile: 0 }, smile: { smile: .7, brow: .1 }, happy: { smile: 1, brow: .3, low: .16, wide: 1.1 }, fine: { open: .72, smile: -.05, tilt: .15 }, bored: { open: .48, smile: -.15, brow: -.15, wide: .85 },
   worry: { tilt: .75, brow: .25, wob: 1, smile: -.3, wide: 1.1, pupil: .85 }, shock: { open: 1.25, brow: 1, mouth: .65, wide: .6, pupil: .6, smile: 0, teeth: 0 }, shout: { open: 1.1, tilt: .6, brow: .5, mouth: 1, wide: 1.15, smile: -.2 }, sleep: { open: 0, wide: .5, smile: 0, arc: -1 },
@@ -22,7 +22,7 @@ export function makeFace(a, o, S) {
     talk: t => lips ? talk(t) : 0,
     draw(t, u, moods, eyes, extra = []) { // t film time, u shot time, moods [[u, name]], eyes [x, y] left over from the head turn
       const M = n => { const m = typeof n === 'string' ? MOODS[n] : { ...N, ...n }; if (!m) throw new Error('Unknown face: ' + n); return m; }, m0 = M(moods[0][1]), f = { ...m0 }; for (let i = 1; i < moods.length; i++) { const k = spring(u - moods[i][0], 1.7, .3); if (k) { const p = M(moods[i - 1][1]), q = M(moods[i][1]); for (const n of KEYS) f[n] += (q[n] - p[n]) * k; } }
-      if (lips) { const e = talk(t), v = at(lips, t), w = Math.sin(t * 11.3 + ph) * .5 + Math.sin(t * 17.9 + ph * 2) * .5; f.mouth = f.mouth * (1 - e) + Math.max(v, f.mouth * v) * Math.min(1, e * 3); f.wide *= 1 + e * (.16 * w - .18 * v + .04); f.brow += e * .25 * Math.sin(t * 3.1 + ph); f.wob *= 1 - e * .7; }
+      if (lips) { const e = talk(t), v = at(lips, t), w = Math.sin(t * 11.3 + ph) * .5 + Math.sin(t * 17.9 + ph * 2) * .5; f.mouth = f.mouth * (1 - e) + Math.max(v, f.mouth * v) * Math.min(1, e * 3); f.wide *= 1 + e * (.16 * w - .18 * v + .04); f.brow += e * .25 * Math.sin(t * 3.1 + ph); f.wob *= 1 - e * .7; } f.mouth = Math.max(f.mouth, f.hold);
       let lid = 1; for (const b of blinks) { const d = t - b; if (d > -.07 && d < .15) lid = Math.min(lid, d < 0 ? -d / .07 : d < .03 ? 0 : (d - .03) / .12); } for (const b of extra) { const d = u - b; if (d > -.07 && d < .15) lid = Math.min(lid, d < 0 ? -d / .07 : d < .03 ? 0 : (d - .03) / .12); } lid = lid * lid * (3 - 2 * lid);
       const i = hops.findLastIndex(h => h[0] <= t), h = hops[i], p = hops[i - 1] ?? h, k = clamp((t - h[0]) / .05), x = clamp(eyes[0] + f.lx * (1 - Math.abs(eyes[0])) + p[1] + (h[1] - p[1]) * k, -1, 1), y = clamp(eyes[1] + f.ly + p[2] + (h[2] - p[2]) * k, -1, 1), open = clamp(f.open, 0, 1.3) * lid;
       const q = [open, f.low * (.4 + .6 * lid), f.brow - (1 - lid) * .12, f.tilt, f.uneven, f.smile, f.mouth, f.wide, f.skew, f.wob, f.arc, f.pupil, x, y, f.teeth].map(v => Math.round(v * 60) / 60), key = q.join(); if (key !== last) { last = key; paintFace(g, 512, o.skin, bc, q); tex.needsUpdate = true; } a.faceM.map = tex;

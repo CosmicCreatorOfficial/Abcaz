@@ -16,7 +16,7 @@ export function partAt(P, u) {
   for (const [a, b, h] of P.arc ?? []) { const k = (u - a) / (b - a); if (k > 0 && k < 1) o.pos[1] += 4 * h * k * (1 - k); }
   for (const [t, g, d = .4, ax = 'z', f = 17] of P.rattle ?? []) { const x = u - t; if (x > 0 && x < d) o.rot[AX[ax]] += g * Math.sin(x * f * 6.283) * (1 - x / d); }
   for (const [t, g, ax = 'z', T = .9, life = 1.1] of P.swing ?? []) { const x = u - t; if (x > 0) o.rot[AX[ax]] += g * Math.sin(x / T * 6.283) * Math.exp(-x / life); }
-  return o;
+  o.scale = o.scale.map(x => Math.max(.01, x)); return o; // a bouncing squash never turns inside out
 }
 const q1 = new THREE.Quaternion(), E = new THREE.Euler();
 export function putPart(o, P, u) { // moves an object away from where it was built
@@ -43,7 +43,7 @@ export function makeExtras(S, scene, sets, actors) {
       for (const p of list) {
         if (!PROPS[p.prop]) throw new Error('Unknown prop: ' + p.prop); const n = used[p.prop] = (used[p.prop] ?? -1) + 1, L = pool[p.prop] ??= []; let g = L[n]; if (!g) { const inner = PROPS[p.prop](p); g = L[n] = new THREE.Group(); g.add(inner); g.parts = inner.parts ?? {}; g.traverse(m => { if (m.isMesh && !m.material.transparent) m.castShadow = true; }); }
         const [f, t] = p.show ?? [-9, 1e9]; g.visible = u >= f && u < t; const a = actors[p.in], home = p.in ? (p.joint && p.joint !== 'root' ? (p.joint === 'hips' ? a.hips : a.joints[p.joint]) : a.root) : scene; if (p.in && !a.root.visible) g.visible = false; if (g.parent !== home) home.add(g);
-        g.position.set(...(p.at ?? [0, 0, 0])); g.rotation.set(...(p.turn ?? [0, 0, 0]).map(v => v * D), 'YXZ'); g.scale.setScalar(p.scale ?? 1); addPart(g, p, u); for (const [k, o] of Object.entries(g.parts)) if (o.isObject3D) putPart(o, p.parts?.[k], u);
+        g.position.set(...(p.at ?? [0, 0, 0])); g.rotation.set(...(p.turn ?? [0, 0, 0]).map(v => v * D), 'YXZ'); g.scale.set(...wide(p.scale ?? 1)); addPart(g, p, u); for (const [k, o] of Object.entries(g.parts)) if (o.isObject3D) putPart(o, p.parts?.[k], u);
         if (g.parts.sheets) { const r = rng(p.seed ?? 3), T = p.throw, x = T ? u - T.t : -1; g.parts.sheets.forEach((q, i) => { putPart(q, null); const v = [(r() - .5) * 11, 5 + r() * 7, (r() - .35) * 7], w = [r() * 7, r() * 5, r() * 6], ph = r() * 6; if (x <= 0) return; const e = 1 - Math.exp(-x * 1.7), by = T.power ?? 1; q.position.x += v[0] * e / 1.7 * by + Math.sin(x * 5 + ph) * .3 * e; q.position.y += v[1] * e / 1.7 * by - 2.6 * x * x * .9; q.position.z += v[2] * e / 1.7 * by; q.rotation.x += w[0] * e + Math.sin(x * 6 + ph) * .5 * e; q.rotation.y += w[1] * e; q.rotation.z += w[2] * e; }); }
       }
     },
