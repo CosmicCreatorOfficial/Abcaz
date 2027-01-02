@@ -149,7 +149,7 @@ const RULES = [
   ['sport', re(Object.values(SPORTS).join('|') + '|(?:make|join|making) the (?:\\w+ )?(?:school )?team|varsity|sports?|athlete'), /sports car|watch|fantasy football|the (?:web|net)/, t => { const s = word(SPORTS, t); return { s, d: s, team: /\b(?:make|join|making|get on|get into|try ?outs? for)\b.*\b(?:team|varsity|squad)\b|try ?outs?/.test(t) }; }],
   ['craft', re(Object.values(CRAFTS).join('|') + '|crafts?|crafting|handmade|upcycl\\w*'), /craft beer/, t => ({ s: word(CRAFTS, t) })],
   ['draw', /\b(?:draw(?:s|ing|ings)?|paint(?:s|ing|ings|er)?|sketch\w*|water ?colou?rs?|artist|art(?:work)?|illustrat\w*|anime|manga|comics?|doodl\w*|portraits?|animat(?:e|ion))\b/, /draw (?:up|a (?:bath|line)|the line)|art history|photo|history of art/, t => /\bpaint|water ?colou?r/.test(t) && !/draw/.test(t) ? { v: 'Paint', w: 'paint', s: 'painting' } : {}],
-  ['photo', /\b(?:photo(?:s|graph\w*)?|(?:take|taking|better) (?:\w+ )?(?:pics?|pictures)|camera|film ?making|short film|(?:make|making|shoot|direct) (?:a |my |more |short )*(?:films?|movies?|documentary|videos?)|videograph\w*|video editing|edit videos)\b/, /photosynth/, t => ({ s: /film|movie|documentary|video/.test(t) ? 'filming' : '' })],
+  ['photo', /\b(?:photo(?:s|graph\w*)?|(?:take|taking|better) (?:\w+ )?(?:pics?|pictures)|camera|film ?making|(?:make|making|shoot) (?:a |my |more |short )*videos?|videograph\w*|video editing|edit videos)\b/, /photosynth/, t => ({ s: /film|movie|documentary|video/.test(t) ? 'filming' : '' })],
   ['eat', /\b(?:eat(?:s|ing)?|vegetables|veggies|diet|nutrition|vegan|vegetarian|protein|fruits?|calories|plant[- ]based|breakfast|lunch|meals?|greens|cholesterol|blood (?:sugar|pressure)|overeating|relationship with food|intermittent fasting|cleanse)\b|^detox$/],
   ['fit', /\b(?:exercis\w*|excercis\w*|work(?:ing)? ?outs?|fit|fitter|fitness|in(?:to)? (?:better |good |great )?shape|active|stamina|endurance|cardio|healthy|healthier|health|athletic|move more|live longer|more energy|jump rope)\b/, /health (?:insurance|care)|mental/],
   ['read', /\b(?:read(?:ing|er|s)?|library|audiobooks?|book club|\d+ (?:\w+ )?books?|(?:more|many|a) books?|books? (?:a|per|every|each) (?:week|month|day))\b|^books?$/, /read(?:ing)? (?:people|minds?|the room|palms|lips)|tarot|colou?ring|write|news|read(?:ing)? (?:more )?about|book (?:a|my|the) (?:trip|flight|hotel|show)|photo book/, titled],
@@ -250,6 +250,8 @@ function classify(o) {
     if (/^(?:excel|photoshop|powerpoint)\b/i.test(s)) s = cap(s.split(' ')[0].toLowerCase());
     return { kind: !s && /^(?:learn|improve)$/i.test(m[1]) && !/^my /i.test(w) ? 'general' : 'skill', s: /^[A-Z][a-z]+(?:ing)\b/.test(s) ? s[0].toLowerCase() + s.slice(1) : s };
   }
+  // "make my parents proud" is about people, not a project
+  if (/^make (?:my |our |the )?(?:parents?|mom|mum|mother|dad|father|family|folks|grand\w+|kids?|children|sons?|daughters?|brothers?|sisters?|siblings?|aunt\w*|uncle|cousins?) (?:\w+ )?(?:proud|happy|happier|smile|laugh|prouder)$/i.test(o)) return { kind: 'family' };
   if ((m = o.match(/^(?:build|make|create|(?:finally )?finish|complete|launch|plan|organi[sz]e|design|restore|fix(?: up)?|publish|produce|set up|open|assemble|invent|develop|host|put on|direct|record|put together|rebuild|ship|refresh|update|redo|do up|redesign) (.+)$/i)))
     return /^(?:more|better|sure|it|new|good|people|myself|a difference|every\w*)\b/i.test(m[1]) ? { kind: 'general' } : { kind: 'project', s: phrase(m[1], { words: 3 }), d: /portfolio|website/i.test(m[1]) ? 'portfolio' : /wedding|part(?:y|ies)\b|shower|reunion|event|dinner|festival|fundrais|picnic|trip|quincea|birthday|baptism|anniversary|graduation|conference|holiday/i.test(m[1]) ? 'event' : '' };
   return { kind: 'general' };
@@ -2021,8 +2023,6 @@ const ENDING = [[13, `Look back over this year's actions and mark your favorite 
   [3, `Choose one small part of this goal to carry into next year~Keep the piece that costs least and gives most`],
   [0, `Celebrate today, and tell someone what you grew this year~You planted something small and kept coming back`]];
 const GENTLE_END = [[0, `Look back kindly at this year, and rest~You carried a lot, and you kept going`]];
-// Coming back after a few days away
-const BACK = 'An easy one to get going again|Starting again is the same as starting|Nothing was lost while you were away|One small step is all today needs|Your plant waited for you'.split('|');
 // Longer sessions, once a week, after the first two months: minutes to build up to
 const LONG = { run: { '5K': 35, '10K': 70, 'half marathon': 120, marathon: 180, ultramarathon: 180, triathlon: 90, _: 40 }, walk: { _: 60 } };
 const LONGER = { run: `Longer run this week: ? minutes easy, {on the day that suits you|on your freest day|when you have time}~{Slow and steady, with walk breaks, then an easy day after|Long, easy runs are what carry you to the finish|Go slowly enough to talk, and rest well after|A little further than before is far enough}`,
@@ -2282,7 +2282,7 @@ export function suggest({ goal, date, start, minutes = 10, count, recent = [], s
   if (back) {
     for (let i = 0; i < p.easy.length * 3; i++) {
       const j = (i + d) % p.easy.length, r = say(p.easy[j], j, d + (i / p.easy.length | 0));
-      if (add(p.gentle ? r : { ...r, why: BACK[(d + i) % BACK.length] }, 1, 4) && options.length > skip) return pickOne(options[skip], m);
+      if (add(r, 1, 4) && options.length > skip) return pickOne(options[skip], m);
     }
   } else if (a.kind === 'long') {
     const eager = Number.isFinite(count) ? Math.min(1, count * 1.5 / d) : 1, now = p.long[a.week] ?? p.long[0], minutes = Math.round((p.long[0] + (now - p.long[0]) * eager) / 5) * 5;

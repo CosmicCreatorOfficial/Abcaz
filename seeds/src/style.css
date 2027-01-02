@@ -54,6 +54,7 @@ main > * + * { margin-top: 16px; }
 .act .tick[aria-pressed=true] { background: var(--leaf); border-color: var(--leaf); } .act .tick[aria-pressed=true] svg { stroke-dashoffset: 0; } .act .tick:active { transform: scale(.92); }
 .act .for { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: .9375rem; color: var(--dim); font-weight: 500; text-align: left; }
 .act .for i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; } .act .for span { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.act .body { display: flex; flex-direction: column; min-width: 0; } .act .body > .row { margin-top: auto; padding-top: 2px; } .act .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .act .top .lnk { flex: none; margin: -8px 0; }
 .act h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 650; text-wrap: pretty; }
 .act.done h2 { color: var(--dim); }
 .act .why { margin-top: 4px; } .act .row { margin: 2px 0 -8px -6px; gap: 0 14px; }
@@ -107,6 +108,7 @@ dialog .in { padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); } dial
   #garden { height: clamp(300px, 42dvh, 480px); } #garden .head { padding-top: 32px; } #garden .spot { width: 200px; }
   dialog { margin: auto; border-radius: 26px; } main { padding-top: 28px; }
 }
+@media (max-width: 360px) { .plot { grid-template-columns: 72px minmax(0, 1fr) 20px; gap: 10px; } .plot > svg:first-child { width: 72px; height: 84px; } }
 @media (max-height: 480px) { #garden { height: 230px; } #garden .head { padding-top: 12px; } #garden .head h1 { font-size: 1.5rem; max-width: none; } #garden .head p { margin-top: 2px; } main { padding-top: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .tick[aria-pressed=true], .month i[class^=l] { forced-color-adjust: none; } }
