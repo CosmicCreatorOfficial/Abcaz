@@ -253,9 +253,11 @@ const escape = s => String(s).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '')
 function fold(line) { const size = new TextEncoder(), out = ['']; let n = 0; for (const c of line) { const b = size.encode(c).length; if (n + b > (out.length > 1 ? 74 : 75)) { out.push(''); n = 0; } out[out.length - 1] += c; n += b; } return out.join('\r\n '); }
 /** An .ics file (type text/calendar) with a reminder every day at `time`, by the clock wherever they are, until December 31 of the year they planted.
     `state` defaults to the saved garden. A garden that already had its New Year gets reminders until the end of this year. */
+/** The year a garden planted on this day is for: in December, the next one. */
+export const gardenYear = d => d.slice(5, 7) === '12' ? String(+d.slice(0, 4) + 1) : d.slice(0, 4);
 export function calendarFile({ time = '08:00', state = load(), title = 'Water your three seeds', text = 'Do one small action for each goal.' } = {}) {
   if (!isTime(time)) throw new RangeError('Not a time: ' + time);
-  const t = today(), start = state?.start > t ? state.start : t, year = start > (state?.start || t).slice(0, 4) + '-12-31' ? start.slice(0, 4) : (state?.start || t).slice(0, 4);
+  const t = today(), start = state?.start > t ? state.start : t, year = start > gardenYear(state?.start || t) + '-12-31' ? gardenYear(start) : gardenYear(state?.start || t);
   const utc = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), url = globalThis.location?.protocol === 'https:' ? location.origin + '/' : '';
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Three Seeds//Daily reminder//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:daily-${state?.plan || 'reminder'}@three-seeds`, 'DTSTAMP:' + utc,
     'SEQUENCE:' + Math.max(0, Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 6e4)), `DTSTART:${start.replace(/-/g, '')}T${time.replace(':', '')}00`, 'DURATION:PT10M', `RRULE:FREQ=DAILY;UNTIL=${year}1231T235959`, 'SUMMARY:' + escape(title), 'DESCRIPTION:' + escape(text + (url ? '\n' + url : '')),

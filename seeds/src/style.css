@@ -16,16 +16,18 @@ a { color: inherit; } button { background: none; border: 0; padding: 0; cursor: 
 main:focus { outline: 0; }
 svg { display: block; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; left: 12px; top: -60px; z-index: 9; background: var(--paper); color: var(--ink); padding: 12px 18px; border-radius: 12px; } .skip:focus { top: 12px; }
+.skip { position: absolute; left: 12px; top: 0; transform: translateY(-120%); z-index: 9; background: var(--paper); color: var(--ink); padding: 12px 18px; border-radius: 12px; } .skip:focus { top: 12px; transform: none; }
 .plain { padding: 24px; }
+
+#stuck { position: sticky; top: 0; z-index: 4; background: #ffcf4a; color: var(--ink); font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; } #stuck:empty { display: none; } #stuck button { min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 /* the garden */
 #garden { position: relative; width: 100%; height: clamp(250px, 35dvh, 420px); flex: none; overflow: hidden; }
 #garden:empty { display: none; }
 #garden > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #garden .head { position: absolute; inset: 0 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px 0; text-align: center; color: var(--sky); }
-#garden .head h1 { max-width: 20ch; margin: 0 auto; font-size: clamp(1.625rem, 1.2rem + 1.9vw, 2.625rem); } #garden .head h1.long { font-size: 1.25rem; max-width: 32ch; line-height: 1.2; }
-#garden .head p { margin-top: 6px; font-weight: 500; }
+#garden .head h1 { max-width: 20ch; margin: 0 auto; font-size: min(clamp(1.625rem, 1.2rem + 1.9vw, 2.625rem), 10.5vw); } #garden .head h1.long { font-size: min(1.25rem, 8vw); max-width: 32ch; line-height: 1.2; }
+#garden .head p { font-size: min(1.0625rem, 7vw); line-height: 1.35; margin-top: 6px; font-weight: 500; }
 #garden .spot { position: absolute; bottom: 4%; top: 34%; width: 30%; transform: translateX(-50%); border-radius: 24px; }
 #garden .spot[hidden] { display: none; }
 .sway { animation: sway 5s ease-in-out infinite alternate; } .cloud { animation: drift 60s linear infinite alternate; }
@@ -95,7 +97,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } legend { font-weigh
 
 /* tabs */
 #nav { position: fixed; z-index: 3; inset: auto 0 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); display: flex; justify-content: center; gap: 4px; box-shadow: 0 -1px 0 var(--line); } #nav[hidden] { display: none; }
-#nav a { flex: 1; max-width: 160px; min-height: 54px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: 14px; color: var(--dim); font-size: .875rem; font-weight: 600; text-decoration: none; } #nav svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; } #nav a[aria-current] { color: var(--leaf2); background: #e4efd9; } #nav a:focus-visible { outline-color: var(--leaf); outline-offset: -3px; }
+#nav a { flex: 1; max-width: 160px; min-height: 54px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: 14px; color: var(--dim); font-size: min(.875rem, 5vw); overflow-wrap: normal; font-weight: 600; text-decoration: none; } #nav svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; } #nav a[aria-current] { color: var(--leaf2); background: #e4efd9; } #nav a:focus-visible { outline-color: var(--leaf); outline-offset: -3px; }
 
 /* sheets */
 dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 620px; max-height: 90dvh; overflow: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border-radius: 26px 26px 0 0; }
