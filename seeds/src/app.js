@@ -40,14 +40,16 @@ const refresh = ids => { const d = S.days[now]; if (d) change(st => { for (const
 /* ---------- the garden on top ---------- */
 let sceneKey = '', growTimer;
 function paint({ seeds, title, sub = '', watered = [], links = false }) {
-  const w = garden.clientWidth || innerWidth, h = garden.clientHeight || 380, d = new Date(), hour = d.getHours() + d.getMinutes() / 60, tone = skyTone(hour), key = JSON.stringify([w, h, Math.round(hour * 2), seeds, watered]);
-  document.documentElement.style.setProperty('--earth', earth(hour)); document.documentElement.style.setProperty('--sky', tone === 'dark' ? '#ffffff' : '#10231a');
   if (!garden.querySelector('.head')) garden.innerHTML = '<svg></svg><div class="head"></div><div class="spots"></div>';
-  if (key !== sceneKey) { sceneKey = key; garden.querySelector('svg').outerHTML = scene(seeds, { hour, month: d.getMonth() + 1, width: w, height: h, watered }); }
   const head = `<h1${title.length > 48 ? ' class="long"' : ''}>${title}</h1>${sub ? `<p>${sub}</p>` : ''}`, el = garden.querySelector('.head'); if (el.innerHTML !== head) el.innerHTML = head;
+  /* the plants leave the top 35% of the sky free, so the garden grows until the heading fits in there */
+  garden.style.height = ''; const fit = Math.min(Math.ceil((el.offsetHeight + 4) / .35), 640); if (fit > garden.clientHeight) garden.style.height = fit + 'px';
+  const w = garden.clientWidth, h = garden.clientHeight, d = new Date(), hour = d.getHours() + d.getMinutes() / 60, tone = skyTone(hour), key = JSON.stringify([w, h, Math.round(hour * 2), tone, seeds, watered]);
+  document.documentElement.style.setProperty('--earth', earth(hour)); document.documentElement.style.setProperty('--sky', tone === 'dark' ? '#ffffff' : '#10231a');
+  if (key !== sceneKey) { sceneKey = key; garden.querySelector('svg').outerHTML = scene(seeds, { hour, month: d.getMonth() + 1, width: w, height: h, watered }); }
   garden.querySelector('.spots').innerHTML = links ? seeds.map((s, i) => `<a class="spot" href="#goal/${s.id}" style="left:${spot(i, seeds.length) * 100}%" aria-label="${esc(s.text)}, ${esc(stage(s.count).toLowerCase())}"></a>`).join('') : '';
 }
-const noGarden = () => { clearInterval(growTimer); garden.innerHTML = ''; sceneKey = ''; };
+const noGarden = () => { clearInterval(growTimer); garden.innerHTML = ''; garden.style.height = ''; sceneKey = ''; };
 const mine = () => live().map(s => ({ id: s.id, text: s.text, plant: s.plant, count: store.count(S, s.id) }));
 
 /* ---------- pages ---------- */
@@ -229,7 +231,7 @@ document.addEventListener('change', async e => {
 document.addEventListener('input', e => { if (e.target.id === 'g-text') { $('g-hint').textContent = ''; const f = e.target.form; if (f.dataset.ok) { delete f.dataset.ok; f.querySelector('.btn').textContent = { goal: 'Next', edit: 'Save' }[f.dataset.f] || 'Plant it'; } } });
 /* a new morning, another tab, a turned phone */
 const tickOver = () => { const t = store.today(); if (t !== now) { const was = view === now; now = t; if (was || view > now) view = now; writing = null; if (!sheet.open) show(); } };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tickOver(); }); setInterval(tickOver, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tickOver(); }); setInterval(tickOver, 30000); setInterval(() => { if (!document.hidden && garden.firstChild && S && !sheet.open && writing === null && !main.contains(document.activeElement)) show(); }, 1200000);
 store.onChange(() => { S = store.load(); if (!S) { close(); return show(true); } if (writing === null && !sheet.open) show(); });
 addEventListener('unhandledrejection', e => { if (e.reason?.handled) e.preventDefault(); }); addEventListener('error', e => { if (e.error?.handled) e.preventDefault(); });
 let size; addEventListener('resize', () => { clearTimeout(size); size = setTimeout(() => { if (garden.firstChild && !main.contains(document.activeElement?.closest('form')) && garden.clientWidth !== show.w) { show.w = garden.clientWidth; show(); } }, 150); });

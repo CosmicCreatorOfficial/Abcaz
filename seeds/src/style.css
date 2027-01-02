@@ -107,6 +107,6 @@ dialog .in { padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); } dial
   #garden { height: clamp(320px, 46dvh, 480px); } #garden .head { padding-top: 32px; } #garden .spot { width: 200px; }
   dialog { margin: auto; border-radius: 26px; } main { padding-top: 28px; }
 }
-@media (max-height: 480px) { #garden { height: 260px; } }
+@media (max-height: 480px) { #garden { height: 230px; } #garden .head { padding-top: 12px; } #garden .head h1 { font-size: 1.5rem; max-width: none; } #garden .head p { margin-top: 2px; } main { padding-top: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .tick[aria-pressed=true], .month i[class^=l] { forced-color-adjust: none; } }

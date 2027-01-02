@@ -183,7 +183,7 @@ const puff = (x, y, rx, ry, bumps, rnd) => {
     return [x + cos(a) * rx * k, y + sin(a) * ry * k]
   })
   return `M${f(pts[0][0])} ${f(pts[0][1])}` + pts.map((a, i) => {
-    const b = pts[(i + 1) % bumps], r = hypot(b[0] - a[0], b[1] - a[1]) * 0.58
+    const b = pts[(i + 1) % bumps], r = max(1, Math.round(hypot(b[0] - a[0], b[1] - a[1]) * 0.6))
     return `A${f(r)} ${f(r)} 0 0 1 ${f(b[0])} ${f(b[1])}`
   }).join('') + 'Z'
 }
@@ -209,7 +209,7 @@ const seedLeaves = (pen, x, y, len, wide, lift, c = GREEN) => {
 }
 
 const sunflower = (pen, c, g, rnd) => {
-  const S = rise(g, 20, 150)
+  const S = rise(g, 20, 148)
   const thick = lerp(1.5, 4, ease(g, 0.05, 0.9))
   const bow = -9 * (S / 150) ** 1.5
   const at = y => [bow * sin(y / S * PI * 0.95) + (1 - cos(y / S * PI)) * 1.5, -y]
@@ -333,7 +333,7 @@ const tomato = (pen, c, g, rnd) => {
   if (c > 2) for (let i = 0; i < 12; i++) {
     const y = 15 + i * 11.5, side = i % 2 ? 1 : -1, behind = i % 3 === 2
     if (S <= y + 1) break
-    const big = ease((S - y) / 58, -0.15, 1), reach = (i < 2 || i > 8 ? 42 : 55) * lerp(0.26, 1, big)
+    const big = ease((S - y) / 58, -0.15, 1), reach = (i < 2 || i > 8 ? 40 : 47) * lerp(0.26, 1, big)
     const up = lerp(58, 12, big) + (rnd() - 0.5) * 16 + (i > 7 ? 14 : 0)
     const l = feather(...at(y), reach, side < 0 ? -180 + up : -up, big > 0.55 ? 3 : 2, side * 0.16)
     const out = pen.line(l.stalk, TOMATO.mid, max(1, thick * 0.55)) + pen.fill(l.all, behind ? TOMATO.dark : TOMATO.mid) + pen.fill(l.lit, behind ? TOMATO.mid : TOMATO.lit)
@@ -503,7 +503,7 @@ const oak = (pen, c, g, rnd) => {
       put(0, -y, size * lerp(0.5, 1, big), i % 2 ? -up : -180 + up)
     }
     for (const [[x, y], i, k] of t.twigs) for (const a of [-155, -25, -90]) put(x, y, size * 0.85 * k, a + (i * 37 % 30) - 15)
-    for (const a of c < 3 ? [-148, -32] : [-145, -35, -90]) put(0, -S + 2, size * (c < 3 ? 0.9 : 0.8) * (1 - ease(g, 0.29, 0.41)), a)
+    for (const a of c < 3 ? [-148, -32] : [-145, -35, -90]) put(0, -S + 2, size * (c < 3 ? 0.9 : 0.8) * (1 - ease(g, 0.3, 0.46)), a)
   }
   // A few whole leaves stand out on the crown; then come acorns, green at first.
   let marks = '', litMarks = '', nuts = ''
@@ -877,7 +877,7 @@ export function scene(list, { hour = 12, month = 1, width = 360, height = 300, w
   const soil = { mid: year.soil, dark: mix(year.soil, '#2a1712', 0.45), lit: mix(year.soil, '#d9a77a', 0.3), wet: mix(year.soil, '#2b1a18', 0.5) }
   const edge = x => ground + (sin(x / (31 * u)) * 0.8 + sin(x / (13 * u) + 1) * 0.5) * u
   const grass = ['', '']
-  for (let x = -4 * u; x < W; x += (4.8 + rnd() * 4) * u) {
+  for (let x = -4 * u; x < W; x += (4.8 + rnd() * 4) * u * (W / H > 2 ? 1.3 : 1)) {
     const s = (4 + rnd() * 6) * u * (clear(x) ? 1.25 : 0.7)
     grass[rnd() < 0.5 ? 0 : 1] += `M${f(x)} ${f(edge(x) + 2 * u)}q${f((rnd() - 0.5) * 2 * u)} ${f(-s * 0.6)} ${f((rnd() - 0.5) * 6 * u)} ${f(-s)}`
   }
