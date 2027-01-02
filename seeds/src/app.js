@@ -244,7 +244,7 @@ const tickOver = () => { const t = store.today(); if (t !== now) { const was = v
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tickOver(); }); setInterval(tickOver, 30000); setInterval(() => { if (!document.hidden && garden.firstChild && S && !sheet.open && writing === null && !main.contains(document.activeElement)) show(); }, 1200000);
 store.onChange(() => { S = store.load(); if (!S) { close(); return show(true); } if (writing === null && !sheet.open) show(); });
 addEventListener('unhandledrejection', e => { if (e.reason?.handled) e.preventDefault(); }); addEventListener('error', e => { if (e.error?.handled) e.preventDefault(); });
-let size; addEventListener('resize', () => { clearTimeout(size); size = setTimeout(() => { if (garden.firstChild && !main.contains(document.activeElement?.closest('form')) && garden.clientWidth !== show.w) { show.w = garden.clientWidth; show(); } }, 150); });
+let size; addEventListener('resize', () => { clearTimeout(size); size = setTimeout(() => { if (garden.firstChild && !main.contains(document.activeElement?.closest('form')) && garden.clientWidth !== show.w) { show.w = garden.clientWidth; for (const s of Object.values(swapped)) s.h = 0; show(); } }, 150); });
 const trouble = store.problem?.();
 if (!await arrive()) show(true); show.w = garden.clientWidth;
 if (!S && trouble === 'newer') open('Reload to see your garden', '<p>Your garden was saved by a newer version of this page. It’s safe. Reload, and if that doesn’t help, try again in a minute.</p><button class="btn wide" data-a="reload">Reload</button>');
