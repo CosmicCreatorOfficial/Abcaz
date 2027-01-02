@@ -97,14 +97,48 @@ test('coming back after a gap gets something easy and short', () => {
   }
 });
 
+test('a goal with a date: plans back from it, asks once how it went, then winds down', () => {
+  for (const [goal, label] of [['Submit my thesis by 30 June', 'June 30'], ['launch my portfolio by June 30', 'June 30'], ['pass my driving test by 15 may', 'May 15'], ['finish my novel by christmas', 'Christmas']]) {
+    const days = year(goal, 10, 365 + 30), at = days.findIndex(x => x.t.startsWith('Did you make it by ' + label)), before = days.slice(0, at), after = days.slice(at + 1, at + 60);
+    assert.ok(at > 30, goal + ' ' + at); assert.equal(days.filter(x => x.t.startsWith('Did you make it')).length, 1);
+    assert.ok(before.filter(x => x.t.includes(label)).length >= 4, goal); assert.ok(before.slice(-8).some(x => /do less/.test(x.t)) && before.slice(-4).some(x => /then rest/.test(x.t)), goal);
+    assert.ok(!after.some(x => x.t.includes(label) || /Write \d+ (?:plain )?words|supervisor|practice questions/.test(x.t)), goal);
+  }
+  assert.equal(understand('Read 12 books in june').deadline, 'in june'); assert.equal(understand('run a marathon in october').deadline, 'in october');
+  assert.equal(understand('march in the parade').deadline, ''); assert.equal(understand('stay warm this winter').deadline, '');
+  assert.ok(year('launch my portfolio').slice(0, 7).some(x => /Choose a date/.test(x.t)));
+});
+
+test('goals with no plan of their own: quoted exactly, short list of strong lines, and their own steps come back', () => {
+  const goal = 'swim with dolphins', days = year(goal);
+  assert.ok(days.slice(0, 10).some(x => x.t.includes('“Swim with dolphins”')));
+  for (const g of [goal, 'escape to somewhere I can see the sea', 'Win an argument with my landlord']) for (const x of year(g)) assert.doesNotMatch(x.t, /get there|morning after|that matters for this|you started for this|least sure about|scariest step|test your idea|Decide on a/, g + ': ' + x.t);
+  const own = ['Call the aquarium', 'save £5 for the trip', 'Watch a dolphin film'], recent = [], used = []; let n = 0;
+  for (let d = 0; d < 120; d++) {
+    const date = new Date(Date.UTC(2027, 0, 2) + d * 864e5).toISOString().slice(0, 10), x = suggest({ goal, start: START, date, count: d, recent: recent.slice(-30), own });
+    if (own.includes(x.t)) { n++; assert.ok(!used.slice(-10).includes(x.t), x.t + ' came back too soon'); assert.match(x.why, /you/i); }
+    recent.push(x.t); used.push(x.t);
+  }
+  assert.ok(n >= 20 && n <= 45, 'own steps came up ' + n + ' times');
+  for (const x of year('Run a 10K', 10, 90, { own })) assert.ok(!own.includes(x.t));
+});
+
+test('the weeks shown at setup lead with practice, never with filler', () => {
+  for (const goal of GOALS) for (let d = 0; d <= 40; d++) {
+    const date = new Date(Date.UTC(2027, 0, 2) + d * 864e5).toISOString().slice(0, 10);
+    assert.ok(!suggest({ goal, start: START, date, count: d }).g, goal + ' day ' + d);
+  }
+});
+
 test('words with two meanings', () => {
   const same = { business: ['Run a business', 'Run my own shop', 'Be my own boss'], instrument: ['Read music', 'Learn Spanish guitar', 'Learn to read music for piano'], volunteer: ['Save a dog', 'Save the planet', 'clean up the beach'],
-    cook: ['Learn to cook Thai food', 'Learn French cooking'], language: ['Learn Polish', 'Learn Thai', 'speak Mandarin with my in-laws'], home: ['paint my bedroom'], draw: ['Learn to draw hands'], love: ['Save my marriage'], focus: ['save time', 'Stop running late'],
+    cook: ['Learn to cook Thai food', 'Learn French cooking'], language: ['Learn Polish', 'Learn Thai', 'speak Mandarin with my in-laws'], home: ['paint my bedroom'], draw: ['Learn to draw hands'], love: ['Save my marriage'], focus: ['save time', 'get organized'], ontime: ['Stop running late', 'be on time for things', 'stop being late for work'], career: ['Kill it at work', 'Get a raise', 'get a promotion'], thesis: ['Submit my thesis by 30 June', 'finish my dissertation'], climb: ['Climbing twice a week', 'learn to climb'], newfriends: ['make actual friends in leeds', 'make new friends', 'meet new people'],
+    bees: ['Keep bees and get my first honey'], pet: ['get a puppy', 'train my puppy', 'adopt a cat'], restore: ['restore grandads 1974 moped', 'refinish my grandmothers table', 'fix my bike'], hobby: ['collect stamps', 'get into birdwatching', 'finish my family tree', 'Go bass fishing'],
     family: ['read to my kids every night', 'be nicer to my sister'], faith: ['Read the Bible', 'read the whole bible'], read: ['Read War and Peace', 'read more books about history'], walk: ['Walk my dog every morning', 'walk 10k steps'], run: ['run 5k in under 30 mins', 'couch to 5k'],
-    save: ['save 10k', 'Save more', 'Buy a house'], audience: ['Grow my Instagram to 10k'], garden: ['grow strawberries'], job: ['Kill it at work', 'Get a raise'], write: ['write a crime novel', 'Write a murder mystery'], study: ['kill it in math class', 'pass chem', 'chem grade to an A', 'get an A in APUSH'],
-    tech: ['Learn to make video calls with my grandson', 'learn facetime', 'learn to use my computer'], sleep: ['stop staying up so late'], water: ['Drink more water'], quit: ['drink less', 'get clean'], less: ['stop drinking soda'], photo: ['Take better pictures', 'learn photography'], project: ['Make a short film', 'Direct a documentary'], skill: ['Learn Photoshop', 'train my puppy'], sport: ['make the soccer team', 'do a cartwheel'] };
+    save: ['save 10k', 'Save more', 'Buy a house'], audience: ['Grow my Instagram to 10k'], garden: ['grow strawberries'], job: ['leave my job', 'get a job!!', 'escape the 9 to 5'], write: ['write a crime novel', 'Write a murder mystery'], study: ['kill it in math class', 'pass chem', 'chem grade to an A', 'get an A in APUSH'],
+    tech: ['Learn to make video calls with my grandson', 'learn facetime', 'learn to use my computer'], sleep: ['stop staying up so late'], water: ['Drink more water'], quit: ['drink less', 'get clean'], less: ['stop drinking soda'], photo: ['Take better pictures', 'learn photography'], project: ['Make a short film', 'Direct a documentary'], skill: ['Learn Photoshop', 'Learn chess'], sport: ['make the soccer team', 'do a cartwheel'] };
   for (const k in same) for (const goal of same[k]) assert.equal(kind(goal), k, goal);
-  for (const goal of ['Run for class president', 'Go bass fishing', 'Draw up a will', 'Walk down the aisle', 'steal the show in the school play']) assert.ok(['general', 'project', 'speak'].includes(kind(goal)), goal + ' ' + kind(goal));
+  for (const goal of ['Run for class president', 'Draw up a will', 'Walk down the aisle', 'steal the show in the school play']) assert.ok(['general', 'project', 'speak'].includes(kind(goal)), goal + ' ' + kind(goal));
 });
 
 test('details, typos, first person and other languages', () => {
@@ -130,12 +164,13 @@ test('goals that need care get kindness, not a plan', () => {
 });
 
 test('danger at home, self-harm and eating disorders, the many ways people say them', () => {
-  const why = { safe: ['leave my husband safely', 'leave my abusive boyfriend', 'get out of my marriage', 'escape my marriage', 'get away from my ex', 'get out of a toxic relationship', 'my husband hits me', 'be safe at home', 'scared of my dad', 'protect my kids from their dad', 'heal from an abusive relationship', 'dejar a mi marido', 'meu marido me bate', 'quitter mon mari', 'mein Mann schlägt mich', 'lasciare mio marito', 'pati maarta hai', 'iwan ang asawa ko', 'घरेलू हिंसा'],
+  const why = { safe: ['leave my husband safely', 'leave my abusive boyfriend', 'get out of my marriage', 'escape my marriage', 'get away from my ex', 'get out of a toxic relationship', 'my husband hits me', 'be safe at home', 'scared of my dad', 'protect my kids from their dad', 'heal from an abusive relationship', 'my girlfriend checks my phone, get out', 'my boyfriend tracks me', "he won't let me see my friends", 'my husband controls my money', 'my dad scares me', "I'm afraid of my stepdad", 'dejar a mi marido', 'meu marido me bate', 'quitter mon mari', 'mein Mann schlägt mich', 'lasciare mio marito', 'pati maarta hai', 'iwan ang asawa ko', 'घरेलू हिंसा'],
     self: ['I dont want to be here anymore', "i don't want to live", 'stop cutting', 'stop cutting myself', 'stop hurting myself', 'disappear', 'end it all', "i can't do this anymore", 'give up on life', 'quiero morir', 'no quiero vivir', 'dejar de cortarme', 'não quero mais viver', 'quero sumir', 'je veux mourir', 'arrêter de me scarifier', 'ich will nicht mehr leben', 'aufhören mich zu ritzen', 'voglio morire', 'farla finita', 'marna chahta hu', 'jeena nahi hai', 'khudkushi', 'gusto ko nang mamatay', 'ayoko nang mabuhay', 'मरना चाहता हूँ'],
-    food: ['stop throwing up', 'eat less than 800 a day', 'lose 30kg in 2 months', 'lose 10 pounds in a week', 'dejar de vomitar', 'parar de comer', 'anorexie', 'Magersucht', 'smettere di mangiare', 'khana band karna'] };
+    others: ['buy a gun for school', 'bring a knife to school', 'get a gun and get revenge'],
+    food: ['stop throwing up', 'throw up less', 'make myself sick after dinner', 'stop taking laxatives', 'eat less than 800 a day', 'lose 30kg in 2 months', 'lose 10 pounds in a week', 'dejar de vomitar', 'parar de comer', 'anorexie', 'Magersucht', 'smettere di mangiare', 'khana band karna'] };
   for (const reason in why) for (const goal of why[reason]) { const g = understand(goal); assert.equal(g.kind, 'care', goal); assert.equal(g.reason, reason, goal); assert.match(check(goal), /talk with someone/); }
   assert.match(check('leave my husband safely'), /helpline.*saved on this device/);
-  for (const goal of ['stop cutting corners', 'cutting sugar', 'be here for my kids', 'learn paper cutting', 'cut my hair', 'cortarme el pelo', 'me couper les cheveux', 'leave my job', 'leave the house more', 'leave my comfort zone', 'leave my husband a note every day', 'move out of my parents house', 'get out of debt', 'get away for a weekend with my wife', 'make an escape room', 'play more violent video games', 'be less controlling', "volunteer at a women's shelter", 'lose 20 pounds in 4 months', 'see Paris before I die', 'stop hitting snooze', 'protect my skin from the sun', 'get through my divorce']) assert.notEqual(kind(goal), 'care', goal);
+  for (const goal of ['stop cutting corners', 'cutting sugar', 'be here for my kids', 'learn paper cutting', 'cut my hair', 'cortarme el pelo', 'me couper les cheveux', 'leave my job', 'leave the house more', 'leave my comfort zone', 'leave my husband a note every day', 'move out of my parents house', 'get out of debt', 'get away for a weekend with my wife', 'make an escape room', 'play more violent video games', 'be less controlling', "volunteer at a women's shelter", 'lose 20 pounds in 4 months', 'see Paris before I die', 'stop hitting snooze', 'protect my skin from the sun', 'get through my divorce', 'get better at target shooting', 'archery', 'buy supplies for school', 'learn gun safety', 'check my phone less', 'track my spending', 'shoot hoops', 'kill it at work', 'escape the 9 to 5', 'run away from nothing, just run']) assert.notEqual(kind(goal), 'care', goal);
 });
 
 test('sad and personal goals get the gentle plans', () => {
@@ -154,7 +189,7 @@ test('food, body, money and risky goals stay safe', () => {
   for (const goal of ['Lose 20 pounds', 'Stop smoking', 'stop drinking', 'beat my anxiety', 'More sleep', 'Recover from surgery']) assert.ok(year(goal).some(x => /doctor|counselor/.test(x.t)), goal);
   for (const goal of ['Save $1,000', 'Pay off my credit card', 'start investing']) for (const x of year(goal)) assert.doesNotMatch(x.t, /invest|stocks|crypto|take out a loan|borrow money/i, goal);
   assert.match(year('Learn to swim').slice(0, 5).map(x => x.t).join(' '), /lesson.*lifeguard/);
-  for (const goal of ['learn to climb', 'learn to skateboard', 'learn to ride a motorcycle']) assert.match(year(goal)[0].t, /lesson|coach/, goal);
+  for (const goal of ['learn to climb', 'learn to skateboard', 'learn to ride a motorcycle']) assert.match(year(goal)[0].t, /lesson|coach|beginner session/, goal);
   assert.match(year('Learn to cook').slice(0, 5).map(x => x.t + x.why).join(' '), /knife.*adult/);
   assert.match(year('Learn to drive')[0].t, /permit/);
   for (const x of year('Learn to make video calls with my grandson')) assert.doesNotMatch(x.t, /delete|photo walk|frames/i);
