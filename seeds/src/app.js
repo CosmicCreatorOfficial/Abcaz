@@ -2,14 +2,14 @@ import { PLANTS, scene, plant, stage, spot, skyTone, earth } from './plants.js';
 import { understand, suggest, preview, check, EXAMPLES } from './ideas.js';
 import * as store from './store.js';
 
-const $ = id => document.getElementById(id), main = $('main'), garden = $('garden'), nav = $('nav'), sheet = $('sheet'), toast = $('toast');
+const $ = id => document.getElementById(id), main = $('main'), garden = $('garden'), nav = $('nav'), sheet = $('sheet'), toast = $('toast'), spoken = $('spoken');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (n, one, many = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 const day = (d, how) => new Date(+d.slice(0, 4), d.slice(5, 7) - 1, +d.slice(8), 12).toLocaleDateString('en-US', how || { weekday: 'long', month: 'long', day: 'numeric' });
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = { back: icon('<path d="m15 5-7 7 7 7"/>'), next: icon('<path d="m9 5 7 7-7 7"/>'), x: icon('<path d="M6 6l12 12M18 6 6 18"/>'), tick: icon('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), today: icon('<path d="M12 3c4 5 6 7.800 6 11a6 6 0 0 1-12 0c0-3.200 2-6 6-11z"/>'), garden: icon('<path d="M12 21v-9M12 14c-5 0-7-3-7-7 5 0 7 3 7 7zM12 12c0-4 2-7 7-7 0 4-2 7-7 7z"/>'), set: icon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>') };
 
-let S = store.load(), now = store.today(), view = now, writing = null, warned = false, draft = { seeds: [], minutes: 10 };
+let S = store.load(), now = store.today(), view = now, writing = null, swapped = {}, warned = false, draft = { seeds: [], minutes: 10 };
 try { draft = { ...draft, ...JSON.parse(sessionStorage.draft || '{}') }; } catch { }
 const keepDraft = () => { try { sessionStorage.draft = JSON.stringify(draft); } catch { } };
 const live = () => S ? S.seeds.filter(s => !s.ended) : [];
@@ -79,7 +79,7 @@ const pages = {
   },
   today() {
     if (view > now || !growing(view).length) view = now; fill(view); const list = growing(view), e = S.days[view] || {}, left = list.filter(s => !e[s.id]?.done).length, is = view === now;
-    const first = !before(list[0]?.id, now).length && is;
+    const first = is && !Object.keys(S.days).some(d => d < now);
     paint({ seeds: mine(), links: true, watered: list.filter(s => e[s.id]?.done).map(s => s.id), title: is ? left === 0 ? 'All watered for today' : first ? 'Your garden is planted' : hello() : day(view, { weekday: 'long' }), sub: is ? left === 0 ? 'See you tomorrow.' : day(now) : day(view, { month: 'long', day: 'numeric' }) });
     const prev = store.addDays(view, -1), can = prev >= store.addDays(now, -6) && growing(prev).length;
     return `${turn()}<div class="daybar"><button class="ico" data-a="day" data-d="-1" aria-label="The day before" ${can ? '' : 'disabled'}>${I.back}</button><h2>${is ? left ? num(left, 'small action') + (left < list.length ? ' left' : ' today') : 'Today’s actions' : is ? '' : 'Did you do these?'}</h2><button class="ico" data-a="day" data-d="1" aria-label="The next day" ${is ? 'disabled' : ''}>${I.next}</button></div>
@@ -118,7 +118,7 @@ const pages = {
   }
 };
 const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Still up?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
-const closing = () => ['Small steps, and they all count.', 'That’s another day in the soil.', 'Nicely done. Go enjoy the rest of your day.', 'Your garden is a little taller tonight.'][[...now].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
+const closing = () => ['Small steps, and they all count.', 'That’s another day in the soil.', 'Nicely done. Enjoy the rest of your day.', 'Your garden is a little taller now.'][[...now].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
 const clock = t => new Date(2027, 0, 1, +t.slice(0, 2), +t.slice(3)).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const next = st => ({ Seed: 'a seed', Sprout: 'a sprout', Seedling: 'a seedling', 'Young plant': 'a young plant', 'In bud': 'in bud', 'In bloom': 'in bloom', 'Full grown': 'full grown' })[st] || st.toLowerCase();
 const free = list => Object.keys(PLANTS).find(p => !list.some(s => s.plant === p)) || 'sunflower';
@@ -127,7 +127,7 @@ const preview3 = (i, cur) => { const l = draft.seeds.slice(0, 3).map(s => ({ ...
 /* ---------- pieces ---------- */
 const card = (s, e) => `<article class="card act ${e.done ? 'done' : ''}" style="--c:${PLANTS[s.plant]?.color}" data-id="${s.id}"><button class="tick" data-a="tick" data-id="${s.id}" aria-pressed="${!!e.done}" aria-label="Done: ${esc(e.t)}">${I.tick}</button>
   <div><a class="for" style="color:var(--dim);text-decoration:none" href="#goal/${s.id}"><i></i><span>${esc(s.text)}</span></a><h2>${esc(e.t)}</h2>${!e.done && e.w ? `<p class="why dim">${esc(e.w)}</p>` : ''}
-  ${e.done || writing === s.id ? '' : `<div class="row">${e.by === 'you' ? `<button class="lnk" data-a="write" data-id="${s.id}">Edit</button><button class="lnk" data-a="another" data-id="${s.id}">Suggest one</button>` : `<button class="lnk" data-a="another" data-id="${s.id}">Another idea</button><button class="lnk" data-a="write" data-id="${s.id}">Write my own</button>`}</div>`}</div>
+  ${e.done || writing === s.id ? '' : `<div class="row">${e.by === 'you' ? `<button class="lnk" data-a="write" data-id="${s.id}">Edit</button><button class="lnk" data-a="another" data-id="${s.id}">Suggest one</button>` : `<button class="lnk" data-a="another" data-id="${s.id}">Another idea</button><button class="lnk" data-a="write" data-id="${s.id}">Write my own</button>${swapped[s.id]?.d === view ? `<button class="lnk" data-a="unswap" data-id="${s.id}">Go back</button>` : ''}`}</div>`}</div>
   ${writing === s.id ? `<form data-f="own" data-id="${s.id}" class="tight"><label for="own">${view === now ? 'Your small action for today' : 'What you did that day'}</label><input id="own" type="text" maxlength="200" autocomplete="off" value="${e.by === 'you' ? esc(e.t) : ''}"><div class="row"><button class="btn">Save</button><button type="button" class="lnk" data-a="nowrite">Cancel</button></div></form>` : ''}</article>`;
 const plot = s => { const c = store.count(S, s.id); return `<a class="set" style="color:inherit;text-decoration:none" href="#goal/${s.id}"><span class="plot">${plant(s.plant, c, { size: 104 })}<span><b>${esc(s.text)}</b><span class="dim" style="font-weight:400">${esc(stage(c))}, ${num(c, 'action')}</span></span>${I.next}</span></a>`; };
 const minutesField = v => `<fieldset class="mins-f"><legend>Minutes a day, for each goal</legend><div class="mins">${[5, 10, 20].map(m => `<label><input type="radio" name="minutes" value="${m}" ${m === v ? 'checked' : ''}><span>${m} min</span></label>`).join('')}</div></fieldset>`;
@@ -151,6 +151,7 @@ const download = (name, text, type) => { const a = document.createElement('a'); 
 const goalSheet = (title, s, kind) => open(title, `<form class="stack" data-f="${kind}" data-id="${s.id || ''}" novalidate>${goalFields(s)}${kind === 'edit' ? `<div><label for="g-why">Why it matters to you (optional)</label><textarea id="g-why" rows="2" maxlength="300">${esc(s.why)}</textarea></div>` : ''}<button class="btn wide">${kind === 'edit' ? 'Save' : 'Plant it'}</button></form>`);
 
 /* ---------- what buttons do ---------- */
+const put = (id, e) => { change(st => { st.days[view][id] = e; }); show(); main.querySelector(`[data-a=another][data-id="${id}"]`)?.focus({ preventScroll: true }); spoken.textContent = e.t; };
 const A = {
   close, day(b) { view = store.addDays(view, +b.dataset.d); writing = null; show(); },
   tick(b) {
@@ -158,8 +159,9 @@ const A = {
     if (on && view === now && growing(now).every(x => S.days[now][x.id]?.done)) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
     const s = S.seeds.find(x => x.id === id), to = stage(store.count(S, id)); if (on && to !== stage(was)) say(to === 'Sprout' ? `Your ${PLANTS[s.plant].name.toLowerCase()} has sprouted.` : `Your ${PLANTS[s.plant].name.toLowerCase()} is now ${next(to)}.`); else if (on && navigator.vibrate) try { navigator.vibrate(12); } catch { }
   },
-  another(b) { const id = b.dataset.id, old = { ...S.days[view][id] }, s = S.seeds.find(x => x.id === id), skip = ((old.s || 0) + 1) % 100, put = v => { change(st => { st.days[view][id] = v; }); show(); main.querySelector(`[data-a=another][data-id="${id}"]`)?.focus({ preventScroll: true }); }; put(ask(s, view, skip)); say(S.days[view][id].t, 'Go back', () => put({ ...old, s: skip })); },
-  write(b) { writing = b.dataset.id; show(); $('own')?.focus(); }, nowrite() { const id = writing; writing = null; show(); main.querySelector(`[data-a=write][data-id="${id}"]`)?.focus(); },
+  another(b) { const id = b.dataset.id, e = S.days[view][id], s = S.seeds.find(x => x.id === id), n = ask(s, view, ((e.s || 0) + 1) % 100); swapped[id] = { d: view, e: { ...e } }; put(id, n); },
+  unswap(b) { const id = b.dataset.id, { e } = swapped[id], s = S.days[view][id].s; delete swapped[id]; put(id, { ...e, s }); },
+  write(b) { writing = b.dataset.id; show(); $('own')?.focus({ preventScroll: true }); $('own')?.form.scrollIntoView({ block: 'nearest' }); }, nowrite() { const id = writing; writing = null; show(); main.querySelector(`[data-a=write][data-id="${id}"]`)?.focus(); },
   example(b) { const f = b.closest('form'); $('g-text').value = b.dataset.t; f.querySelector(`[value=${b.dataset.p}]`)?.click(); $('g-hint').textContent = ''; f.querySelector('.btn').focus({ preventScroll: true }); f.querySelector('.btn').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); },
   enough(b) { draft.seeds = draft.seeds.slice(0, +b.dataset.i); keepDraft(); location.hash = '#plant/time'; },
   add() { goalSheet('Plant another goal', { text: '', plant: free(live()) }, 'add'); },
